@@ -1,79 +1,78 @@
+<div align="center">
 
-<!-- Banner Image -->
+<img src="assets/terminal-banner.svg" width="100%" alt="Salai Jbe Thang — Chin roots, Myanmar, cybersecurity" />
 
-<img width="1024" height="1024" alt="Salai Jbe Thang" src="https://salaijbethang.my.canva.site/salai-jbe-thang-s-cybersecurity-github-profile" />
+### `root@jbethang:~$ whoami`
 
+**Cybersecurity • Ethical Hacking • Software Development**
 
-### 🕵️‍♂️ Ethical Hacker | Cybersecurity Professional
+မင်္ဂလာပါဗျာ။ Chin လူမျိုးတစ်ယောက်အနေနဲ့ နည်းပညာ၊ လုံခြုံရေးနဲ့ အသုံးဝင်တဲ့ software တွေကို စိတ်ဝင်စားပြီး လေ့လာတည်ဆောက်နေပါတယ်။
 
-[![LinkedIn Badge](https://img.shields.io/badge/-SalaiJbeThang-blue?style=flat-square&logo=Linkedin&logoColor=white&link=https://linkedin.com/in/jbethang)](https://linkedin.com/in/jbethang)
-[![Email Badge](https://img.shields.io/badge/-jbethang@gmail.com-c14438?style=flat-square&logo=Gmail&logoColor=white&link=mailto:jbethang@gmail.com)](mailto:jbethang@gmail.com)
-[![Twitter Badge](https://img.shields.io/badge/-@jbethang-1da1f2?style=flat-square&logo=twitter&logoColor=white&link=https://twitter.com/jbethang)](https://twitter.com/jbethang)
+[![GitHub](https://img.shields.io/badge/GitHub-jbethang-0a1418?style=for-the-badge&logo=github&logoColor=39ff88)](https://github.com/jbethang)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Salai%20Jbe%20Thang-0a1418?style=for-the-badge&logo=linkedin&logoColor=39ff88)](https://linkedin.com/in/jbethang)
+[![X](https://img.shields.io/badge/X-@jbethang-0a1418?style=for-the-badge&logo=x&logoColor=39ff88)](https://twitter.com/jbethang)
 
----
-
-## 🚀 About Me
-Ethical Hacker and Cybersecurity Specialist with a passion for defending systems and networks from digital threats.  
-Skilled in penetration testing, vulnerability assessment, and security automation.  
-Always learning, always sharing, and always pushing boundaries in InfoSec.
+</div>
 
 ---
 
-## 💡 Emanation Highlights
+## 🟢 SYSTEM PROFILE
 
-- 🛡️ **Penetration Testing:** Red Team/Blue Team experience, social engineering, exploit development.
-- 🕶️ **Cybersecurity Automation:** Python, Bash, PowerShell scripting for security tools and processes.
-- 🔥 **Open Source Contributor:** Actively contribute to infosec projects and share custom tools.
-- 🧠 **Knowledge Sharing:** Speaker at security conferences, mentor for cybersecurity newbies.
+```text
+┌──(salai㉿cyber-lab)-[~]
+└─$ cat about.txt
 
----
+  HANDLE   : jbethang
+  FOCUS    : Cybersecurity · Ethical Hacking · Software
+  MINDSET  : Learn, Build, Defend, Share
+  MISSION  : Use technology to make systems and communities stronger.
+```
 
-## 🧑‍💻 Skills & Tools
+## 🛡️ SECURITY LAB
 
-| Programming | Security Tools | Cloud Security | Others         |
-|:-----------:|:-------------:|:--------------:|:--------------:|
-| Python      | Nmap          | AWS Security   | SIEM           |
-| Bash        | Metasploit    | Azure Security | IDS/IPS        |
-| PowerShell  | Burp Suite    | GCP Security   | Firewalls      |
-| JavaScript  | Wireshark     |                | Endpoint Sec   |
+| Domain | Focus |
+| :--- | :--- |
+| Network Security | Network analysis, traffic inspection and system hardening |
+| Web Security | Application security, vulnerability assessment and secure development |
+| Security Automation | Python, Bash, PowerShell and practical scripting |
+| Defensive Security | Monitoring, SIEM, firewalls and security best practices |
 
----
+> I explore security through authorized labs, CTFs and responsible disclosure.
 
-## 🏆 Certifications
+## ⚙️ TECH STACK
 
-- **CEH** - Certified Ethical Hacker
-- **OSCP** - Offensive Security Certified Professional
-- **CISSP** - Certified Information Systems Security Professional
+![Python](https://img.shields.io/badge/Python-0a1418?style=flat-square&logo=python&logoColor=39ff88)
+![Bash](https://img.shields.io/badge/Bash-0a1418?style=flat-square&logo=gnubash&logoColor=39ff88)
+![JavaScript](https://img.shields.io/badge/JavaScript-0a1418?style=flat-square&logo=javascript&logoColor=39ff88)
+![Linux](https://img.shields.io/badge/Linux-0a1418?style=flat-square&logo=linux&logoColor=39ff88)
+![Kali Linux](https://img.shields.io/badge/Kali_Linux-0a1418?style=flat-square&logo=kalilinux&logoColor=39ff88)
+![Git](https://img.shields.io/badge/Git-0a1418?style=flat-square&logo=git&logoColor=39ff88)
+![Docker](https://img.shields.io/badge/Docker-0a1418?style=flat-square&logo=docker&logoColor=39ff88)
 
----
+**Security tools:** Nmap · Wireshark · Burp Suite · Metasploit
 
-## 📂 Featured Projects
+## 📂 FEATURED PROJECT
 
-- [`pentest-toolkit`](https://github.com/jbethang/pentest-toolkit): All-in-one penetration testing toolkit.
-- [`siem-automation`](https://github.com/jbethang/siem-automation): Scripts and tools for SIEM automation.
-- [`cloud-security-best-practices`](https://github.com/jbethang/cloud-security-best-practices): AWS/Azure cloud security guides.
+### DAI Christian Songbook — v1.6
 
----
+A digital songbook for the Dai-speaking Christian community, with 259 hymn lyrics, tonic sol-fa, offline reading, worship setlists and sermon notes.
 
-## 📝 Blogs & Talks
+- [Source code](https://github.com/jbethang/dai-christian-songbook)
+- [Download Android release](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.6)
+- [Open the web app](https://jbe-songbook.generousdumpling129.chatgpt.site)
 
-- [My Medium Articles](https://medium.com/@jbethang)
-- [Security Conference Slides](https://jbethang.github.io/talks)
+## 🤝 CONNECT
 
----
-
-## 📫 Contact
-- **Email:** jbethang@gmail.com
-- **LinkedIn:** [Salai Jbe Thang](https://linkedin.com/in/jbethang)
-- **Twitter:** [@jbethang](https://twitter.com/jbethang)
-
----
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Cybersecurity-Active-green?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Ethical%20Hacking-RedTeam%20%7C%20BlueTeam-blueviolet?style=for-the-badge" />
-</p>
+- [LinkedIn](https://linkedin.com/in/jbethang)
+- [Medium](https://medium.com/@jbethang)
+- [GitHub repositories](https://github.com/jbethang?tab=repositories)
 
 ---
 
-> “Security is a journey, not a destination.” — Salai Jbe Thang
+<div align="center">
+
+`[ STATUS: ALWAYS LEARNING ]`
+
+**“Security is a journey, not a destination.”**
+
+</div>
