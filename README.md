@@ -16,6 +16,7 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 မင်္ဂလာပါဗျာ။ Chin လူမျိုးတစ်ယောက်အနေနဲ့ နည်းပညာ၊ လုံခြုံရေးနဲ့ အသုံးဝင်တဲ့ software တွေကို စိတ်ဝင်စားပြီး လေ့လာတည်ဆောက်နေပါတယ်။
 
 [![GitHub](https://img.shields.io/badge/GitHub-jbethang-0a1418?style=for-the-badge&logo=github&logoColor=39ff88)](https://github.com/jbethang)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20Website-0a1418?style=for-the-badge&logo=githubpages&logoColor=39ff88)](https://jbethang.github.io/jbethang/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Salai%20Jbe%20Thang-0a1418?style=for-the-badge&logo=linkedin&logoColor=39ff88)](https://linkedin.com/in/jbethang)
 [![X](https://img.shields.io/badge/X-@jbethang-0a1418?style=for-the-badge&logo=x&logoColor=39ff88)](https://twitter.com/jbethang)
 
