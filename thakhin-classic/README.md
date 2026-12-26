@@ -1,29 +1,31 @@
-# Thakhin Keyboard Classic v1.0.1
+# Thakhin Keyboard Classic v1.0.2
 
 <img src="../myanmar-keyboard/thakhin-logo.png" alt="Thakhin logo" width="100">
 
-**[Direct Android APK download](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.0.1.apk)** · [Source ZIP](downloads/thakhin-classic-source-v1.0.1.zip)
+**[Direct Android APK download](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.0.2.apk)** · [Complete source ZIP](downloads/thakhin-classic-source-v1.0.2.zip) · [Browse updated source](source/)
 
-Separate Android keyboard app: `org.thakhin.keyboard.classic`. Android 8.0 or later.
+Android 8+ · Separate app package `org.thakhin.keyboard.classic`. Existing Classic installations can update in place.
 
-1. Install the APK; keep the older keyboard installed if you wish.
-2. Open Thakhin Classic → Enable Keyboard → enable Thakhin Classic in Android Settings.
-3. Select Keyboard → Thakhin Classic; choose a text field in your messaging app.
-4. Tap 🌐 to switch Myanmar/English. In Myanmar, type ေ then န for နေ; use ္ for Pali consonant stacking.
-5. In English, type me and select မေတ္တာ or mean; ne suggests နေကောင်းလား and next. hi suggests hello. Offline shortcuts are local.
-6. For voice, grant optional microphone permission and select a speech language. The offline preference requires a supported installed speech model; no API key is bundled.
+## Updated in 1.0.2
 
-Build, signature, embedded dictionary and stack encoding sample checks passed. Real-device validation of this Classic build is pending. Prior v5 emulator runner failed at SDK bootstrap before installation. Android voice depends on the phone's recognition service. Native iOS signing is not provided.
+- Larger everyday key size: 50 dp key rows, larger 22 sp letter labels, 44 dp suggestions; companion keys now 52 px.
+- 104 offline aliases and prefix suggestions, shared between the native keyboard and companion typing editor. `me` shows မေတ္တာ, mean and နေကောင်းလား. `ne` → နေကောင်းလား; `metta` → မေတ္တာ; `cetana` / `setana` → စေတနာ.
+- Myanmar/Pali typing: type ေ first before a consonant. Long-press a consonant after a base to add its subscript, or after a vowel mark to insert a doubled stack.
+- To type မေတ္တာ: ေ, မ, တ, hold တ, ာ. To type စေတနာ: ေ, စ, တ, န, ာ.
+- Voice typing: tapping the mic again requests completion instead of cancelling; stale recognition callbacks are ignored, and Android speech errors are explained. Voice recognition still needs a compatible speech provider, language model and microphone permission. Offline mode depends on the installed language model.
 
-Myanmar3 layout: SIL Global MIT license; Noto Sans Myanmar font OFL. Both licenses included in source ZIP and APK.
+## Install & use
 
-APK SHA-256: `a6086aa1a16d06ae473a4dac5bee29175e2f96f0442e6664518a1602501d28bd`
+Install APK → open Thakhin Keyboard Classic → Enable Keyboard → turn it on in Android Settings → Select Keyboard → select Classic. Tap 🌐 for Myanmar/English. Allow microphone only when you want voice typing.
 
-Signing certificate SHA-256: `fa79cb15735f823b0a7c0503b276ab184c103959df21ff0e5b21176b31e5a425`.
+## Verification
 
-## New in 1.0.1
+12 JavaScript typing-core assertions passed, including Myanmar/Pali sequences and offline suggestions. Native APK compiled and its embedded dictionary, voice listener and stacking handlers were inspected; signature and public download verified. A browser UI test could not run because the browser binary was unavailable; real Android microphone and long-press behavior still need on-device testing.
 
-- Long-press a Myanmar consonant after a base to stack it: တ then hold တ → တ္တ; မ then hold မ → မ္မ.
-- For မေတ္တာ: ေ, မ, တ, hold တ, ာ. Or type `metta` in English and tap the suggestion (Space also expands it).
-- 73 local aliases and prefix suggestions, including `me`, `ne`, `nkl`, `kzt`, `dhamma`, `buddha`, `sabba` and more. No API needed for suggestions. Physical-device validation of the new long-press behavior remains pending.
-- [Previous Classic 1.0.0 APK](downloads/thakhin-classic-v1.0.0.apk)
+Source ZIP contains the full apktool project, fonts, licenses, assets and test file; source/ contains the updated human-readable modules. Myanmar3 SIL Global MIT license and Noto Sans Myanmar OFL included in APK and archive. No API key bundled.
+
+APK SHA-256: `51e88f68be613ebd7abe5b4af66cc0ced380b73f59ad9ee1ccd7a7eb52eeadf0`
+
+Signing certificate SHA-256: `fa79cb15735f823b0a7c0503b276ab184c103959df21ff0e5b21176b31e5a425`
+
+Previous releases: [1.0.1 APK](downloads/thakhin-classic-v1.0.1.apk) · [1.0.0 APK](downloads/thakhin-classic-v1.0.0.apk).
