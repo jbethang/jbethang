@@ -4,6 +4,8 @@
 .field private mode:I
 .field private caps:Z
 .field private theme:I
+.field private recognizer:Landroid/speech/SpeechRecognizer;
+.field private listening:Z
 .field private cluster:Ljava/lang/String;
 .field private privateField:Z
 .method public constructor <init>()V
@@ -34,6 +36,7 @@
 .method public onStartInputView(Landroid/view/inputmethod/EditorInfo;Z)V
  .locals 4
  invoke-super {p0,p1,p2},Landroid/inputmethodservice/InputMethodService;->onStartInputView(Landroid/view/inputmethod/EditorInfo;Z)V
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->stopVoice()V
  const-string v0,""
  iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
  const/4 v0,0x0
@@ -74,6 +77,12 @@
  iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
  goto :refresh
  :numeric
+ and-int/lit16 v2,v1,0xff0
+ const/16 v3,0x10
+ if-ne v2,v3,:number_clear
+ const/4 v0,0x1
+ iput-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->privateField:Z
+ :number_clear
  const/4 v0,0x2
  iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
  :refresh
@@ -83,11 +92,13 @@
 .method public onFinishInputView(Z)V
  .locals 0
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->stopVoice()V
  invoke-super {p0,p1},Landroid/inputmethodservice/InputMethodService;->onFinishInputView(Z)V
  return-void
 .end method
 .method public onDestroy()V
  .locals 0
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->stopVoice()V
  invoke-super {p0},Landroid/inputmethodservice/InputMethodService;->onDestroy()V
  return-void
 .end method
@@ -117,6 +128,11 @@
  if-eqz v1,:root_light
  const v1,0xff202124
  iget v2,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v3,0x4
+ if-ne v2,v3,:not_cyber_root
+ const v1,0xff020a04
+ goto :root_color
+ :not_cyber_root
  const/4 v3,0x3
  if-ne v2,v3,:root_color
  const v1,0xff102b33
@@ -130,7 +146,8 @@
  move-result v1
  invoke-virtual {v0,v1,v1,v1,v1},Landroid/widget/LinearLayout;->setPadding(IIII)V
  iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->root:Landroid/widget/LinearLayout;
- const-string v1,"<MY>|<EN>|<NUM>|<SYM>|<PICK>|<THEME>|<SETUP>"
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->terminal()V
+ const-string v1,"<MY>|<EN>|<NUM>|<SYM>|<EMOJI>|<PICK>|<THEME>|<VOICE>|<SETUP>"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
  iget v1,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
  const/4 v2,0x1
@@ -139,6 +156,8 @@
  if-eq v1,v2,:numeric
  const/4 v2,0x3
  if-eq v1,v2,:symbols
+ const/4 v2,0x4
+ if-eq v1,v2,:emoji
  iget-boolean v1,p0,Lorg/thakhin/keyboard/KeyboardService;->caps:Z
  if-nez v1,:my_shift
  const-string v1,"ဇ|ဗ|ဂ|ဒ|ဓ|ရ|ဝ|ွ|ှ|ဲ|ံ"
@@ -200,6 +219,14 @@
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
  const-string v1,"✓|★|♥|…|~|^|_|<|>|?"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ goto :bottom
+ :emoji
+ const-string v1,"😀|😂|😍|🥰|😊|🙂|😎|😭|😅|🤔"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ const-string v1,"👍|🙏|❤️|💚|💯|🎉|🔥|✨|⭐|👏"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ const-string v1,"🙌|💪|🤝|🌸|🌈|☀️|🌙|🎂|🎁|🫶"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
  :bottom
  const-string v1,"<LANG>|,|<SPACE>|.|<DEL>|<ENTER>"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
@@ -240,6 +267,11 @@
  :text_light
  const v5,0xff25303d
  :text_color
+ iget v6,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v7,0x4
+ if-ne v6,v7,:normal_text
+ const v5,0xff69ff99
+ :normal_text
  invoke-virtual {v4,v5},Landroid/widget/Button;->setTextColor(I)V
  new-instance v5,Landroid/graphics/drawable/GradientDrawable;
  invoke-direct {v5},Landroid/graphics/drawable/GradientDrawable;-><init>()V
@@ -270,6 +302,11 @@
  if-eqz v7,:draw_color
  const v6,0xffcbdcf6
  :draw_color
+ iget v8,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v7,0x4
+ if-ne v8,v7,:apply_color
+ const v6,0xff102b1a
+ :apply_color
  invoke-virtual {v5,v6},Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
  const/16 v6,0x7
  invoke-virtual {p0,v6},Lorg/thakhin/keyboard/KeyboardService;->dp(I)I
@@ -398,6 +435,13 @@
  const-string v0,"🎨"
  return-object v0
  :label12
+ const-string v0,"<EMOJI>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:label13
+ const-string v0,"☺"
+ return-object v0
+ :label13
 
  const-string v0,"ါာိီုူေဲံ့း္်ျြွှ"
  invoke-virtual {v0,p1},Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -445,6 +489,16 @@
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->cycleTheme()V
  return-void
  :normal_modes
+ const-string v0,"<EMOJI>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:mode_start
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
+ const/4 v0,0x4
+ iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
+ return-void
+ :mode_start
  const-string v0,"<MY>"
  invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
@@ -486,6 +540,12 @@
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
  return-void
  :voice
+ const-string v0,"<VOICE>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:settings
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->voice()V
+ return-void
  :settings
  const-string v0,"<SETUP>"
  invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -726,7 +786,7 @@
  .locals 4
  iget v0,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
  add-int/lit8 v0,v0,0x1
- rem-int/lit8 v0,v0,0x4
+ rem-int/lit8 v0,v0,0x5
  const-string v1,"appearance"
  const/4 v2,0x0
  invoke-virtual {p0,v1,v2},Landroid/inputmethodservice/InputMethodService;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
@@ -753,9 +813,148 @@
  const-string v2,"Theme: Dark"
  goto :message
  :jade
+ const/4 v1,0x3
+ if-ne v0,v1,:cyber
  const-string v2,"Theme: Jade"
+ goto :message
+ :cyber
+ const-string v2,"Theme: Cyber Matrix"
  :message
  invoke-virtual {p0,v2},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
+ return-void
+.end method
+
+.method public terminal()V
+ .locals 4
+ iget v0,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v1,0x4
+ if-ne v0,v1,:done
+ new-instance v0,Landroid/widget/TextView;
+ invoke-direct {v0,p0},Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+ const-string v1,"> THAKHIN // LOCAL • ၀၁၀၁  က ခ ဂ ဃ င စ ဆ ဇ  ၂၃၄၅၆၇၈၉  မ ယ ရ လ ဝ သ ဟ  ၀၁၀၁ • UNICODE  > အဆင်ပြေပါစေ   ၀၁၂၃၄၅၆၇၈၉  "
+ invoke-virtual {v0,v1},Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+ const v1,0xff45ff82
+ invoke-virtual {v0,v1},Landroid/widget/TextView;->setTextColor(I)V
+ const/high16 v1,0x41400000
+ invoke-virtual {v0,v1},Landroid/widget/TextView;->setTextSize(F)V
+ sget-object v1,Landroid/graphics/Typeface;->MONOSPACE:Landroid/graphics/Typeface;
+ invoke-virtual {v0,v1},Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+ const/4 v1,0x1
+ invoke-virtual {v0,v1},Landroid/widget/TextView;->setSingleLine(Z)V
+ sget-object v2,Landroid/text/TextUtils$TruncateAt;->MARQUEE:Landroid/text/TextUtils$TruncateAt;
+ invoke-virtual {v0,v2},Landroid/widget/TextView;->setEllipsize(Landroid/text/TextUtils$TruncateAt;)V
+ const/4 v2,-0x1
+ invoke-virtual {v0,v2},Landroid/widget/TextView;->setMarqueeRepeatLimit(I)V
+ invoke-virtual {v0,v1},Landroid/widget/TextView;->setSelected(Z)V
+ iget-object v1,p0,Lorg/thakhin/keyboard/KeyboardService;->root:Landroid/widget/LinearLayout;
+ invoke-virtual {v1,v0},Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+ :done
+ return-void
+.end method
+.method public voice()V
+ .locals 4
+ iget-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->privateField:Z
+ if-eqz v0,:permission
+ const-string v0,"Voice disabled in password fields"
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ return-void
+ :permission
+ const-string v0,"android.permission.RECORD_AUDIO"
+ invoke-virtual {p0,v0},Landroid/inputmethodservice/InputMethodService;->checkSelfPermission(Ljava/lang/String;)I
+ move-result v0
+ if-eqz v0,:available
+ const-string v0,"Open Thakhin app → Allow microphone for optional voice."
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ return-void
+ :available
+ invoke-static {p0},Landroid/speech/SpeechRecognizer;->isRecognitionAvailable(Landroid/content/Context;)Z
+ move-result v0
+ if-nez v0,:begin
+ const-string v0,"No Android speech recognition service installed."
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ return-void
+ :begin
+ iget-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->listening:Z
+ if-eqz v0,:start
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->stopVoice()V
+ return-void
+ :start
+ :try_start
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
+ invoke-static {p0},Landroid/speech/SpeechRecognizer;->createSpeechRecognizer(Landroid/content/Context;)Landroid/speech/SpeechRecognizer;
+ move-result-object v0
+ iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->recognizer:Landroid/speech/SpeechRecognizer;
+ new-instance v1,Lorg/thakhin/keyboard/VoiceListener;
+ invoke-direct {v1,p0},Lorg/thakhin/keyboard/VoiceListener;-><init>(Lorg/thakhin/keyboard/KeyboardService;)V
+ invoke-virtual {v0,v1},Landroid/speech/SpeechRecognizer;->setRecognitionListener(Landroid/speech/RecognitionListener;)V
+ new-instance v1,Landroid/content/Intent;
+ const-string v2,"android.speech.action.RECOGNIZE_SPEECH"
+ invoke-direct {v1,v2},Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+ const-string v2,"android.speech.extra.LANGUAGE_MODEL"
+ const-string v3,"free_form"
+ invoke-virtual {v1,v2,v3},Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+ const-string v2,"android.speech.extra.LANGUAGE"
+ iget v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
+ const/4 v3,0x1
+ if-ne v0,v3,:my
+ const-string v3,"en-US"
+ goto :lang
+ :my
+ const-string v3,"my-MM"
+ :lang
+ invoke-virtual {v1,v2,v3},Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+ const-string v2,"android.speech.extra.PREFER_OFFLINE"
+ const/4 v3,0x1
+ invoke-virtual {v1,v2,v3},Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+ iput-boolean v3,p0,Lorg/thakhin/keyboard/KeyboardService;->listening:Z
+ iget-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->recognizer:Landroid/speech/SpeechRecognizer;
+ invoke-virtual {v0,v1},Landroid/speech/SpeechRecognizer;->startListening(Landroid/content/Intent;)V
+ const-string v0,"Listening… tap microphone again to stop."
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ :try_end
+ return-void
+ .catch Ljava/lang/Exception; {:try_start .. :try_end} :failed
+ :failed
+ move-exception v0
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->stopVoice()V
+ const-string v0,"Voice typing unavailable on this device."
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ return-void
+.end method
+.method public stopVoice()V
+ .locals 2
+ const/4 v0,0x0
+ iput-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->listening:Z
+ iget-object v1,p0,Lorg/thakhin/keyboard/KeyboardService;->recognizer:Landroid/speech/SpeechRecognizer;
+ if-eqz v1,:done
+ const/4 v0,0x0
+ iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->recognizer:Landroid/speech/SpeechRecognizer;
+ invoke-virtual {v1},Landroid/speech/SpeechRecognizer;->cancel()V
+ invoke-virtual {v1},Landroid/speech/SpeechRecognizer;->destroy()V
+ :done
+ return-void
+.end method
+.method public voiceResult(Ljava/lang/String;)V
+ .locals 2
+ iget-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->listening:Z
+ if-eqz v0,:done
+ invoke-virtual {p0},Landroid/inputmethodservice/InputMethodService;->getCurrentInputConnection()Landroid/view/inputmethod/InputConnection;
+ move-result-object v0
+ if-eqz v0,:done
+ const/4 v1,0x1
+ invoke-interface {v0,p1,v1},Landroid/view/inputmethod/InputConnection;->commitText(Ljava/lang/CharSequence;I)Z
+ :done
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->stopVoice()V
+ return-void
+.end method
+.method public voiceError()V
+ .locals 1
+ iget-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->listening:Z
+ if-eqz v0,:done
+ const-string v0,"No speech result. Check installed language / voice service."
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ :done
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->stopVoice()V
  return-void
 .end method

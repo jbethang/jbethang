@@ -1,3 +1,2 @@
+0df20f939b4b8d7c50b354f9ed362213dfe9db1cb0d50481926015807974b9dd  thakhin-keyboard-v1.4.0.apk
 7c91431e96720353fecd162fa52e7b5e70e52755f14d8d31b518efbf1f58f3bc  thakhin-keyboard-v1.3.0.apk
-1339709b3e86690622c03a70f94f3055fc0c65f4455f66ebddb89085520278fa  thakhin-keyboard-v1.2.0.apk
-7abacec4dfb08d2fc4c92d6897b5195f18f52bd45ffae8daea416971a2f5a480  thakhin-keyboard-v1.1.0.apk
