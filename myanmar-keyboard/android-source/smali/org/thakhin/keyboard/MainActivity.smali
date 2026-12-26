@@ -151,6 +151,28 @@
  invoke-virtual {v0},Landroid/speech/tts/TextToSpeech;->stop()I
  :done
  return-void
+ :enable
+ new-instance v0,Landroid/content/Intent;
+ const-string v1,"android.settings.INPUT_METHOD_SETTINGS"
+ invoke-direct {v0,v1},Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+ invoke-virtual {p0,v0},Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+ return-void
+ :picker
+ const-string v0,"input_method"
+ invoke-virtual {p0,v0},Landroid/app/Activity;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+ move-result-object v0
+ check-cast v0,Landroid/view/inputmethod/InputMethodManager;
+ invoke-virtual {v0},Landroid/view/inputmethod/InputMethodManager;->showInputMethodPicker()V
+ return-void
+ :mic
+ const/4 v0,0x1
+ new-array v0,v0,[Ljava/lang/String;
+ const/4 v1,0x0
+ const-string v2,"android.permission.RECORD_AUDIO"
+ aput-object v2,v0,v1
+ const/16 v1,0x43
+ invoke-virtual {p0,v0,v1},Landroid/app/Activity;->requestPermissions([Ljava/lang/String;I)V
+ return-void
  :translate
  invoke-static {p2},Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
  move-result-object v0
@@ -186,6 +208,9 @@
   :speak
   :stop
   :translate
+  :enable
+  :picker
+  :mic
  .end packed-switch
 .end method
 

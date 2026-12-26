@@ -81,3 +81,33 @@
  invoke-direct {p0,v0,v1,v2},Lorg/thakhin/keyboard/Bridge;->dispatch(ILjava/lang/String;Ljava/lang/String;)V
  return-void
 .end method
+.method public enableKeyboard()V
+ .locals 3
+ .annotation runtime Landroid/webkit/JavascriptInterface;
+ .end annotation
+ const/16 v0,7
+ const-string v1,""
+ const-string v2,""
+ invoke-direct {p0,v0,v1,v2},Lorg/thakhin/keyboard/Bridge;->dispatch(ILjava/lang/String;Ljava/lang/String;)V
+ return-void
+.end method
+.method public chooseKeyboard()V
+ .locals 3
+ .annotation runtime Landroid/webkit/JavascriptInterface;
+ .end annotation
+ const/16 v0,8
+ const-string v1,""
+ const-string v2,""
+ invoke-direct {p0,v0,v1,v2},Lorg/thakhin/keyboard/Bridge;->dispatch(ILjava/lang/String;Ljava/lang/String;)V
+ return-void
+.end method
+.method public micPermission()V
+ .locals 3
+ .annotation runtime Landroid/webkit/JavascriptInterface;
+ .end annotation
+ const/16 v0,9
+ const-string v1,""
+ const-string v2,""
+ invoke-direct {p0,v0,v1,v2},Lorg/thakhin/keyboard/Bridge;->dispatch(ILjava/lang/String;Ljava/lang/String;)V
+ return-void
+.end method
