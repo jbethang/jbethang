@@ -26,7 +26,9 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 **[⬇ Download Android APK (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/releases/download/v1.6/dai-songbook-v1.6.apk)**
 
-[🌐 Open Web App (iPhone, iPad, Android, PC)](https://jbe-songbook.generousdumpling129.chatgpt.site) · [📦 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.6) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
+**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.6) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
+
+iPhone/iPad: Open in Safari → Share → Add to Home Screen.
 
 A Dai-language Christian songbook with 259 hymn lyrics, 108 supplied tonic sol-fa scores, offline reading, worship setlists and sermon notes.
 
