@@ -103,3 +103,8 @@ A Dai-language Christian songbook with 259 hymn lyrics, offline reading, song fi
 **“Security is a journey, not a destination.”**
 
 </div>
+
+
+## 🛡️ Security Tools
+
+[**SHA-256 Guard v1.0.0**](https://github.com/jbethang/jbethang/tree/main/security-tools/sha256-guard) — cross-platform local file integrity auditing for Linux, macOS and Windows. [Download ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/main/security-tools/sha256-guard/sha256-guard-v1.0.0.zip)

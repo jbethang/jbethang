@@ -1,0 +1,27 @@
+name: SHA-256 Guard cross-platform tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'security-tools/sha256-guard/**'
+      - '.github/workflows/sha256-guard.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: security-tools/sha256-guard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python guard.py --version
