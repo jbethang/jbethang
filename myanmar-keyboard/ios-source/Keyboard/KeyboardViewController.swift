@@ -1,7 +1,7 @@
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
-    private enum Layout { case myanmar, english, numbers, symbols }
+    private enum Layout { case myanmar, english, numbers, symbols, emoji }
     private var layout: Layout = .myanmar
     private var uppercase = false
     private var theme = 0
@@ -47,7 +47,7 @@ final class KeyboardViewController: UIInputViewController {
         for row in stack.arrangedSubviews {
             stack.removeArrangedSubview(row); row.removeFromSuperview()
         }
-        addRow(["MY", "EN", "123", "#+=", "⇄", "🎨"])
+        addRow(["MY", "EN", "123", "#+=", "☺", "⇄", "🎨"])
         switch layout {
         case .myanmar:
             let rows = uppercase ? ["ဳဴဵဨၐၑၒၓဢ","ဋဌဍဎၔၕၖၗၘၙ","ဈဃဿဣဤဥဦဧဩဪ","ဠဉဏ၌၍၏"] : ["ဇဗဂဒဓရဝွှဲံ","ဆတနမအပကငသစဟ","ေျိီ်ါ့ြုူး","ဖထခလဘညာယဥ"]
@@ -58,6 +58,9 @@ final class KeyboardViewController: UIInputViewController {
                 let row = Array(uppercase ? letters.uppercased() : letters).map(String.init)
                 addRow(letters == "zxcvbnm" ? ["⇧"] + row + ["⌫"] : row)
             }
+        case .emoji:
+            addRow(["😀","😂","😍","🥰","😊","😎","😭","🤔"])
+            addRow(["👍","🙏","❤️","💚","🎉","🔥","✨","⭐"])
         case .symbols:
             for letters in ["€£¥₹₩¢©®™•", "@#$%&*+-=", "✓★♥…~^_<>?"] { addRow(letters.unicodeScalars.map { String($0) }) }
         case .numbers:
@@ -91,6 +94,7 @@ final class KeyboardViewController: UIInputViewController {
         case "MY": pendingPrefix = ""; layout = .myanmar; rebuild()
         case "EN": pendingPrefix = ""; layout = .english; rebuild()
         case "123": pendingPrefix = ""; layout = .numbers; rebuild()
+        case "☺": pendingPrefix = ""; layout = .emoji; rebuild()
         case "#+=": pendingPrefix = ""; layout = .symbols; rebuild()
         case "🌐": pendingPrefix = ""; layout = layout == .myanmar ? .english : .myanmar; rebuild()
         case "⇄": pendingPrefix = ""; advanceToNextInputMode()

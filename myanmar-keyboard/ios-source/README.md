@@ -11,3 +11,5 @@ A Mac with Xcode and Apple signing is required. No Mac/Xcode was available for c
 Source is not an IPA and is not published to the App Store/TestFlight. Apple documentation: https://developer.apple.com/documentation/UIKit/creating-a-custom-keyboard.
 
 Myanmar layout adapts SIL Myanmar3 (MIT). See ../MYANMAR3-LICENSE.txt. Source not compiled or signed on a Mac. No Full Access required.
+
+The iOS extension does not include microphone recognition or image stickers; use iOS's system dictation or the companion web app where supported.
