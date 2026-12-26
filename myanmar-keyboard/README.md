@@ -1,10 +1,15 @@
-# Myanmar Unicode Keyboard · v1.0.0
-[Open the keyboard](https://jbethang.github.io/jbethang/myanmar-keyboard/) on Android, iPhone/iPad, macOS, Windows or Linux with a modern browser.
+# Thakhin Keyboard · v1.2.0
 
-Includes Myanmar Unicode, English and numeric layouts, five themes, local word suggestions with session-adaptive ranking, text copy/download, experimental handwriting candidates, voice typing and read-aloud where browser language support exists, external Google Translate handoff, and optional on-device browser AI. Install from the browser menu (Android/desktop) or Safari's Share → Add to Home Screen (iPhone/iPad), where available. Offline keyboard functionality uses a scoped service worker; voice and external translation may require network access.
+[Open Web Keyboard](https://jbethang.github.io/jbethang/myanmar-keyboard/) · [Download Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/myanmar-keyboard/downloads/thakhin-keyboard-v1.2.0.apk)
 
-**This is a web keyboard, not a system-wide native keyboard or Android APK.** Type in the app and copy text to other apps; use your device's keyboard/dictation when browser speech recognition is not available.
+The native Android release contains a simple Unicode input method for direct typing in messaging apps (Messenger, WhatsApp and other standard input fields), plus an offline setup/editor app. Android 8+.
 
-Unicode combining marks: enter the base consonant first, then the marks; the included Noto typeface renders the syllable. For handwriting, draw a single character and choose one of the candidates; the local shape matching is experimental and not a trained handwriting model. Translate sends text to Google Translate only when you press Translate. Speech recognition may send audio to the browser provider; recording starts only via the Voice button. Read aloud requires an installed voice. Browser generative AI is optional and device/model/language dependent; a model download may be needed. The offline suggestions do not require an AI provider.
+1. Download and install the APK; Android may ask you to allow installation from your chosen browser.
+2. Open **Thakhin Keyboard**. Tap **Enable Keyboard**, turn on Thakhin in Android's input method settings, and read Android's keyboard warning. Tap **Select Keyboard** and select Thakhin.
+3. Open any text field. Tap မြန်မာ, EN or 123 for language/layout. The keyboard chooses a numeric layout for phone/number fields and English for email/URL/password fields. Globe opens the system input method picker.
+4. Type Unicode using keys. Type the base consonant before combining marks. The Android system keyboard is intentionally simple: no microphone or Internet permissions, no voice recording, no remote typing or telemetry.
 
-Noto Sans Myanmar is redistributed under SIL OFL 1.1 (see FONT-LICENSE.txt).
+The web app includes Myanmar, English, additional script palettes, Unicode code-point insertion, themes, local suggestions and experimental handwriting candidate matching. Optional browser AI and voice depend on device/browser support; translation opens an external provider only by explicit click. Use the web app on iPhone/iPad/Mac/Windows, or install as a web app where supported. The iOS web app cannot become a global keyboard, and an Android APK cannot install on iOS.
+
+Android APK v1.2.0 is signed with the same key as v1.1.0. A physical phone install and Messenger/WhatsApp integration test remain to be verified. SHA-256: 1339709b3e86690622c03a70f94f3055fc0c65f4455f66ebddb89085520278fa.
+Noto Sans Myanmar is distributed under SIL OFL 1.1 (FONT-LICENSE.txt).
