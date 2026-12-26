@@ -20,6 +20,18 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
+## 📲 FEATURED RELEASE · DAI Christian Songbook v1.6
+
+<img src="https://raw.githubusercontent.com/jbethang/dai-christian-songbook/main/dist/icon-192.png" alt="DAI Christian Songbook app icon" width="64" />
+
+**[⬇ Download Android APK (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/releases/download/v1.6/dai-songbook-v1.6.apk)**
+
+[🌐 Open Web App (iPhone, iPad, Android, PC)](https://jbe-songbook.generousdumpling129.chatgpt.site) · [📦 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.6) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
+
+A Dai-language Christian songbook with 259 hymn lyrics, 108 supplied tonic sol-fa scores, offline reading, worship setlists and sermon notes.
+
+---
+
 ## 🟢 SYSTEM PROFILE
 
 ```text
@@ -54,16 +66,6 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 ![Docker](https://img.shields.io/badge/Docker-0a1418?style=flat-square&logo=docker&logoColor=39ff88)
 
 **Security tools:** Nmap · Wireshark · Burp Suite · Metasploit
-
-## 📂 FEATURED PROJECT
-
-### DAI Christian Songbook — v1.6
-
-A digital songbook for the Dai-speaking Christian community, with 259 hymn lyrics, tonic sol-fa, offline reading, worship setlists and sermon notes.
-
-- [Source code](https://github.com/jbethang/dai-christian-songbook)
-- [Download Android release](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.6)
-- [Open the web app](https://jbe-songbook.generousdumpling129.chatgpt.site)
 
 ## 🤝 CONNECT
 
