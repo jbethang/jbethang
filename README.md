@@ -2,9 +2,13 @@
 
 <img src="assets/terminal-banner.svg" width="100%" alt="Salai Jbe Thang — Chin roots, Myanmar, cybersecurity" />
 
+# Salai Jbe Thang (jbethang)
+
 ### `root@jbethang:~$ whoami`
 
-**Cybersecurity • Ethical Hacking • Software Development**
+**Myanmar Cybersecurity • Ethical Hacking • Software Development**
+
+I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurity learning, ethical hacking practice, and software projects.
 
 မင်္ဂလာပါဗျာ။ Chin လူမျိုးတစ်ယောက်အနေနဲ့ နည်းပညာ၊ လုံခြုံရေးနဲ့ အသုံးဝင်တဲ့ software တွေကို စိတ်ဝင်စားပြီး လေ့လာတည်ဆောက်နေပါတယ်။
 
