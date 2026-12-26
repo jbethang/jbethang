@@ -20,17 +20,17 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
-## 📲 FEATURED RELEASE · DAI Christian Songbook v1.6
+## 📲 FEATURED RELEASE · DAI Christian Songbook v1.7 (Web)
 
 <img src="https://raw.githubusercontent.com/jbethang/dai-christian-songbook/main/dist/icon-192.png" alt="DAI Christian Songbook app icon" width="64" />
 
-**[⬇ Download Android APK (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/releases/download/v1.6/dai-songbook-v1.6.apk)**
+**[⬇ Download Android APK v1.6 (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/releases/download/v1.6/dai-songbook-v1.6.apk)**
 
-**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.6) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
+**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 v1.7 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.7) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
 
 iPhone/iPad: Open in Safari → Share → Add to Home Screen.
 
-A Dai-language Christian songbook with 259 hymn lyrics, 108 supplied tonic sol-fa scores, offline reading, worship setlists and sermon notes.
+A Dai-language Christian songbook with 259 hymn lyrics, 108 supplied tonic sol-fa scores, offline reading, worship setlists, sermon notes and the new offline Dai Smart Assistant.
 
 ---
 
