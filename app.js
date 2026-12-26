@@ -7,9 +7,10 @@ const motion=$('motion');let paused=false;try{paused=localStorage.getItem('jbeth
 function syncMotion(){document.documentElement.dataset.motion=paused?'off':'on';motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'Motion: off':'Motion: on'}
 syncMotion();motion.addEventListener('click',()=>{paused=!paused;syncMotion();try{localStorage.setItem('jbethang-portfolio-motion',paused?'off':'on')}catch(_){}});
 const answers={
- help:'Available commands: whoami · projects · stack · contact · clear\nThis is a local portfolio demo; no commands are executed on a real system.',
- whoami:'Salai Jbe Thang (@jbethang)\nCybersecurity learning • ethical hacking • software development.',
- projects:'Dai Christian Songbook — offline, Android & web\nDai Community in Malaysia — public bilingual website',
+ help:'Available commands: whoami · credentials · experience · stack · contact · clear\nThis is a local portfolio demo; no commands are executed on a real system.',
+ whoami:'Salai Jbe Thang (@jbethang)\nSenior Cyber Security • Ethical Hacker • Software Developer.',
+ credentials:'CEH · SOC BT · OSP',
+ experience:'CEO — Chin Land Cyber Security\nSenior Cyber Security — STAR Labs SG, Singapore\nSoftware Developer',
  stack:'Python · JavaScript · Bash · Linux · Git · Docker\nLearning focus: network security, web security, secure development.',
  contact:'GitHub: github.com/jbethang\nLinkedIn: linkedin.com/in/jbethang\nMedium: medium.com/@jbethang'
 };
