@@ -24,6 +24,18 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
+## ⌨️ THAKHIN KEYBOARD · v5.0.0
+
+<img src="https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/myanmar-keyboard/thakhin-logo.png" width="92" alt="Thakhin Keyboard logo" />
+
+**[⬇️ DIRECT DOWNLOAD — Thakhin Keyboard v5.0.0 Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/myanmar-keyboard/downloads/thakhin-keyboard-v5.0.0.apk)**
+
+Myanmar Unicode · English · offline shortcuts · experimental glide typing · Cyber Matrix theme · optional Android voice typing.
+
+[Web / iPhone & iPad](https://jbethang.github.io/jbethang/myanmar-keyboard/) · [License & signing verification](https://github.com/jbethang/jbethang/blob/gh-pages/myanmar-keyboard/downloads/LICENSE-AND-SIGNING.txt)
+
+---
+
 ## 📲 FEATURED RELEASE · DAI Christian Songbook v1.13.5
 
 <img src="https://raw.githubusercontent.com/jbethang/dai-christian-songbook/main/dist/icon-192.png" alt="DAI Christian Songbook app icon" width="64" />
