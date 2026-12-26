@@ -49,6 +49,11 @@ A Dai-language Christian songbook with 259 hymn lyrics, offline reading, song fi
   MISSION  : Use technology to make systems and communities stronger.
 ```
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/terminal-typing.png" />
+  <img src="assets/terminal-typing.gif" width="100%" alt="Animated terminal commands: whoami, focus, and learning mindset" />
+</picture>
+
 ## 🛡️ SECURITY LAB
 
 | Domain | Focus |
@@ -59,6 +64,11 @@ A Dai-language Christian songbook with 259 hymn lyrics, offline reading, song fi
 | Defensive Security | Monitoring, SIEM, firewalls and security best practices |
 
 > I explore security through authorized labs, CTFs and responsible disclosure.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/network-flow.png" />
+  <img src="assets/network-flow.gif" width="100%" alt="Animated security lab workflow: learn, analyze, harden, share" />
+</picture>
 
 ## ⚙️ TECH STACK
 
@@ -79,6 +89,11 @@ A Dai-language Christian songbook with 259 hymn lyrics, offline reading, song fi
 - [GitHub repositories](https://github.com/jbethang?tab=repositories)
 
 ---
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/matrix-footer.png" />
+  <img src="assets/matrix-footer.gif" width="100%" alt="Matrix-style animated code footer: learn, build, defend" />
+</picture>
 
 <div align="center">
 
