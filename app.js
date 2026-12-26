@@ -9,7 +9,7 @@ syncMotion();motion.addEventListener('click',()=>{paused=!paused;syncMotion();tr
 const answers={
  help:'Available commands: whoami · credentials · experience · stack · contact · clear\nThis is a local portfolio demo; no commands are executed on a real system.',
  whoami:'Salai Jbe Thang (@jbethang)\nSenior Cyber Security • Ethical Hacker • Software Developer.',
- credentials:'CEH — Certified Ethical Hacker · OSCP — OffSec Certified Professional',
+ credentials:'CEH — Certified Ethical Hacker\nOSCP — OffSec Certified Professional\nCISSP — Certified Information Systems Security Professional\nCISA — Certified Information Systems Auditor\nCHFI — Computer Hacking Forensic Investigator',
  experience:'CEO — Chin Land Cyber Security\nSenior Cyber Security — STAR Labs SG, Singapore\nSoftware Developer',
  stack:'Python · JavaScript · Bash · Linux · Git · Docker\nLearning focus: network security, web security, secure development.',
  contact:'GitHub: github.com/jbethang\nLinkedIn: linkedin.com/in/jbethang\nMedium: medium.com/@jbethang'
