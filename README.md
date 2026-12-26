@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="assets/terminal-banner.svg" width="100%" alt="Salai Jbe Thang — Chin roots, Myanmar, cybersecurity" />
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/terminal-banner.svg" />
+  <img src="assets/terminal-banner-animated.gif" width="100%" alt="Salai Jbe Thang — animated cybersecurity terminal, Chin roots, Myanmar" />
+</picture>
 
 # Salai Jbe Thang (jbethang)
 
@@ -20,17 +23,17 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
-## 📲 FEATURED RELEASE · DAI Christian Songbook v1.10 (Web)
+## 📲 FEATURED RELEASE · DAI Christian Songbook v1.13.5
 
 <img src="https://raw.githubusercontent.com/jbethang/dai-christian-songbook/main/dist/icon-192.png" alt="DAI Christian Songbook app icon" width="64" />
 
-**[⬇ Download Android APK v1.6 (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/releases/download/v1.6/dai-songbook-v1.6.apk)**
+**[⬇ Download signed Android APK v1.13.5 (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/releases/download/v1.13.5/dai-songbook-v1.13.5-android.apk)**
 
-**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 v1.10 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.10) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
+**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.13.5) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
 
-iPhone/iPad: Open in Safari → Share → Add to Home Screen.
+iPhone/iPad: Open in Safari → Share → Add to Home Screen. The Church APK updates the previous Church edition; older Songbook/Worship editions remain separate.
 
-A Dai-language Christian songbook with 259 hymn lyrics, 108 supplied tonic sol-fa scores, offline reading, worship setlists, sermon notes and the new offline Dai Smart Assistant.
+A Dai-language Christian songbook with 259 hymn lyrics, offline reading, song finder, sermon notes, projector slides, PowerPoint export, ten color themes and gentle interface animation.
 
 ---
 
