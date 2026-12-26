@@ -89,6 +89,18 @@ final class KeyboardViewController: UIInputViewController {
         }
         stack.addArrangedSubview(row)
     }
+    private func expandSpace() {
+        let replacements = ["hi":"hello", "ne":"နေကောင်းလား", "gm":"good morning", "gn":"good night", "ty":"thank you", "thx":"thanks", "mgl":"မင်္ဂလာပါ", "kzt":"ကျေးဇူးတင်ပါတယ်"]
+        let type = textDocumentProxy.keyboardType
+        if layout == .english, type != .emailAddress, type != .URL,
+           let before = textDocumentProxy.documentContextBeforeInput,
+           before.last?.isWhitespace == false,
+           let word = before.split(whereSeparator: { $0.isWhitespace }).last,
+           let replacement = replacements[String(word).lowercased()] {
+            for _ in word { textDocumentProxy.deleteBackward() }
+            textDocumentProxy.insertText(replacement + " ")
+        } else { textDocumentProxy.insertText(" ") }
+    }
     private func tap(_ key: String) {
         switch key {
         case "MY": pendingPrefix = ""; layout = .myanmar; rebuild()
@@ -103,7 +115,7 @@ final class KeyboardViewController: UIInputViewController {
         case "⌫":
             if !pendingPrefix.isEmpty { pendingPrefix.removeLast() }
             else { textDocumentProxy.deleteBackward() }
-        case "Space": pendingPrefix = ""; textDocumentProxy.insertText(" ")
+        case "Space": pendingPrefix = ""; expandSpace()
         case "↵": pendingPrefix = ""; textDocumentProxy.insertText("\n")
         default:
             if layout == .myanmar, let ch = key.first {

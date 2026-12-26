@@ -44,6 +44,17 @@
  new-instance v0,Landroid/speech/tts/TextToSpeech;
  invoke-direct {v0,p0,p0},Landroid/speech/tts/TextToSpeech;-><init>(Landroid/content/Context;Landroid/speech/tts/TextToSpeech$OnInitListener;)V
  iput-object v0,p0,Lorg/thakhin/keyboard/MainActivity;->tts:Landroid/speech/tts/TextToSpeech;
+ invoke-virtual {p0},Landroid/app/Activity;->getIntent()Landroid/content/Intent;
+ move-result-object v0
+ const-string v1,"request_mic"
+ const/4 v2,0x0
+ invoke-virtual {v0,v1,v2},Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+ move-result v0
+ if-eqz v0,:setup_done
+ const/16 v0,0x9
+ const-string v1,""
+ invoke-virtual {p0,v0,v1,v1},Lorg/thakhin/keyboard/MainActivity;->perform(ILjava/lang/String;Ljava/lang/String;)V
+ :setup_done
  return-void
 .end method
 
@@ -106,7 +117,7 @@
  const-string v1,"android.speech.extra.LANGUAGE"
  invoke-virtual {v0,v1,p2},Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
  const-string v1,"android.speech.extra.PREFER_OFFLINE"
- const/4 v2,0x1
+ const/4 v2,0x0
  invoke-virtual {v0,v1,v2},Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
  const/16 v1,0x41
  invoke-virtual {p0,v0,v1},Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;I)V
@@ -173,6 +184,55 @@
  const/16 v1,0x43
  invoke-virtual {p0,v0,v1},Landroid/app/Activity;->requestPermissions([Ljava/lang/String;I)V
  return-void
+ :theme
+ const/4 v0,0x0
+ const-string v1,"midnight"
+ invoke-virtual {v1,p2},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:theme_jade
+ const/4 v0,0x4
+ goto :save_theme
+ :theme_jade
+ const-string v1,"jade"
+ invoke-virtual {v1,p2},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:theme_paper
+ const/4 v0,0x3
+ goto :save_theme
+ :theme_paper
+ const-string v1,"paper"
+ invoke-virtual {v1,p2},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:theme_royal
+ const/4 v0,0x1
+ goto :save_theme
+ :theme_royal
+ const-string v1,"royal"
+ invoke-virtual {v1,p2},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:theme_rose
+ const/4 v0,0x5
+ goto :save_theme
+ :theme_rose
+ const-string v1,"rose"
+ invoke-virtual {v1,p2},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:save_theme
+ const/4 v0,0x6
+ :save_theme
+ const-string v1,"appearance"
+ const/4 v2,0x0
+ invoke-virtual {p0,v1,v2},Landroid/app/Activity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+ move-result-object v1
+ invoke-interface {v1},Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+ move-result-object v1
+ const-string v2,"theme"
+ invoke-interface {v1,v2,v0},Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+ move-result-object v1
+ invoke-interface {v1},Landroid/content/SharedPreferences$Editor;->apply()V
+ const-string v0,"Theme applied to Android keyboard"
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/MainActivity;->message(Ljava/lang/String;)V
+ return-void
  :translate
  invoke-static {p2},Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
  move-result-object v0
@@ -211,6 +271,7 @@
   :enable
   :picker
   :mic
+  :theme
  .end packed-switch
 .end method
 

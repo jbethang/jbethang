@@ -43,3 +43,16 @@ root=dump()
 values=[n.get("text","") for n in root.iter("node") if n.get("class")=="android.widget.EditText"]
 assert any("ကေ a" in s for s in values), f"Unexpected editor result: {values}"
 print("Actual Android IME Myanmar composition and English language switch passed.")
+
+# Test the two requested offline shortcut expansions in English mode.
+tap('Space')
+tap('h')
+tap('i')
+tap('Space')
+tap('n')
+tap('e')
+tap('Space')
+root=dump()
+values=[n.get('text','') for n in root.iter('node') if n.get('class')=='android.widget.EditText']
+assert any('hello နေကောင်းလား' in s for s in values), f'Shortcut failure: {values}'
+print('Offline hi/ne shortcuts passed.')

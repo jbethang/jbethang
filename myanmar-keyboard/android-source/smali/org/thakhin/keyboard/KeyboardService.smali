@@ -140,6 +140,16 @@
  :root_light
  const v1,0xffe4e8ee
  :root_color
+ iget v2,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v3,0x5
+ if-ne v2,v3,:root_rose
+ const v1,0xff21180e
+ goto :root_finish
+ :root_rose
+ const/4 v3,0x6
+ if-ne v2,v3,:root_finish
+ const v1,0xff2a172a
+ :root_finish
  invoke-virtual {v0,v1},Landroid/widget/LinearLayout;->setBackgroundColor(I)V
  const/4 v1,0x3
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->dp(I)I
@@ -258,6 +268,15 @@
  invoke-virtual {v4,v5},Landroid/widget/Button;->setMinimumWidth(I)V
  invoke-virtual {v4,v5},Landroid/widget/Button;->setMinimumHeight(I)V
  const/high16 v5,0x41900000
+ iget v6,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
+ const/4 v7,0x4
+ if-ne v6,v7,:emoji_size_done
+ const-string v6,"<"
+ invoke-virtual {v3,v6},Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+ move-result v6
+ if-nez v6,:emoji_size_done
+ const/high16 v5,0x41c00000
+ :emoji_size_done
  invoke-virtual {v4,v5},Landroid/widget/Button;->setTextSize(F)V
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->isNight()Z
  move-result v5
@@ -307,6 +326,16 @@
  if-ne v8,v7,:apply_color
  const v6,0xff102b1a
  :apply_color
+ iget v8,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v7,0x5
+ if-ne v8,v7,:color_rose
+ const v6,0xff71522e
+ goto :color_finish
+ :color_rose
+ const/4 v7,0x6
+ if-ne v8,v7,:color_finish
+ const v6,0xff603551
+ :color_finish
  invoke-virtual {v5,v6},Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
  const/16 v6,0x7
  invoke-virtual {p0,v6},Lorg/thakhin/keyboard/KeyboardService;->dp(I)I
@@ -334,6 +363,10 @@
  new-instance v6,Lorg/thakhin/keyboard/KeyClick;
  invoke-direct {v6,p0,v3},Lorg/thakhin/keyboard/KeyClick;-><init>(Lorg/thakhin/keyboard/KeyboardService;Ljava/lang/String;)V
  invoke-virtual {v4,v6},Landroid/widget/Button;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+ invoke-virtual {v4,v3},Landroid/widget/Button;->setTag(Ljava/lang/Object;)V
+ new-instance v6,Lorg/thakhin/keyboard/SwipeListener;
+ invoke-direct {v6,p0,v3},Lorg/thakhin/keyboard/SwipeListener;-><init>(Lorg/thakhin/keyboard/KeyboardService;Ljava/lang/String;)V
+ invoke-virtual {v4,v6},Landroid/widget/Button;->setOnTouchListener(Landroid/view/View$OnTouchListener;)V
  invoke-virtual {v0,v4,v5},Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
  add-int/lit8 v2,v2,0x1
  goto :loop
@@ -603,6 +636,9 @@
  invoke-virtual {v1,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:enter
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->expandShortcut(Landroid/view/inputmethod/InputConnection;)Z
+ move-result v1
+ if-nez v1,:done
  const-string p1," "
  goto :commit
  :enter
@@ -786,7 +822,7 @@
  .locals 4
  iget v0,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
  add-int/lit8 v0,v0,0x1
- rem-int/lit8 v0,v0,0x5
+ rem-int/lit8 v0,v0,0x7
  const-string v1,"appearance"
  const/4 v2,0x0
  invoke-virtual {p0,v1,v2},Landroid/inputmethodservice/InputMethodService;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
@@ -818,7 +854,17 @@
  const-string v2,"Theme: Jade"
  goto :message
  :cyber
+ const/4 v1,0x4
+ if-ne v0,v1,:gold
  const-string v2,"Theme: Cyber Matrix"
+ goto :message
+ :gold
+ const/4 v1,0x5
+ if-ne v0,v1,:rose
+ const-string v2,"Theme: Royal Gold"
+ goto :message
+ :rose
+ const-string v2,"Theme: Rose"
  :message
  invoke-virtual {p0,v2},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
@@ -864,8 +910,15 @@
  invoke-virtual {p0,v0},Landroid/inputmethodservice/InputMethodService;->checkSelfPermission(Ljava/lang/String;)I
  move-result v0
  if-eqz v0,:available
- const-string v0,"Open Thakhin app → Allow microphone for optional voice."
- invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ new-instance v0,Landroid/content/Intent;
+ const-class v1,Lorg/thakhin/keyboard/MainActivity;
+ invoke-direct {v0,p0,v1},Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+ const/high16 v1,0x10000000
+ invoke-virtual {v0,v1},Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+ const-string v1,"request_mic"
+ const/4 v2,0x1
+ invoke-virtual {v0,v1,v2},Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+ invoke-virtual {p0,v0},Landroid/inputmethodservice/InputMethodService;->startActivity(Landroid/content/Intent;)V
  return-void
  :available
  invoke-static {p0},Landroid/speech/SpeechRecognizer;->isRecognitionAvailable(Landroid/content/Context;)Z
@@ -905,8 +958,9 @@
  :lang
  invoke-virtual {v1,v2,v3},Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
  const-string v2,"android.speech.extra.PREFER_OFFLINE"
- const/4 v3,0x1
+ const/4 v3,0x0
  invoke-virtual {v1,v2,v3},Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+ const/4 v3,0x1
  iput-boolean v3,p0,Lorg/thakhin/keyboard/KeyboardService;->listening:Z
  iget-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->recognizer:Landroid/speech/SpeechRecognizer;
  invoke-virtual {v0,v1},Landroid/speech/SpeechRecognizer;->startListening(Landroid/content/Intent;)V
@@ -957,4 +1011,179 @@
  :done
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->stopVoice()V
  return-void
+.end method
+
+.method public isEnglish()Z
+ .locals 2
+ iget v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
+ const/4 v1,0x1
+ if-ne v0,v1,:no
+ return v1
+ :no
+ const/4 v0,0x0
+ return v0
+.end method
+.method public shortcutAllowed()Z
+ .locals 4
+ iget-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->privateField:Z
+ if-nez v0,:no
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->isEnglish()Z
+ move-result v0
+ if-eqz v0,:no
+ invoke-virtual {p0},Landroid/inputmethodservice/InputMethodService;->getCurrentInputEditorInfo()Landroid/view/inputmethod/EditorInfo;
+ move-result-object v0
+ if-eqz v0,:no
+ iget v1,v0,Landroid/view/inputmethod/EditorInfo;->inputType:I
+ and-int/lit8 v2,v1,0xf
+ const/4 v3,0x1
+ if-ne v2,v3,:no
+ and-int/lit16 v2,v1,0xff0
+ const/16 v3,0x10
+ if-eq v2,v3,:no
+ const/16 v3,0x20
+ if-eq v2,v3,:no
+ const/16 v3,0xd0
+ if-eq v2,v3,:no
+ const/4 v0,0x1
+ return v0
+ :no
+ const/4 v0,0x0
+ return v0
+.end method
+.method public expandShortcut(Landroid/view/inputmethod/InputConnection;)Z
+ .locals 5
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->shortcutAllowed()Z
+ move-result v0
+ if-eqz v0,:no
+ const/16 v0,0x18
+ const/4 v1,0x0
+ invoke-interface {p1,v0,v1},Landroid/view/inputmethod/InputConnection;->getTextBeforeCursor(II)Ljava/lang/CharSequence;
+ move-result-object v0
+ if-eqz v0,:no
+ invoke-interface {v0},Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+ move-result-object v0
+ invoke-virtual {v0},Ljava/lang/String;->isEmpty()Z
+ move-result v1
+ if-nez v1,:no
+ invoke-virtual {v0},Ljava/lang/String;->length()I
+ move-result v1
+ add-int/lit8 v1,v1,-0x1
+ invoke-virtual {v0,v1},Ljava/lang/String;->charAt(I)C
+ move-result v1
+ invoke-static {v1},Ljava/lang/Character;->isWhitespace(C)Z
+ move-result v1
+ if-nez v1,:no
+ const-string v1,"\\s+"
+ invoke-virtual {v0,v1},Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+ move-result-object v0
+ array-length v1,v0
+ if-lez v1,:no
+ add-int/lit8 v1,v1,-0x1
+ aget-object v0,v0,v1
+ invoke-static {v0},Lorg/thakhin/keyboard/SwipeWords;->shortcut(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v1
+ if-eqz v1,:no
+ invoke-virtual {v0},Ljava/lang/String;->length()I
+ move-result v0
+ const/4 v2,0x0
+ invoke-interface {p1,v0,v2},Landroid/view/inputmethod/InputConnection;->deleteSurroundingText(II)Z
+ move-result v0
+ if-eqz v0,:no
+ const-string v0," "
+ invoke-virtual {v1,v0},Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v1
+ const/4 v0,0x1
+ invoke-interface {p1,v1,v0},Landroid/view/inputmethod/InputConnection;->commitText(Ljava/lang/CharSequence;I)Z
+ return v0
+ :no
+ const/4 v0,0x0
+ return v0
+.end method
+.method public commitSwipe(Ljava/lang/String;)V
+ .locals 3
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->shortcutAllowed()Z
+ move-result v0
+ if-eqz v0,:done
+ invoke-static {p1},Lorg/thakhin/keyboard/SwipeWords;->resolve(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v0
+ if-nez v0,:commit
+ const-string v0,"Swipe not recognized. Tap letters instead."
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ return-void
+ :commit
+ invoke-virtual {p0},Landroid/inputmethodservice/InputMethodService;->getCurrentInputConnection()Landroid/view/inputmethod/InputConnection;
+ move-result-object v1
+ if-eqz v1,:done
+ const-string v2," "
+ invoke-virtual {v0,v2},Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v0
+ const/4 v2,0x1
+ invoke-interface {v1,v0,v2},Landroid/view/inputmethod/InputConnection;->commitText(Ljava/lang/CharSequence;I)Z
+ :done
+ return-void
+.end method
+.method public keyAt(FF)Ljava/lang/String;
+ .locals 11
+ iget-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->root:Landroid/widget/LinearLayout;
+ const/4 v1,0x0
+ :outer
+ invoke-virtual {v0},Landroid/widget/LinearLayout;->getChildCount()I
+ move-result v2
+ if-ge v1,v2,:none
+ invoke-virtual {v0,v1},Landroid/widget/LinearLayout;->getChildAt(I)Landroid/view/View;
+ move-result-object v2
+ instance-of v3,v2,Landroid/widget/LinearLayout;
+ if-eqz v3,:outer_next
+ check-cast v2,Landroid/widget/LinearLayout;
+ const/4 v3,0x0
+ :inner
+ invoke-virtual {v2},Landroid/widget/LinearLayout;->getChildCount()I
+ move-result v4
+ if-ge v3,v4,:outer_next
+ invoke-virtual {v2,v3},Landroid/widget/LinearLayout;->getChildAt(I)Landroid/view/View;
+ move-result-object v4
+ const/4 v5,0x2
+ new-array v5,v5,[I
+ invoke-virtual {v4,v5},Landroid/view/View;->getLocationOnScreen([I)V
+ const/4 v6,0x0
+ aget v6,v5,v6
+ int-to-float v7,v6
+ cmpg-float v8,p1,v7
+ if-ltz v8,:inner_next
+ invoke-virtual {v4},Landroid/view/View;->getWidth()I
+ move-result v8
+ add-int/2addr v8,v6
+ int-to-float v8,v8
+ cmpl-float v8,p1,v8
+ if-gtz v8,:inner_next
+ const/4 v6,0x1
+ aget v6,v5,v6
+ int-to-float v7,v6
+ cmpg-float v8,p2,v7
+ if-ltz v8,:inner_next
+ invoke-virtual {v4},Landroid/view/View;->getHeight()I
+ move-result v8
+ add-int/2addr v8,v6
+ int-to-float v8,v8
+ cmpl-float v8,p2,v8
+ if-gtz v8,:inner_next
+ invoke-virtual {v4},Landroid/view/View;->getTag()Ljava/lang/Object;
+ move-result-object v4
+ instance-of v5,v4,Ljava/lang/String;
+ if-eqz v5,:inner_next
+ check-cast v4,Ljava/lang/String;
+ const-string v5,"[A-Za-z]"
+ invoke-virtual {v4,v5},Ljava/lang/String;->matches(Ljava/lang/String;)Z
+ move-result v5
+ if-eqz v5,:inner_next
+ return-object v4
+ :inner_next
+ add-int/lit8 v3,v3,0x1
+ goto :inner
+ :outer_next
+ add-int/lit8 v1,v1,0x1
+ goto :outer
+ :none
+ const/4 v0,0x0
+ return-object v0
 .end method

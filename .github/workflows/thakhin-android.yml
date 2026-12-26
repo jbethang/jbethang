@@ -3,7 +3,7 @@ on:
   push:
     branches: [gh-pages]
     paths:
-      - 'myanmar-keyboard/downloads/thakhin-keyboard-v1.4.0.apk'
+      - 'myanmar-keyboard/downloads/thakhin-keyboard-v5.0.0.apk'
       - 'myanmar-keyboard/android-source/**'
       - '.github/workflows/thakhin-android.yml'
   workflow_dispatch:
@@ -34,15 +34,14 @@ jobs:
           echo "$sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           echo "$sdk/emulator" >> "$GITHUB_PATH"
-          yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$sdk" --licenses
-          "$sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$sdk" --install 'platform-tools' 'emulator'
+          yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$sdk" --install 'platform-tools' 'emulator' 'system-images;android-34;google_apis;x86_64'
       - name: Prepare Android emulator
         shell: bash
         run: |
           set -euo pipefail
           test -e /dev/kvm || { echo "KVM is unavailable on this runner"; exit 1; }
           sudo chmod 666 /dev/kvm
-          sdkmanager --install 'system-images;android-34;google_apis;x86_64'
+          test -d "$ANDROID_SDK_ROOT/system-images/android-34/google_apis/x86_64"
           echo no | avdmanager create avd -n thakhin-test -k 'system-images;android-34;google_apis;x86_64' --force
           emulator -avd thakhin-test -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim > emulator.log 2>&1 &
           timeout 300 adb wait-for-device
@@ -57,8 +56,8 @@ jobs:
         run: |
           set -euo pipefail
           cd myanmar-keyboard/downloads
-          echo '0df20f939b4b8d7c50b354f9ed362213dfe9db1cb0d50481926015807974b9dd  thakhin-keyboard-v1.4.0.apk' | sha256sum -c -
-          adb install -r thakhin-keyboard-v1.4.0.apk
+          echo '1714a0c08340bf0c37e544aa35fb7b787ff2ed12400f55501d0557f661c2c2e7  thakhin-keyboard-v5.0.0.apk' | sha256sum -c -
+          adb install -r thakhin-keyboard-v5.0.0.apk
           adb shell ime list -a -s | grep -F 'org.thakhin.keyboard/.KeyboardService'
           adb shell ime enable org.thakhin.keyboard/.KeyboardService
           adb shell ime set org.thakhin.keyboard/.KeyboardService
