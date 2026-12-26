@@ -24,11 +24,15 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
-## ⌨️ THAKHIN KEYBOARD · v5.0.0
+## ⌨️ THAKHIN KEYBOARD · CLASSIC v1.0.0
 
 <img src="https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/myanmar-keyboard/thakhin-logo.png" width="92" alt="Thakhin Keyboard logo" />
 
-**[⬇️ DIRECT DOWNLOAD — Thakhin Keyboard v5.0.0 Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/myanmar-keyboard/downloads/thakhin-keyboard-v5.0.0.apk)**
+**[⬇️ DIRECT DOWNLOAD — Thakhin Classic v1.0.0 Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.0.0.apk)**
+
+Separate app · Myanmar Unicode / Pali · Pre-vowel typing · English and offline word suggestions.
+
+[Classic source & setup](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic) · [Previous v5 APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/myanmar-keyboard/downloads/thakhin-keyboard-v5.0.0.apk)
 
 Myanmar Unicode · English · offline shortcuts · experimental glide typing · Cyber Matrix theme · optional Android voice typing.
 
