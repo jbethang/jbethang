@@ -1,0 +1,5 @@
+Thakhin Keyboard v5.0.0
+No activation/API key is required. The Myanmar3 layout is adapted under the MIT license (Copyright (c) 2015-2025 SIL Global); see ../MYANMAR3-LICENSE.txt. The included Noto Sans Myanmar font uses SIL OFL 1.1; see ../FONT-LICENSE.txt. Thakhin project branding and original code are separate. No affiliation with TTKeyboard, MBoard or Gboard is claimed.
+Public Android signing certificate SHA-256: fa79cb15735f823b0a7c0503b276ab184c103959df21ff0e5b21176b31e5a425
+APK SHA-256: 1714a0c08340bf0c37e544aa35fb7b787ff2ed12400f55501d0557f661c2c2e7
+The private signing key is not published.
