@@ -4,9 +4,8 @@ const menu=$('menu'), nav=$('navlinks');
 menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
 const motion=$('motion'), matrixMotion=$('matrix-motion');
-const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-let motionChoice=null;try{motionChoice=localStorage.getItem('jbethang-portfolio-motion')}catch(_){}
-let paused=motionChoice==='off'||(motionChoice!=='on'&&reduceMotion.matches);
+// Autoplay on every fresh page visit; the pause control remains available.
+let paused=false;
 const orbit=document.querySelector('.burmese-matrix-orbit');
 const rings=Array.from(orbit.querySelectorAll('g'));
 const paths=rings.map(g=>g.querySelector('textPath'));
@@ -33,10 +32,10 @@ function syncMotion(){
  if(frame){cancelAnimationFrame(frame);frame=0;}start=null;
  if(!paused&&!document.hidden)frame=requestAnimationFrame(paint);
 }
-function toggleMotion(){paused=!paused;motionChoice=paused?'off':'on';syncMotion();try{localStorage.setItem('jbethang-portfolio-motion',motionChoice)}catch(_){}}
+function toggleMotion(){paused=!paused;syncMotion()}
 motion.addEventListener('click',toggleMotion);matrixMotion.addEventListener('click',toggleMotion);
 document.addEventListener('visibilitychange',syncMotion);
-if(reduceMotion.addEventListener)reduceMotion.addEventListener('change',()=>{if(motionChoice===null){paused=reduceMotion.matches;syncMotion()}});
+window.addEventListener('pageshow',syncMotion);
 syncMotion();
 const answers={
  help:'Available commands: whoami · credentials · experience · stack · contact · clear\nThis is a local portfolio demo; no commands are executed on a real system.',
