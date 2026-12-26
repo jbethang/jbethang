@@ -20,13 +20,13 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
-## 📲 FEATURED RELEASE · DAI Christian Songbook v1.8.4 (Web)
+## 📲 FEATURED RELEASE · DAI Christian Songbook v1.9 (Web)
 
 <img src="https://raw.githubusercontent.com/jbethang/dai-christian-songbook/main/dist/icon-192.png" alt="DAI Christian Songbook app icon" width="64" />
 
 **[⬇ Download Android APK v1.6 (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/releases/download/v1.6/dai-songbook-v1.6.apk)**
 
-**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 v1.8.4 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.8.4) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
+**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 v1.9 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.9) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
 
 iPhone/iPad: Open in Safari → Share → Add to Home Screen.
 
