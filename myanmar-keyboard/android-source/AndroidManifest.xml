@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.thakhin.keyboard" android:versionCode="120" android:versionName="1.2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.thakhin.keyboard" android:versionCode="130" android:versionName="1.3.0">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
 <queries><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
 <application android:label="Thakhin Keyboard" android:icon="@drawable/icon" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">

@@ -3,10 +3,14 @@
 .field private root:Landroid/widget/LinearLayout;
 .field private mode:I
 .field private caps:Z
+.field private theme:I
+.field private cluster:Ljava/lang/String;
 .field private privateField:Z
 .method public constructor <init>()V
- .locals 0
+ .locals 1
  invoke-direct {p0},Landroid/inputmethodservice/InputMethodService;-><init>()V
+ const-string v0,""
+ iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
  return-void
 .end method
 .method public onEvaluateFullscreenMode()Z
@@ -30,6 +34,8 @@
 .method public onStartInputView(Landroid/view/inputmethod/EditorInfo;Z)V
  .locals 4
  invoke-super {p0,p1,p2},Landroid/inputmethodservice/InputMethodService;->onStartInputView(Landroid/view/inputmethod/EditorInfo;Z)V
+ const-string v0,""
+ iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
  const/4 v0,0x0
  iput-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->privateField:Z
  if-eqz p1,:refresh
@@ -76,6 +82,7 @@
 .end method
 .method public onFinishInputView(Z)V
  .locals 0
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
  invoke-super {p0,p1},Landroid/inputmethodservice/InputMethodService;->onFinishInputView(Z)V
  return-void
 .end method
@@ -93,35 +100,68 @@
 .end method
 .method public onCreateInputView()Landroid/view/View;
  .locals 4
+ const-string v0,"appearance"
+ const/4 v1,0x0
+ invoke-virtual {p0,v0,v1},Landroid/inputmethodservice/InputMethodService;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+ move-result-object v0
+ const-string v2,"theme"
+ invoke-interface {v0,v2,v1},Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+ move-result v0
+ iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
  new-instance v0,Landroid/widget/LinearLayout;
  invoke-direct {v0,p0},Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
  const/4 v1,0x1
  invoke-virtual {v0,v1},Landroid/widget/LinearLayout;->setOrientation(I)V
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->isNight()Z
+ move-result v1
+ if-eqz v1,:root_light
+ const v1,0xff202124
+ iget v2,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v3,0x3
+ if-ne v2,v3,:root_color
  const v1,0xff102b33
+ goto :root_color
+ :root_light
+ const v1,0xffe4e8ee
+ :root_color
  invoke-virtual {v0,v1},Landroid/widget/LinearLayout;->setBackgroundColor(I)V
  const/4 v1,0x3
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->dp(I)I
  move-result v1
  invoke-virtual {v0,v1,v1,v1,v1},Landroid/widget/LinearLayout;->setPadding(IIII)V
  iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->root:Landroid/widget/LinearLayout;
- const-string v1,"<MY>|<EN>|<NUM>|<SETUP>"
+ const-string v1,"<MY>|<EN>|<NUM>|<SYM>|<PICK>|<THEME>|<SETUP>"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
  iget v1,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
  const/4 v2,0x1
  if-eq v1,v2,:english
  const/4 v2,0x2
  if-eq v1,v2,:numeric
- const-string v1,"က|ခ|ဂ|ဃ|င|စ|ဆ|ဇ|ဈ|ည"
+ const/4 v2,0x3
+ if-eq v1,v2,:symbols
+ iget-boolean v1,p0,Lorg/thakhin/keyboard/KeyboardService;->caps:Z
+ if-nez v1,:my_shift
+ const-string v1,"ဇ|ဗ|ဂ|ဒ|ဓ|ရ|ဝ|ွ|ှ|ဲ|ံ"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
- const-string v1,"ဋ|ဌ|ဍ|ဎ|ဏ|တ|ထ|ဒ|ဓ|န"
+ const-string v1,"ဆ|တ|န|မ|အ|ပ|က|င|သ|စ|ဟ"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
- const-string v1,"ပ|ဖ|ဗ|ဘ|မ|ယ|ရ|လ|ဝ|သ"
+ const-string v1,"ေ|ျ|ိ|ီ|်|ါ|့|ြ|ု|ူ|း"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
- const-string v1,"ဟ|ဠ|အ|ာ|ိ|ီ|ု|ူ|ေ|ဲ"
+ const-string v1,"<SHIFT>|ဖ|ထ|ခ|လ|ဘ|ည|ာ|ယ|ဥ|<DEL>"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
- const-string v1,"ါ|ံ|့|း|္|်|ျ|ြ|ွ|ှ"
+ const-string v1,"ဏ|္|၊|။"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
- const-string v1,"ဣ|ဤ|ဥ|ဦ|ဧ|ဩ|ဪ|၊|။|<DEL>"
+ goto :bottom
+ :my_shift
+ const-string v1,"ဳ|ဴ|ဵ|ဨ|ၐ|ၑ|ၒ|ၓ|ဢ"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ const-string v1,"ဋ|ဌ|ဍ|ဎ|ၔ|ၕ|ၖ|ၗ|ၘ|ၙ"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ const-string v1,"ဈ|ဃ|ဿ|ဣ|ဤ|ဥ|ဦ|ဧ|ဩ|ဪ"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ const-string v1,"<SHIFT>|ဠ|ဉ|ဏ|၌|၍|၏|၎င်း|င်္|<DEL>"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ const-string v1,"္|၊|။"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
  goto :bottom
  :english
@@ -152,8 +192,16 @@
  const-string v1,"(|)|[|]|/|?|!|:|;|,"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
 
+ goto :bottom
+ :symbols
+ const-string v1,"€|£|¥|₹|₩|¢|©|®|™|•"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ const-string v1,"@|#|$|%|&|*|+|-|=|<DEL>"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
+ const-string v1,"✓|★|♥|…|~|^|_|<|>|?"
+ invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
  :bottom
- const-string v1,"<PICK>|,|<SPACE>|.|<ENTER>"
+ const-string v1,"<LANG>|,|<SPACE>|.|<DEL>|<ENTER>"
  invoke-virtual {p0,v1},Lorg/thakhin/keyboard/KeyboardService;->row(Ljava/lang/String;)V
  iget-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->root:Landroid/widget/LinearLayout;
  return-object v0
@@ -184,7 +232,14 @@
  invoke-virtual {v4,v5},Landroid/widget/Button;->setMinimumHeight(I)V
  const/high16 v5,0x41900000
  invoke-virtual {v4,v5},Landroid/widget/Button;->setTextSize(F)V
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->isNight()Z
+ move-result v5
+ if-eqz v5,:text_light
  const v5,0xffeafff9
+ goto :text_color
+ :text_light
+ const v5,0xff25303d
+ :text_color
  invoke-virtual {v4,v5},Landroid/widget/Button;->setTextColor(I)V
  new-instance v5,Landroid/graphics/drawable/GradientDrawable;
  invoke-direct {v5},Landroid/graphics/drawable/GradientDrawable;-><init>()V
@@ -195,6 +250,26 @@
  if-eqz v7,:key_color
  const v6,0xff246c61
  :key_color
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->isNight()Z
+ move-result v8
+ if-eqz v8,:day_color
+ iget v8,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v6,0x3
+ if-eq v8,v6,:jade_color
+ const v6,0xff3c4043
+ if-eqz v7,:draw_color
+ const v6,0xff50638d
+ goto :draw_color
+ :jade_color
+ const v6,0xff24505a
+ if-eqz v7,:draw_color
+ const v6,0xff246c61
+ goto :draw_color
+ :day_color
+ const v6,0xfffdfdff
+ if-eqz v7,:draw_color
+ const v6,0xffcbdcf6
+ :draw_color
  invoke-virtual {v5,v6},Landroid/graphics/drawable/GradientDrawable;->setColor(I)V
  const/16 v6,0x7
  invoke-virtual {p0,v6},Lorg/thakhin/keyboard/KeyboardService;->dp(I)I
@@ -285,7 +360,7 @@
  invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:label7
- const-string v0,"🌐"
+ const-string v0,"⇄"
  return-object v0
  :label7
  const-string v0,"<SPACE>"
@@ -302,6 +377,27 @@
  const-string v0,"↵"
  return-object v0
  :label9
+ const-string v0,"<LANG>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:label10
+ const-string v0,"🌐"
+ return-object v0
+ :label10
+ const-string v0,"<SYM>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:label11
+ const-string v0,"#+="
+ return-object v0
+ :label11
+ const-string v0,"<THEME>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:label12
+ const-string v0,"🎨"
+ return-object v0
+ :label12
 
  const-string v0,"ါာိီုူေဲံ့း္်ျြွှ"
  invoke-virtual {v0,p1},Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -316,10 +412,44 @@
 .end method
 .method public handle(Ljava/lang/String;)V
  .locals 4
+ const-string v0,"<LANG>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:language_done
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
+ iget v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
+ const/4 v1,0x0
+ if-nez v0,:language_set
+ const/4 v1,0x1
+ :language_set
+ const/4 v0,0x0
+ iput-boolean v0,p0,Lorg/thakhin/keyboard/KeyboardService;->caps:Z
+ iput v1,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
+ return-void
+ :language_done
+ const-string v0,"<SYM>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:theme_button
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
+ const/4 v0,0x3
+ iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
+ return-void
+ :theme_button
+ const-string v0,"<THEME>"
+ invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:normal_modes
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->cycleTheme()V
+ return-void
+ :normal_modes
  const-string v0,"<MY>"
  invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:mode0
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
  const/4 v0,0x0
  iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
@@ -329,6 +459,7 @@
  invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:mode1
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
  const/4 v0,0x1
  iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
@@ -338,6 +469,7 @@
  invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:mode2
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
  const/4 v0,0x2
  iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
  invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
@@ -359,6 +491,7 @@
  invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:picker
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
  new-instance v0,Landroid/content/Intent;
  const-class v1,Lorg/thakhin/keyboard/MainActivity;
  invoke-direct {v0,p0,v1},Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
@@ -371,6 +504,7 @@
  invoke-virtual {v0,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:input
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
  const-string v0,"input_method"
  invoke-virtual {p0,v0},Landroid/inputmethodservice/InputMethodService;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
  move-result-object v0
@@ -385,6 +519,9 @@
  invoke-virtual {v1,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:space
+ invoke-virtual {p0,v0},Lorg/thakhin/keyboard/KeyboardService;->deleteCluster(Landroid/view/inputmethod/InputConnection;)Z
+ move-result v1
+ if-nez v1,:done
  const/4 v1,0x0
  invoke-interface {v0,v1},Landroid/view/inputmethod/InputConnection;->getSelectedText(I)Ljava/lang/CharSequence;
  move-result-object v1
@@ -413,6 +550,7 @@
  invoke-virtual {v1,p1},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
  move-result v1
  if-eqz v1,:commit
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
  invoke-virtual {p0},Landroid/inputmethodservice/InputMethodService;->getCurrentInputEditorInfo()Landroid/view/inputmethod/EditorInfo;
  move-result-object v1
  if-eqz v1,:newline
@@ -425,6 +563,15 @@
  :newline
  const-string p1,"\n"
  :commit
+ iget v1,p0,Lorg/thakhin/keyboard/KeyboardService;->mode:I
+ if-nez v1,:ordinary
+ invoke-static {p1},Lorg/thakhin/keyboard/Composer;->isMyanmar(Ljava/lang/String;)Z
+ move-result v1
+ if-eqz v1,:ordinary
+ invoke-virtual {p0,v0,p1},Lorg/thakhin/keyboard/KeyboardService;->compose(Landroid/view/inputmethod/InputConnection;Ljava/lang/String;)V
+ return-void
+ :ordinary
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
  const/4 v1,0x1
  invoke-interface {v0,p1,v1},Landroid/view/inputmethod/InputConnection;->commitText(Ljava/lang/CharSequence;I)Z
  :done
@@ -436,5 +583,179 @@
  invoke-static {p0,p1,v0},Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
  move-result-object v0
  invoke-virtual {v0},Landroid/widget/Toast;->show()V
+ return-void
+.end method
+
+.method public finishCluster()V
+ .locals 2
+ iget-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
+ invoke-virtual {v0},Ljava/lang/String;->isEmpty()Z
+ move-result v1
+ if-nez v1,:done
+ const-string v0,""
+ iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
+ invoke-virtual {p0},Landroid/inputmethodservice/InputMethodService;->getCurrentInputConnection()Landroid/view/inputmethod/InputConnection;
+ move-result-object v0
+ if-eqz v0,:done
+ invoke-interface {v0},Landroid/view/inputmethod/InputConnection;->finishComposingText()Z
+ :done
+ return-void
+.end method
+.method public compose(Landroid/view/inputmethod/InputConnection;Ljava/lang/String;)V
+ .locals 4
+ iget-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
+ const-string v1,"ေ"
+ invoke-virtual {v1,p2},Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ move-result v1
+ if-eqz v1,:check_base
+ invoke-static {v0},Lorg/thakhin/keyboard/Composer;->hasBase(Ljava/lang/String;)Z
+ move-result v1
+ if-eqz v1,:append
+ const-string v1,"္"
+ invoke-virtual {v0,v1},Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+ move-result v1
+ if-nez v1,:append
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
+ move-object v0,p2
+ goto :apply
+ :check_base
+ invoke-static {p2},Lorg/thakhin/keyboard/Composer;->isBase(Ljava/lang/String;)Z
+ move-result v1
+ if-eqz v1,:append
+ invoke-static {v0},Lorg/thakhin/keyboard/Composer;->hasBase(Ljava/lang/String;)Z
+ move-result v1
+ if-nez v1,:existing
+ invoke-virtual {p2,v0},Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v0
+ goto :apply
+ :existing
+ const-string v1,"္ေ"
+ invoke-virtual {v0,v1},Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+ move-result v1
+ if-eqz v1,:stack_check
+ invoke-virtual {v0},Ljava/lang/String;->length()I
+ move-result v1
+ add-int/lit8 v1,v1,-0x1
+ const/4 v2,0x0
+ invoke-virtual {v0,v2,v1},Ljava/lang/String;->substring(II)Ljava/lang/String;
+ move-result-object v0
+ invoke-virtual {v0,p2},Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v0
+ const-string v1,"ေ"
+ invoke-virtual {v0,v1},Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v0
+ goto :apply
+ :stack_check
+ const-string v1,"္"
+ invoke-virtual {v0,v1},Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+ move-result v1
+ if-nez v1,:append
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
+ move-object v0,p2
+ goto :apply
+ :append
+ invoke-virtual {v0,p2},Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v0
+ :apply
+ invoke-static {v0},Lorg/thakhin/keyboard/Composer;->order(Ljava/lang/String;)Ljava/lang/String;
+ move-result-object v0
+ iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
+ const/4 v1,0x1
+ invoke-interface {p1,v0,v1},Landroid/view/inputmethod/InputConnection;->setComposingText(Ljava/lang/CharSequence;I)Z
+ move-result v2
+ if-nez v2,:done
+ const-string v2,""
+ iput-object v2,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
+ invoke-interface {p1},Landroid/view/inputmethod/InputConnection;->finishComposingText()Z
+ invoke-interface {p1,p2,v1},Landroid/view/inputmethod/InputConnection;->commitText(Ljava/lang/CharSequence;I)Z
+ :done
+ return-void
+.end method
+.method public deleteCluster(Landroid/view/inputmethod/InputConnection;)Z
+ .locals 3
+ iget-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
+ invoke-virtual {v0},Ljava/lang/String;->length()I
+ move-result v1
+ if-lez v1,:no
+ add-int/lit8 v1,v1,-0x1
+ const/4 v2,0x0
+ invoke-virtual {v0,v2,v1},Ljava/lang/String;->substring(II)Ljava/lang/String;
+ move-result-object v0
+ iput-object v0,p0,Lorg/thakhin/keyboard/KeyboardService;->cluster:Ljava/lang/String;
+ const/4 v1,0x1
+ invoke-interface {p1,v0,v1},Landroid/view/inputmethod/InputConnection;->setComposingText(Ljava/lang/CharSequence;I)Z
+ return v1
+ :no
+ const/4 v0,0x0
+ return v0
+.end method
+.method public onUpdateSelection(IIIIII)V
+ .locals 2
+ invoke-super/range {p0 .. p6},Landroid/inputmethodservice/InputMethodService;->onUpdateSelection(IIIIII)V
+ const/4 v0,-0x1
+ if-eq p6,v0,:done
+ if-eq p4,p6,:done
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->finishCluster()V
+ :done
+ return-void
+.end method
+
+.method public isNight()Z
+ .locals 2
+ iget v0,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v1,0x1
+ if-eq v0,v1,:no
+ if-gt v0,v1,:yes
+ invoke-virtual {p0},Landroid/inputmethodservice/InputMethodService;->getResources()Landroid/content/res/Resources;
+ move-result-object v0
+ invoke-virtual {v0},Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+ move-result-object v0
+ iget v0,v0,Landroid/content/res/Configuration;->uiMode:I
+ and-int/lit8 v0,v0,0x30
+ const/16 v1,0x20
+ if-ne v0,v1,:no
+ :yes
+ const/4 v0,0x1
+ return v0
+ :no
+ const/4 v0,0x0
+ return v0
+.end method
+
+.method public cycleTheme()V
+ .locals 4
+ iget v0,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ add-int/lit8 v0,v0,0x1
+ rem-int/lit8 v0,v0,0x4
+ const-string v1,"appearance"
+ const/4 v2,0x0
+ invoke-virtual {p0,v1,v2},Landroid/inputmethodservice/InputMethodService;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+ move-result-object v1
+ invoke-interface {v1},Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+ move-result-object v1
+ const-string v2,"theme"
+ invoke-interface {v1,v2,v0},Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+ move-result-object v1
+ invoke-interface {v1},Landroid/content/SharedPreferences$Editor;->apply()V
+ iput v0,p0,Lorg/thakhin/keyboard/KeyboardService;->theme:I
+ const/4 v1,0x0
+ if-ne v0,v1,:light
+ const-string v2,"Theme: Auto"
+ goto :message
+ :light
+ const/4 v1,0x1
+ if-ne v0,v1,:dark
+ const-string v2,"Theme: Light"
+ goto :message
+ :dark
+ const/4 v1,0x2
+ if-ne v0,v1,:jade
+ const-string v2,"Theme: Dark"
+ goto :message
+ :jade
+ const-string v2,"Theme: Jade"
+ :message
+ invoke-virtual {p0,v2},Lorg/thakhin/keyboard/KeyboardService;->toast(Ljava/lang/String;)V
+ invoke-virtual {p0},Lorg/thakhin/keyboard/KeyboardService;->refresh()V
  return-void
 .end method

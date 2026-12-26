@@ -1,0 +1,62 @@
+name: Thakhin Android emulator smoke test
+on:
+  push:
+    branches: [gh-pages]
+    paths:
+      - 'myanmar-keyboard/downloads/thakhin-keyboard-v1.3.0.apk'
+      - 'myanmar-keyboard/android-source/**'
+      - '.github/workflows/thakhin-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm || { echo "KVM is unavailable on this runner"; exit 1; }
+          sudo chmod 666 /dev/kvm
+          sdkmanager --install 'system-images;android-34;google_apis;x86_64'
+          echo no | avdmanager create avd -n thakhin-test -k 'system-images;android-34;google_apis;x86_64' --force
+          emulator -avd thakhin-test -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          for n in $(seq 1 90); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then break; fi
+            sleep 4
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          adb shell input keyevent 82
+      - name: Install and select the actual APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd myanmar-keyboard/downloads
+          echo '7c91431e96720353fecd162fa52e7b5e70e52755f14d8d31b518efbf1f58f3bc  thakhin-keyboard-v1.3.0.apk' | sha256sum -c -
+          adb install -r thakhin-keyboard-v1.3.0.apk
+          adb shell ime list -a -s | grep -F 'org.thakhin.keyboard/.KeyboardService'
+          adb shell ime enable org.thakhin.keyboard/.KeyboardService
+          adb shell ime set org.thakhin.keyboard/.KeyboardService
+          adb shell settings get secure default_input_method | grep -F 'org.thakhin.keyboard/.KeyboardService'
+          adb shell am start -W -n org.thakhin.keyboard/.MainActivity
+          adb shell pidof org.thakhin.keyboard
+      - name: Inspect keyboard UI and type using the actual keys
+        run: python3 myanmar-keyboard/android-source/ime_smoke.py
+      - name: Diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          adb logcat -d -t 1000 > logcat.txt || true
+          adb exec-out screencap -p > emulator.png || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-smoke-diagnostics
+          path: |
+            emulator.log
+            logcat.txt
+            emulator.png
