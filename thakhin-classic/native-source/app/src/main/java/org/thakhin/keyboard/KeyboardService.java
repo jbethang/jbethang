@@ -51,7 +51,7 @@ public final class KeyboardService extends InputMethodService {
     private final java.util.concurrent.ExecutorService translateWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
     private android.graphics.Bitmap customLogo;
     private EmojiCatalog emojis;
-    private int emojiGroup=0,emojiPage=0;
+    private int emojiGroup=0,emojiPage=0,flagMode=0;
     private String[] glideChoices=new String[0];
     private String glideToken="";
     private volatile EnglishSpelling englishSpelling;
@@ -335,9 +335,10 @@ public final class KeyboardService extends InputMethodService {
         android.widget.HorizontalScrollView strip=new android.widget.HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
         LinearLayout tabs=rowContainer();strip.addView(tabs,new android.widget.HorizontalScrollView.LayoutParams(-2,-1));candidateRow.addView(strip,new LinearLayout.LayoutParams(-1,-1));
         String[] icons={"😀","👋","🏻","🐶","🍎","🚗","⚽","💡","♥","🏳"};
-        for(int i=0;i<emojis.names.size();i++){final int index=i;Button b=make(i<icons.length?icons[i]:emojis.names.get(i),true,19);b.setContentDescription(emojis.names.get(i));if(i==emojiGroup)b.setBackground(shape(palette.enter,palette.radius));b.setOnClickListener(v->{emojiGroup=index;emojiPage=0;refresh();});
+        for(int i=-1;i<emojis.names.size();i++){final int index=i;String name=i<0?"တိုင်းရင်းသားအလံ · Ethnic flags":emojis.names.get(i);Button b=make(i<0?"အလံ":i<icons.length?icons[i]:name,true,i<0?13:19);b.setContentDescription(name);if(i==emojiGroup)b.setBackground(shape(palette.enter,palette.radius));b.setOnClickListener(v->{emojiGroup=index;emojiPage=0;refresh();});
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(46),dp(38));lp.setMargins(dp(2),0,dp(2),0);tabs.addView(b,lp);}
-        strip.post(()->strip.smoothScrollTo(dp(Math.max(0,emojiGroup-2)*50),0));
+        strip.post(()->strip.smoothScrollTo(dp(Math.max(0,emojiGroup-1)*50),0));
+        if(emojiGroup==-1){flagPanel();return;}
         LinearLayout pager=rowContainer();Button prev=make("‹",true,18),next=make("›",true,18);
         prev.setContentDescription("Previous emoji page");next.setContentDescription("Next emoji page");prev.setEnabled(emojiPage>0);next.setEnabled(emojiPage+1<emojis.pages(emojiGroup));
         prev.setOnClickListener(v->{if(emojiPage>0){emojiPage--;refresh();}});next.setOnClickListener(v->{if(emojiPage+1<emojis.pages(emojiGroup)){emojiPage++;refresh();}});
@@ -345,6 +346,47 @@ public final class KeyboardService extends InputMethodService {
         pager.addView(prev,new LinearLayout.LayoutParams(dp(52),dp(32)));pager.addView(count,new LinearLayout.LayoutParams(0,dp(32),1));pager.addView(next,new LinearLayout.LayoutParams(dp(52),dp(32)));keyboard.addView(pager);
         java.util.List<String> list=emojis.page(emojiGroup,emojiPage);
         for(int i=0;i<30;i+=10){if(i<list.size())row(android.text.TextUtils.join("|",list.subList(i,Math.min(i+10,list.size()))));else keyboard.addView(new View(this),new LinearLayout.LayoutParams(-1,dp(letterHeight()+3)));}
+    }
+    private boolean localFlagEditor(){
+        EditorInfo info=getCurrentInputEditorInfo();
+        return !secureTools()&&info!=null&&EthnicFlags.localEditor(getPackageName(),info.packageName,info.privateImeOptions);
+    }
+    private void flagPanel(){
+        LinearLayout controls=rowContainer();String[] labels={"Emoji · App only","Sticker · Insert","Sticker · Share"};
+        for(int i=0;i<labels.length;i++){final int selection=i;Button b=make(labels[i],true,12);if(i==flagMode)b.setBackground(shape(palette.enter,palette.radius));b.setOnClickListener(v->{flagMode=selection;refresh();});add(controls,b,1,36);}
+        keyboard.addView(controls);
+        TextView help=new TextView(this);help.setTextSize(11);help.setTextColor(themeInk);help.setGravity(Gravity.CENTER);help.setText(flagMode==0?"Thakhin test only · not Unicode emoji":flagMode==1?"Compatible image editors only · no auto-send":"Choose an app to share the flag image");keyboard.addView(help,new LinearLayout.LayoutParams(-1,dp(23)));
+        for(int r=0;r<2;r++){
+            LinearLayout row=rowContainer();
+            for(int j=0;j<4;j++){
+                final int n=r*4+j;LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);card.setPadding(dp(3),dp(2),dp(3),dp(2));card.setBackground(shape(themeKey,palette.radius));
+                ImageView image=new ImageView(this);image.setImageBitmap(FlagImages.bitmap(this,n));image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                card.addView(image,new LinearLayout.LayoutParams(-1,0,1));TextView label=new TextView(this);label.setText(EthnicFlags.MY[n]);if(myFont!=null)label.setTypeface(myFont);label.setTextColor(themeInk);label.setGravity(Gravity.CENTER);label.setTextSize(12);card.addView(label,new LinearLayout.LayoutParams(-1,dp(23)));
+                card.setContentDescription(EthnicFlags.NAMES[n]+" "+EthnicFlags.MY[n]+" "+labels[flagMode]);card.setClickable(true);card.setOnClickListener(v->chooseFlag(n));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(Math.max(58,letterHeight()+10)),1);lp.setMargins(dp(2),dp(2),dp(2),dp(2));row.addView(card,lp);
+            }keyboard.addView(row);
+        }
+    }
+    private void chooseFlag(int n){
+        if(secureTools()||liveTranslation!=null){say("Flag unavailable in this field.");return;}
+        InputConnection c=connection();if(flagMode==0){
+            if(!localFlagEditor()){say("Custom emoji works only in Thakhin typing test. Choose Sticker instead.");return;}
+            if(c!=null&&c.commitText(EthnicFlags.character(n),1)){updateCandidates();return;}say("Could not insert flag.");return;
+        }
+        android.net.Uri uri=FlagStickerProvider.uri(this,n);String mime=EthnicFlags.mime(n);
+        if(flagMode==1){
+            EditorInfo info=getCurrentInputEditorInfo();boolean supports=false;
+            if(info!=null&&info.contentMimeTypes!=null)for(String advertised:info.contentMimeTypes)if(advertised!=null&&android.content.ClipDescription.compareMimeTypes(mime,advertised))supports=true;
+            if(supports&&c!=null)try{
+                InputContentInfo content=new InputContentInfo(uri,new android.content.ClipDescription(EthnicFlags.NAMES[n]+" flag",new String[]{mime}),null);
+                if(c.commitContent(content,InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,null))return;
+            }catch(RuntimeException ignored){}
+            say("This app did not accept image insertion. Choose Sticker · Share.");return;
+        }
+        try{
+            Intent send=new Intent(Intent.ACTION_SEND);send.setType(mime);send.putExtra(Intent.EXTRA_STREAM,uri);send.setClipData(android.content.ClipData.newUri(getContentResolver(),EthnicFlags.NAMES[n]+" flag",uri));send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser=Intent.createChooser(send,"Share flag image");chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(chooser);
+        }catch(RuntimeException ignored){say("No compatible image sharing app available.");}
     }
     private boolean secureTools(){EditorInfo e=getCurrentInputEditorInfo();return privateField||(e!=null&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0);}
     private void openPanel(Panel p){closeLiveTranslation(false);clearUndo();

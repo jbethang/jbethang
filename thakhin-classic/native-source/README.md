@@ -1,4 +1,4 @@
-# Thakhin Keyboard Classic 1.2.9
+# Thakhin Keyboard Classic 1.3.0
 
 A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No account or paid theme purchase. Native typing and exact phrase translation are offline; v1.2.8 optionally uses Google Cloud Translation with the user’s own key, explicit session consent, and the Internet permission.
 
@@ -76,3 +76,7 @@ A native Android IME with an original redesigned companion app. Android 8+, same
 - Voice is editable Android speech-recognition transcript, uses an explicit microphone action/permission and a selected speech language, shows partial speech only as available, and stops when Activity pauses. Actual provider availability and supported languages vary by device.
 - Companion and keyboard tool panels use original Thakhin indigo/navy, blue/white surfaces, and Burmese-first setting groups, icons and labels. All existing selectable keyboard color themes and settings remain separate and unchanged.
 - Android v1.2.9 uses the existing signing certificate; no paid account, OCR/API setup, or key needed for basic companion workflows. Physical camera, third-party image share, microphone, and user interface tests remain pending.
+
+## 1.3.0 — ethnic flags
+
+Eight user-provided images are included unchanged: Kachin, Kayah, Karen, Chin, Mon, Bamar, Rakhine and Shan. Emoji > အလံ offers local-only single-character private-use glyphs U+E100–U+E107 in the companion typing test; these are **not standard Unicode emoji** and are not inserted into external text fields. Sticker Insert sends an image only when a host advertises a matching image MIME type and accepts commitContent; if unsupported, use explicit Sticker Share and choose a receiving app. No automatic sending or new permissions. Original watermarks remain. Device-level host compatibility still requires testing.

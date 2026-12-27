@@ -7,6 +7,7 @@
   <activity android:name="org.thakhin.keyboard.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
   <activity android:name="org.thakhin.keyboard.TranslateActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize"/>
   <provider android:name="org.thakhin.keyboard.TranslateCaptureProvider" android:authorities="org.thakhin.keyboard.classic.translate.images" android:exported="false" android:grantUriPermissions="true"/>
+  <provider android:name="org.thakhin.keyboard.FlagStickerProvider" android:authorities="org.thakhin.keyboard.classic.flags" android:exported="false" android:grantUriPermissions="true"/>
   <service android:name="org.thakhin.keyboard.KeyboardService" android:label="@string/app_name" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true"><intent-filter><action android:name="android.view.InputMethod"/></intent-filter><meta-data android:name="android.view.im" android:resource="@xml/input_method"/></service>
  </application>
 </manifest>
