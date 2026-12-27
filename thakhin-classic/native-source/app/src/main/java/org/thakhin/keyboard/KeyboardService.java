@@ -44,6 +44,7 @@ public final class KeyboardService extends InputMethodService {
     private String[] glideChoices=new String[0];
     private String glideToken="";
     private volatile EnglishSpelling englishSpelling;
+    private volatile MyanmarSpelling myanmarSpelling;
     private String undoOriginal="",undoReplacement="";
     private boolean mySwipeComposing=false,myToolbarOpen=true;private String[] mySwipeChoices=new String[0];
     private Button repeatDelete;
@@ -58,7 +59,7 @@ public final class KeyboardService extends InputMethodService {
         palette=ThemePalette.get(prefs().getInt("theme",0),dark);
         themeKey=palette.key;themeAction=palette.action;themeInk=palette.ink;themeAccent=palette.accent;
     }
-    @Override public void onCreate(){super.onCreate();try{myFont=Typeface.createFromAsset(getAssets(),"NotoSansMyanmar-Regular.ttf");}catch(Exception ignored){}new Thread(()->{try{englishSpelling=new EnglishSpelling(new java.io.InputStreamReader(getAssets().open("english-lexicon.txt"),java.nio.charset.StandardCharsets.UTF_8));handler.post(()->{if(visible)updateCandidates();});}catch(java.io.IOException ignored){}},"thakhin-spelling").start();}
+    @Override public void onCreate(){super.onCreate();try{myFont=Typeface.createFromAsset(getAssets(),"NotoSansMyanmar-Regular.ttf");}catch(Exception ignored){}new Thread(()->{try{englishSpelling=new EnglishSpelling(new java.io.InputStreamReader(getAssets().open("english-lexicon.txt"),java.nio.charset.StandardCharsets.UTF_8));handler.post(()->{if(visible)updateCandidates();});}catch(java.io.IOException ignored){}},"thakhin-spelling").start();new Thread(()->{try{myanmarSpelling=new MyanmarSpelling(new java.io.InputStreamReader(getAssets().open("myanmar-lexicon.tsv"),java.nio.charset.StandardCharsets.UTF_8));handler.post(()->{if(visible)updateCandidates();});}catch(java.io.IOException ignored){}},"thakhin-myanmar-spelling").start();}
     @Override public boolean onEvaluateFullscreenMode(){return false;}
     @Override public void onStartInput(EditorInfo info,boolean restarting){
         super.onStartInput(info,restarting);
@@ -196,7 +197,12 @@ public final class KeyboardService extends InputMethodService {
             case "<MORE>":changeMode(Mode.EXTRA);return;
             case "<SHIFT>":finishMyanmarSwipe();shift=!shift;refresh();return;
             case "<DEL>":delete();break;
-            case "<SPACE>":String raw=roman.token();String auto=prefs().getBoolean("autoExpand",true)?TypingEngine.autoSpace(raw):null;
+            case "<SPACE>":
+                if(mode==Mode.MY&&romanAllowed&&!pendingE&&!mySwipeComposing&&myanmarSpelling!=null&&prefs().getBoolean("myanmarAutoCorrect",true)){
+                    String beforeMy=before(),rawMy=MyanmarSpelling.tail(beforeMy),corrected=myanmarSpelling.autoCorrect(beforeMy);
+                    if(corrected!=null&&replaceMySuffix(rawMy,corrected+" ")){undoOriginal=rawMy;undoReplacement=corrected;break;}
+                }
+                String raw=roman.token();String auto=prefs().getBoolean("autoExpand",true)?TypingEngine.autoSpace(raw):null;
                 if(mode==Mode.EN&&romanAllowed&&auto==null&&englishSpelling!=null&&prefs().getBoolean("englishAutoCorrect",true))auto=englishSpelling.autoCorrect(raw);
                 if(auto!=null&&replaceRoman(auto,true)){if(!raw.equals(auto)){undoOriginal=raw;undoReplacement=auto;}break;}finishRoman();pendingE=false;c.commitText(" ",1);break;
             case "<ENTER>":finishRoman();pendingE=false;EditorInfo info=getCurrentInputEditorInfo();int action=info==null?EditorInfo.IME_ACTION_NONE:info.imeOptions&EditorInfo.IME_MASK_ACTION;if(action!=EditorInfo.IME_ACTION_NONE&&action!=EditorInfo.IME_ACTION_UNSPECIFIED&&info!=null&&(info.imeOptions&EditorInfo.IME_FLAG_NO_ENTER_ACTION)==0)c.performEditorAction(action);else c.commitText("\n",1);break;
@@ -224,7 +230,22 @@ public final class KeyboardService extends InputMethodService {
         if(candidateRow==null||mode==Mode.EMOJI||panel!=Panel.NONE)return;candidateRow.removeAllViews();
         if(privateField||!prefs().getBoolean("suggestions",true)){hint("");return;}
         if((mode==Mode.MY||mode==Mode.EN)&&myToolbarOpen)return;
-        if(mode==Mode.MY){if(mySwipeComposing){for(String w:mySwipeChoices)candidate(w,()->chooseMyanmarSwipe(w));return;}if(pendingE){hint("ေ → ဗျည်းရွေးပါ");return;}for(MyanmarLexicon.Choice c:MyanmarLexicon.complete(before())){candidate(c.label,()->{InputConnection ic=connection();if(ic!=null){ic.commitText(c.append+" ",1);updateCandidates();}});}return;}
+        if(mode==Mode.MY){
+            if(mySwipeComposing){for(String w:mySwipeChoices)candidate(w,()->chooseMyanmarSwipe(w));return;}
+            if(pendingE){hint("ေ → ဗျည်းရွေးပါ");return;}
+            String context=before();
+            if(myanmarSpelling!=null&&romanAllowed){
+                String[] em=prefs().getBoolean("myanmarEmoji",true)?MyanmarSpelling.emoji(context):new String[0];
+                int wordLimit=em.length>0?2:3;
+                java.util.List<MyanmarSpelling.Choice> choices=myanmarSpelling.complete(context,wordLimit);
+                for(MyanmarSpelling.Choice c:choices)candidate(c.label,()->{if(c.correction)replaceMySuffix(c.expected,c.insert+" ");else{
+                    InputConnection ic=connection();if(ic!=null&&before().endsWith(c.expected)){CharSequence selected=ic.getSelectedText(0);if(selected==null||selected.length()==0)ic.commitText(c.insert+" ",1);}}
+                    updateCandidates();});
+                if(em.length>0)candidate(em[0],()->{InputConnection ic=connection();if(ic!=null){ic.commitText(" "+em[0]+" ",1);updateCandidates();}});
+                if(candidateRow.getChildCount()>0)return;
+            }
+            if(romanAllowed)for(MyanmarLexicon.Choice c:MyanmarLexicon.complete(context)){candidate(c.label,()->{InputConnection ic=connection();if(ic!=null){ic.commitText(c.append+" ",1);updateCandidates();}});}return;
+        }
         if(mode==Mode.EN&&romanAllowed){
             if(!glideToken.isEmpty()&&glideToken.equals(roman.token())){for(String w:glideChoices)candidate(w,()->{replaceRoman(w,true);clearGlide();updateCandidates();});return;}
             String raw=roman.token();
@@ -253,6 +274,13 @@ public final class KeyboardService extends InputMethodService {
             if(prev.isEmpty()&&!myToolbarOpen){myToolbarOpen=true;refresh();return;}
         }
         hint("");
+    }
+    private boolean replaceMySuffix(String expected,String output){
+        if(expected==null||expected.isEmpty()||privateField||!romanAllowed)return false;
+        InputConnection c=connection();if(c==null)return false;
+        try{CharSequence selected=c.getSelectedText(0);if(selected!=null&&selected.length()>0)return false;if(!before().endsWith(expected))return false;
+            c.beginBatchEdit();try{if(!c.deleteSurroundingText(expected.length(),0))return false;if(!c.commitText(output,1)){c.commitText(expected,1);return false;}return true;}finally{c.endBatchEdit();}
+        }catch(RuntimeException ex){return false;}
     }
     private boolean EnglishWordKnown(String raw){return englishSpelling!=null&&englishSpelling.isKnown(raw);}
     private void clearUndo(){undoOriginal="";undoReplacement="";}

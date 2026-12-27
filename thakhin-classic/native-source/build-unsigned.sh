@@ -14,6 +14,7 @@ java -cp build/classes:build/testclasses org.thakhin.keyboard.ExtraInputTest
 java -cp build/classes:build/testclasses org.thakhin.keyboard.MyanmarSwipeTest
 java -cp build/classes:build/testclasses org.thakhin.keyboard.KeyboardToolsTest
 java -cp build/classes:build/testclasses org.thakhin.keyboard.EnglishSpellingTest
+java -cp build/classes:build/testclasses org.thakhin.keyboard.MyanmarSpellingTest
 "$T/aapt2" compile --dir app/src/main/res -o build/resources.zip
 "$T/aapt2" link -I "$J" --manifest app/src/main/AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 34 -A app/src/main/assets -o build/base.apk build/resources.zip
 (cd build/classes && zip -q -r ../classes.jar .)

@@ -1,4 +1,4 @@
-# Thakhin Keyboard Classic 1.2.5
+# Thakhin Keyboard Classic 1.2.6
 
 A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No direct Internet permission and no account or paid theme purchase.
 
@@ -45,3 +45,11 @@ A native Android IME with an original redesigned companion app. Android 8+, same
 - Context suggestions after common words (thank → you, good → morning/night/luck), and optional contextual emoji. English spelling correction and emoji predictions have separate Settings toggles; no dictionary learning or text transmission. Password/email/URL/no-suggestions fields are excluded from Roman prediction.
 - Enlarged toolbar arrow, shift, delete and Enter glyphs; compact always-visible English waveform mic. Existing 12-tool menu and Myanmar layout retained.
 - Lexicon license in assets (SCOWL copyright and applicable notices); common typo correction and ranking rules are original. Seven local Java test suites, including 25 English spelling assertions. Native UI remains subject to physical Android verification.
+
+## 1.2.6 — Myanmar auto spelling
+
+- 44,534 local Burmese entries from the filtered, frequency-ranked myWord MIT unigram dictionary and existing Thakhin phrases. Unicode prefixes are suggested from the longest matching suffix, including unspaced Burmese; examples: မေ → မေတ္တာ, စေ → စေတနာ, နေ → နေကောင်းလား.
+- Context suggestions and emoji for common chat phrases, such as အလိုအလျောက် → ပြင်/ပြောင်း/ဖြည့်, ကျေးဇူး → 🙏, ချစ် → ❤️.
+- Common explicit spelling errors are suggested (for example မင်ဂလာပါ → မင်္ဂလာပါ, နေကောင်လား → နေကောင်းလား). Space corrects only a small explicit set of whole trailing runs; ambiguous spellings are suggestions only. Immediate Backspace can undo an automatic replacement; arbitrary unspaced Burmese and Pali text are not rewritten automatically.
+- Separate Myanmar autocorrect and emoji switches under typing settings; English v1.2.5 features and existing 354-word swipe matcher are preserved. The larger spelling vocabulary is separate from the gesture matcher.
+- No typed text transmitted or learned. myWord source attribution and MIT license are in assets; no corpus sentences included. Eight Java suites pass, including 24 Myanmar spelling assertions. Physical Android UI, composition and swipe tests are still needed.
