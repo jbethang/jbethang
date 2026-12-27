@@ -377,10 +377,13 @@ public final class KeyboardService extends InputMethodService {
     private void panelText(LinearLayout parent,String text,int size){TextView t=toolLabel(text,size);t.setMaxLines(4);t.setEllipsize(android.text.TextUtils.TruncateAt.END);parent.addView(t,new LinearLayout.LayoutParams(-1,-2));}
     private void item(LinearLayout parent,String value,String savedKey){LinearLayout r=rowContainer();Button b=make(value,false,15);b.setMaxLines(3);b.setEllipsize(android.text.TextUtils.TruncateAt.END);b.setOnClickListener(v->insertTool(value));add(r,b,1,65);if(savedKey!=null){Button del=make("×",true,20);del.setContentDescription("Remove saved item");del.setOnClickListener(v->removeItem(savedKey,value));r.addView(del,new LinearLayout.LayoutParams(dp(40),dp(65)));}parent.addView(r);}
     private View createToolPanel(){
-        candidateRow=null;micKey=null;LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(4),dp(3),dp(4),dp(4));root.setBackground(new ThemeArt.Backdrop(palette));
+        candidateRow=null;micKey=null;
+        boolean dark=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
+        themeKey=dark?0xff202948:0xffffffff;themeAction=dark?0xff303969:0xffe7ebff;themeInk=dark?0xfff3f5ff:0xff14213d;themeAccent=dark?0xffbdc7ff:0xff080799;
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(4),dp(3),dp(4),dp(4));root.setBackground(shape(dark?0xff12182e:0xfff6f8ff,12));
         LinearLayout header=rowContainer();String title="";
         switch(panel){case MENU:title="မီနူး";break;case CLIPBOARD:title="ကလစ်ဘုတ်";break;case PHRASES:title="အမြန် စာစုများ";break;case CALCULATOR:title="ဂဏန်းတွက်စက်";break;case CALC_SETTINGS:title="ဂဏန်းတွက်စက် ဆက်တင်";break;case CONVERTER:title="ဇော်ဂျီ ⇄ ယူနီကုဒ်";break;case TRANSLATION:title="ဘာသာပြန်";break;case HAND:title="လက်တစ်ဖက်သုံး";break;case HEIGHT:title="ကီးဘုတ် အမြင့်";break;default:break;}
-        TextView heading=toolLabel(title,18);heading.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);header.addView(heading,new LinearLayout.LayoutParams(0,dp(40),1));
+        ImageView logo=new ImageView(this);logo.setImageResource(getApplicationInfo().icon);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);header.addView(logo,new LinearLayout.LayoutParams(dp(32),dp(32)));TextView heading=toolLabel(title,18);heading.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);header.addView(heading,new LinearLayout.LayoutParams(0,dp(40),1));
         if(panel==Panel.CALCULATOR){Button cfg=make("⚙",true,20);cfg.setContentDescription("Calculator settings");cfg.setOnClickListener(v->{panel=Panel.CALC_SETTINGS;refresh();});header.addView(cfg,new LinearLayout.LayoutParams(dp(40),dp(40)));}
         Button back=make(panel==Panel.MENU?"×":"‹",true,23);back.setContentDescription(panel==Panel.MENU?"Close menu":"Back to menu");back.setOnClickListener(v->{if(panel==Panel.MENU)closePanel();else if(panel==Panel.CALC_SETTINGS){panel=Panel.CALCULATOR;refresh();}else openPanel(Panel.MENU);});header.addView(back,new LinearLayout.LayoutParams(dp(42),dp(40)));root.addView(header);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(true);LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
@@ -399,7 +402,7 @@ public final class KeyboardService extends InputMethodService {
           case CALCULATOR:calculator(body);break;
           case CALC_SETTINGS:
             panelButton(body,prefs().getBoolean("calcMyanmar",false)?"✓ မြန်မာ ဂဏန်း":"မြန်မာ ဂဏန်း",()->{prefs().edit().putBoolean("calcMyanmar",true).apply();refresh();});
-            panelButton(body,!prefs().getBoolean("calcMyanmar",false)?"✓ English digits":"English digits",()->{prefs().edit().putBoolean("calcMyanmar",false).apply();refresh();});
+            panelButton(body,!prefs().getBoolean("calcMyanmar",false)?"✓ အင်္ဂလိပ် ဂဏန်း":"အင်္ဂလိပ် ဂဏန်း",()->{prefs().edit().putBoolean("calcMyanmar",false).apply();refresh();});
             panelButton(body,"ဂဏန်းတွက်စက်သို့ ပြန်သွားရန်",()->{panel=Panel.CALCULATOR;refresh();});break;
           case CONVERTER:case TRANSLATION:conversion(body);break;
           case HAND:
@@ -415,7 +418,7 @@ public final class KeyboardService extends InputMethodService {
         String[] names={"အီမိုဂျီ","အသံဖြင့်\nစာရိုက်","ကလစ်ဘုတ်","အမြန်စာစု","ဂဏန်းတွက်","ဇော်ဂျီ ⇄\nယူနီကုဒ်","လက်တစ်ဖက်သုံး","ဘာသာပြန်","အပြင်အဆင်","ကီးဘုတ်အလွတ်","အမြင့်","ဆက်တင်များ"};
         Runnable[] actions={()->{closePanel();changeMode(Mode.EMOJI);},()->{if(secureTools()){say("Voice unavailable in this field.");return;}myToolbarOpen=true;closePanel();startOrFinishVoice();},()->openPanel(Panel.CLIPBOARD),()->openPanel(Panel.PHRASES),()->openPanel(Panel.CALCULATOR),()->openPanel(Panel.CONVERTER),()->openPanel(Panel.HAND),()->startLiveTranslation(),()->{closePanel();openPage("themes",false);},()->{prefs().edit().putBoolean("floating",!prefs().getBoolean("floating",false)).putInt("oneHand",0).apply();floatingX=-1;floatingY=-1;closePanel();},()->openPanel(Panel.HEIGHT),()->{closePanel();openSettings(false);}};
         int columns=(prefs().getInt("oneHand",0)!=0||prefs().getBoolean("floating",false))?3:5;
-        for(int i=0;i<icons.length;i+=columns){LinearLayout row=rowContainer();row.setGravity(Gravity.TOP);for(int j=0;j<columns;j++){int n=i+j;LinearLayout cell=new LinearLayout(this);cell.setOrientation(LinearLayout.VERTICAL);cell.setGravity(Gravity.CENTER_HORIZONTAL);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(88),1);cp.setMargins(dp(1),dp(2),dp(1),dp(2));row.addView(cell,cp);if(n>=icons.length)continue;UiIcon icon=new UiIcon(this,icons[n],themeInk);icon.setBackground(shape(themeKey,12));cell.addView(icon,new LinearLayout.LayoutParams(dp(48),dp(48)));TextView label=toolLabel(names[n],12);label.setMaxLines(2);label.setGravity(Gravity.CENTER);cell.addView(label,new LinearLayout.LayoutParams(-1,dp(38)));cell.setClickable(true);cell.setContentDescription(names[n].replace('\n',' '));cell.setOnClickListener(v->actions[n].run());}body.addView(row);}
+        for(int i=0;i<icons.length;i+=columns){LinearLayout row=rowContainer();row.setGravity(Gravity.TOP);for(int j=0;j<columns;j++){int n=i+j;LinearLayout cell=new LinearLayout(this);cell.setOrientation(LinearLayout.VERTICAL);cell.setGravity(Gravity.CENTER_HORIZONTAL);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(88),1);cp.setMargins(dp(1),dp(2),dp(1),dp(2));row.addView(cell,cp);if(n>=icons.length)continue;UiIcon icon=new UiIcon(this,icons[n],themeAccent);icon.setBackground(shape(themeAction,12));cell.addView(icon,new LinearLayout.LayoutParams(dp(48),dp(48)));TextView label=toolLabel(names[n],12);label.setMaxLines(2);label.setGravity(Gravity.CENTER);cell.addView(label,new LinearLayout.LayoutParams(-1,dp(38)));cell.setClickable(true);cell.setContentDescription(names[n].replace('\n',' '));cell.setOnClickListener(v->actions[n].run());}body.addView(row);}
     }
     private String calcDisplay(String s){if(!prefs().getBoolean("calcMyanmar",false))return s;StringBuilder b=new StringBuilder();for(char c:s.toCharArray())b.append(c>='0'&&c<='9'?(char)('၀'+c-'0'):c);return b.toString();}
     private void calculator(LinearLayout body){
@@ -502,9 +505,9 @@ public final class KeyboardService extends InputMethodService {
         translatePreview=toolLabel("",15);translatePreview.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);translatePreview.setMaxLines(3);translatePreview.setEllipsize(android.text.TextUtils.TruncateAt.END);translatePreview.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         translatePreview.setBackground(shape(themeAction,palette.radius));keyboard.addView(translatePreview,new LinearLayout.LayoutParams(-1,dp(landscape()?40:53)));
         if(translateConsentVisible){
-            TextView disclosure=toolLabel("Google Cloud is optional. Your source text will be sent to Google (translation.googleapis.com) in this session. Your own account may be billed. Offline remains free.",13);
+            TextView disclosure=toolLabel("Google Cloud ကို ကိုယ်တိုင်ခွင့်ပြုမှသာ မူရင်းစာသားကို Google (translation.googleapis.com) ထံ ယခုတစ်ကြိမ် ပို့ပါမည်။ ကိုယ်ပိုင် account မှ ငွေကောက်ခံနိုင်ပါသည်။ Offline စာစုများ အခမဲ့ပါ။",13);
             disclosure.setMaxLines(5);keyboard.addView(disclosure,new LinearLayout.LayoutParams(-1,-2));
-            LinearLayout consent=rowContainer();Button yes=make("Agree · use Google",true,14),no=make("Cancel · offline",true,14);
+            LinearLayout consent=rowContainer();Button yes=make("ခွင့်ပြု · Google",true,14),no=make("မလုပ်ပါ · Offline",true,14);
             yes.setOnClickListener(v->{if(liveValid()&&CloudTranslation.hasKey()){translateConsentVisible=false;liveTranslation.setCloud(true);refresh();refreshLiveTranslation();}});
             no.setOnClickListener(v->{translateConsentVisible=false;refresh();});add(consent,yes,1,35);add(consent,no,1,35);keyboard.addView(consent);
         }
@@ -513,12 +516,12 @@ public final class KeyboardService extends InputMethodService {
     private void translationOptions(View anchor){
         if(!liveValid())return;
         PopupMenu menu=new PopupMenu(this,anchor);
-        menu.getMenu().add(0,1,0,"Clear source");
-        menu.getMenu().add(0,2,0,liveTranslation.isCloud()?"Google Cloud: turn OFF":"Google Cloud: turn ON (optional)");
-        menu.getMenu().add(0,3,0,"Configure own Google Cloud key");
-        menu.getMenu().add(0,4,0,"Open typed source in Google Translate");
-        menu.getMenu().add(0,5,0,"Share typed source to translation app");
-        menu.getMenu().add(0,6,0,"Translate selected/copied text");
+        menu.getMenu().add(0,1,0,"မူရင်းစာသား ရှင်းရန်");
+        menu.getMenu().add(0,2,0,liveTranslation.isCloud()?"Google Cloud ပိတ်ရန်":"Google Cloud ဖွင့်ရန် (ရွေးချယ်နိုင်)");
+        menu.getMenu().add(0,3,0,"Google Cloud Key ထည့်ရန်");
+        menu.getMenu().add(0,4,0,"Google Translate ဖြင့် ဖွင့်ရန်");
+        menu.getMenu().add(0,5,0,"မူရင်းစာကို ဘာသာပြန် App သို့ ပေးရန်");
+        menu.getMenu().add(0,6,0,"ရွေးထားသော / ကူးထားသောစာ ဘာသာပြန်ရန်");
         menu.setOnMenuItemClickListener(item->{
             if(!liveValid())return false;
             switch(item.getItemId()){
@@ -538,8 +541,16 @@ public final class KeyboardService extends InputMethodService {
     private void renderLivePreview(){
         if(liveTranslation==null||translateSource==null||translatePreview==null||translateAccept==null)return;
         String source=liveTranslation.sourceDisplay(),output=liveTranslation.preview();
-        String sourceLabel=source.isEmpty()?"Source · type here using keyboard":"Source: "+source;
-        String status=liveTranslation.status().isEmpty()?"Offline · exact phrases only":liveTranslation.status();
+        String sourceLabel=source.isEmpty()?"မူရင်းစာသား · ဒီမှာ ရိုက်ပါ":"မူရင်း: "+source;
+        String originalStatus=liveTranslation.status();
+        String status;
+        if(originalStatus.isEmpty()||originalStatus.equals("Type a phrase"))status="အခမဲ့ offline · စာစု ရိုက်ပါ";
+        else if(originalStatus.equals("Continue typing"))status="ဆက်ရိုက်ပါ";
+        else if(originalStatus.equals("Offline phrase · preview"))status="Offline ဘာသာပြန်စာ";
+        else if(originalStatus.equals("No exact offline phrase"))status="Offline စာစုတွင် မတွေ့ပါ";
+        else if(originalStatus.equals("Google Cloud · preview"))status="Google Cloud ဘာသာပြန်စာ";
+        else if(originalStatus.startsWith("Waiting")||originalStatus.equals("Google translation…"))status="Google ဘာသာပြန်နေသည်…";
+        else status=originalStatus;
         translateSource.setText(sourceLabel);translatePreview.setText(output.isEmpty()?status:status+" • "+output);
         // Use system fallback fonts for multilingual text.
         translateSource.setTypeface(Typeface.DEFAULT);translatePreview.setTypeface(Typeface.DEFAULT);

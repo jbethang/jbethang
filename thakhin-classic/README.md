@@ -1,8 +1,8 @@
-# Thakhin Keyboard Classic v1.2.8 (Android)
+# Thakhin Keyboard Classic v1.2.9 (Android)
 
 <img src="../myanmar-keyboard/thakhin-logo.png" alt="Thakhin logo" width="100">
 
-**[⬇ Direct Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.2.8.apk)** · [Complete source ZIP](downloads/thakhin-classic-source-v1.2.8.zip) · [Native Java source](native-source/) · [Contribution guide](native-source/CONTRIBUTING.md) · [Theme gallery](https://jbethang.github.io/jbethang/thakhin-classic/#themes)
+**[⬇ Direct Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.2.9.apk)** · [Complete source ZIP](downloads/thakhin-classic-source-v1.2.9.zip) · [Native Java source](native-source/) · [Contribution guide](native-source/CONTRIBUTING.md) · [Theme gallery](https://jbethang.github.io/jbethang/thakhin-classic/#themes)
 
 **[⬇ Mac/Xcode-ready iOS ZIP v1.2.8](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.8.zip)** · [iOS download & install guide (မြန်မာ / English)](ios-source/DOWNLOAD-GUIDE.md) · [iOS web guide](https://jbethang.github.io/jbethang/thakhin-classic/ios-download.html) · [iOS ZIP SHA-256](downloads/thakhin-classic-ios-xcode-v1.2.8.zip.sha256) · [Native iOS source](ios-source/README.md) · [iOS CI](https://github.com/jbethang/jbethang/actions/workflows/thakhin-ios.yml)
 
@@ -11,6 +11,10 @@ The iOS ZIP includes the generated Xcode project. Core tests, simulator and unsi
 Android 8+; same package and signing certificate as Classic v1.1.0. Update in place.
 
 ### Updates
+
+- Android v1.2.9: Companion Home Translate card with editable source, target language selector, free offline exact phrases and explicit Google Translate/text handoff. Voice uses the installed Android speech service, supplies editable transcription and stops when the app leaves the foreground.
+- Camera uses a URI-granted temporary capture; Photos uses Android's system photo/document picker without general gallery or camera permissions. Review the chosen image, then explicitly open it with a compatible OCR/translation app (Google Translate or chooser), or launch Google Translate/Lens camera separately. Thakhin does not contain a native OCR engine and does not automatically upload pictures. Chosen external apps may use internet. Camera and OCR-app behavior need handset testing.
+- Burmese-first settings, grouped control cards and toolbar tool-menu panels use original Thakhin blue/navy/indigo branding. Existing v1.2.8 typing layouts, active theme and live translation behavior are preserved.
 
 - Android v1.2.8 Live Translate: type a separate Myanmar/English source, choose a target from 24 native-name/English language options, preview and tap ✓ to insert or × to discard. No automatic host edits or message sending. Free offline exact phrase tables include 40 Myanmar/English pairs, 18 phrases in 11 additional languages and nine phrases in 11 more. Arbitrary text is not translated offline; explicitly open the typed source in Google Translate or another compatible translation app.
 - Optional Google Cloud Translation Basic v2 works only after your own API key and separate consent per session; it may incur fees and needs billing setup. The key is kept in memory only, no source or result history is saved, and the only direct network destination is translation.googleapis.com. Debounced/capped requests, stale-result checks and private-field restrictions are included. No key is needed for keyboard typing or offline exact phrase mode. Live Cloud/device behavior remains untested.
@@ -48,13 +52,13 @@ Download APK → open Thakhin → Enable Keyboard → Select Keyboard. All theme
 
 ### Verification
 
-24 new Myanmar spelling tests, 25 English spelling tests and 19 keyboard tool tests passed. All ten Java test suites passed, including 166 live-translation and 14 dictation-session assertions. Real handset interaction is not yet verified.
+24 new Myanmar spelling tests, 25 English spelling tests and 19 keyboard tool tests passed. All eleven Java test suites passed, including 23 camera-cache path/expiry, 166 live-translation and 14 dictation-session assertions. Real handset interaction is not yet verified.
 
 Emoji catalog/page integrity, English glide matching and font bounds tests passed. Real device UI, microphone, gesture and image picker tests still pending.
 
 25 typing-engine assertions and 18 RomanInput assertions passed, plus 22 palette/key size/contrast checks. Native Java and DEX compiled; input method, certificate and direct APK verified. New design's physical Android UI and microphone integration remain untested.
 
-APK SHA-256: `328fe84a3e453b13bc35fe0dc7e8fbc773ab0a3a1296764cb134b5b914cc722b`
+APK SHA-256: `a12ec5e7d7d7433e992b747cb1bcf051786e0211c73a06411221cb6b54ded03f`
 
 Signing certificate SHA-256: `fa79cb15735f823b0a7c0503b276ab184c103959df21ff0e5b21176b31e5a425`
 
@@ -62,4 +66,4 @@ Signing certificate SHA-256: `fa79cb15735f823b0a7c0503b276ab184c103959df21ff0e5b
 
 Public source and test files are in [native-source](native-source/). Read [CONTRIBUTING.md](native-source/CONTRIBUTING.md) before opening a pull request. Myanmar3 MIT and Noto OFL license files remain included; no signing credentials published.
 
-[Previous v1.2.7 APK](downloads/thakhin-classic-v1.2.7.apk) · [Previous v1.2.6 APK](downloads/thakhin-classic-v1.2.6.apk) · [Previous v1.2.5 APK](downloads/thakhin-classic-v1.2.5.apk) · [Previous v1.2.4 APK](downloads/thakhin-classic-v1.2.4.apk) · [Previous v1.2.3 APK](downloads/thakhin-classic-v1.2.3.apk) · [Previous v1.2.2 APK](downloads/thakhin-classic-v1.2.2.apk) · [Previous v1.2.1 APK](downloads/thakhin-classic-v1.2.1.apk) · [Previous v1.2.0 APK](downloads/thakhin-classic-v1.2.0.apk) · [Previous v1.1.0 APK](downloads/thakhin-classic-v1.1.0.apk) · [Legacy web keyboard](https://jbethang.github.io/jbethang/myanmar-keyboard/)
+[Previous v1.2.8 APK](downloads/thakhin-classic-v1.2.8.apk) · [Previous v1.2.7 APK](downloads/thakhin-classic-v1.2.7.apk) · [Previous v1.2.6 APK](downloads/thakhin-classic-v1.2.6.apk) · [Previous v1.2.5 APK](downloads/thakhin-classic-v1.2.5.apk) · [Previous v1.2.4 APK](downloads/thakhin-classic-v1.2.4.apk) · [Previous v1.2.3 APK](downloads/thakhin-classic-v1.2.3.apk) · [Previous v1.2.2 APK](downloads/thakhin-classic-v1.2.2.apk) · [Previous v1.2.1 APK](downloads/thakhin-classic-v1.2.1.apk) · [Previous v1.2.0 APK](downloads/thakhin-classic-v1.2.0.apk) · [Previous v1.1.0 APK](downloads/thakhin-classic-v1.1.0.apk) · [Legacy web keyboard](https://jbethang.github.io/jbethang/myanmar-keyboard/)

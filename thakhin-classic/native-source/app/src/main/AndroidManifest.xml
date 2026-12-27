@@ -1,11 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.thakhin.keyboard.classic" android:versionCode="128" android:versionName="1.2.8">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.thakhin.keyboard.classic" android:versionCode="129" android:versionName="1.2.9">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
- <queries><intent><action android:name="android.speech.RecognitionService"/></intent><package android:name="com.google.android.apps.translate"/><intent><action android:name="android.intent.action.PROCESS_TEXT"/><data android:mimeType="text/plain"/></intent></queries>
+ <queries><intent><action android:name="android.speech.RecognitionService"/></intent><package android:name="com.google.android.apps.translate"/><package android:name="com.google.ar.lens"/><package android:name="com.google.android.googlequicksearchbox"/><intent><action android:name="android.intent.action.PROCESS_TEXT"/><data android:mimeType="text/plain"/></intent></queries>
  <application android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icon" android:label="@string/app_name" android:theme="@android:style/Theme.Material.Light.NoActionBar">
   <activity android:name="org.thakhin.keyboard.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+  <activity android:name="org.thakhin.keyboard.TranslateActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize"/>
+  <provider android:name="org.thakhin.keyboard.TranslateCaptureProvider" android:authorities="org.thakhin.keyboard.classic.translate.images" android:exported="false" android:grantUriPermissions="true"/>
   <service android:name="org.thakhin.keyboard.KeyboardService" android:label="@string/app_name" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true"><intent-filter><action android:name="android.view.InputMethod"/></intent-filter><meta-data android:name="android.view.im" android:resource="@xml/input_method"/></service>
  </application>
 </manifest>
