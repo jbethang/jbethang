@@ -1,8 +1,14 @@
-# Thakhin Keyboard Classic v1.2.8 — iPhone / iPad
+# Thakhin Keyboard Classic v1.2.9 — iPhone / iPad
 
-**[⬇ Mac/Xcode-ready ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.8.zip)** · [SHA-256 checksum](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.8.zip.sha256) · [Source on GitHub](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic/ios-source)
+**[⬇ Mac/Xcode-ready ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.9.zip)** · [SHA-256 checksum](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.9.zip.sha256) · [Source on GitHub](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic/ios-source)
 
-> **iOS source package / Xcode development build only.** This ZIP includes the native app, custom keyboard extension, complete offline dictionaries, themes, licenses and tests. It is not a signed IPA, so tapping the ZIP on an iPhone does not install the keyboard. A signed iOS build and public TestFlight/App Store link are not available yet. The Swift core tests, simulator compilation and unsigned iPhone/iPad compilation passed in [GitHub Actions](https://github.com/jbethang/jbethang/actions/runs/52118576163). Physical-device and signing verification remain pending.
+> **iOS source package / Xcode development build only.** This ZIP includes the native app, custom keyboard extension, complete offline dictionaries, themes, licenses and tests. It is not a signed IPA, so tapping the ZIP on an iPhone does not install the keyboard. A signed iOS build and public TestFlight/App Store link are not available yet. The Swift core tests, simulator compilation and unsigned iPhone/iPad compilation passed in [GitHub Actions](https://github.com/jbethang/jbethang/actions/runs/52121892325). Physical-device and signing verification remain pending.
+
+## v1.2.9 ပြင်ဆင်ချက်များ
+
+- မြန်မာလို Settings များကို မူရင်း Thakhin logo ၏ အပြာနှင့် အဖြူရောင်ကို အသုံးပြု၍ ပြင်ဆင်ထားသည်။ ပုံမှန်လက်ကွက်နှင့် မူရင်း Theme များ မပြောင်းပါ။
+- Thakhin app → ဘာသာပြန် တွင် Camera / Photos မှ ပုံရွေးပြီး Apple Vision ဖြင့် စာသားဖတ်နိုင်သည် (ကိရိယာက ထောက်ပံ့သော ဘာသာစကားများသာ)။ Voice မှ အသံခွင့်ပြုချက်တောင်းပြီး Apple Speech ဖြင့် စာသားပြောင်းနိုင်သည်။ စာသား preview ကို စစ်ပြီး Use this text ကို နှိပ်ပါ။ အသံနှင့် ပုံဖိုင်များကို app မှ မသိမ်းပါ။
+- Browser Google Translate handoff တွင် ရည်ရွယ်ဘာသာစကား ရွေးပြီး စာသားကို ကိုယ်တိုင် Paste လုပ်ရန် လိုပါသည်။ Internet လိုနိုင်ပါသည်။ iOS keyboard extension ကိုယ်တိုင် microphone မသုံးနိုင်ပါ။ build အောင်မြင်ပြီး device အစစ်တွင် media လုပ်ဆောင်ချက်များ စမ်းသပ်ရန် လိုပါသည်။
 
 ## v1.2.8 ဘာသာပြန်စနစ်
 
