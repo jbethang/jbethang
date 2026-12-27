@@ -6,8 +6,8 @@ android {
         applicationId 'org.thakhin.keyboard.classic'
         minSdk 26
         targetSdk 34
-        versionCode 126
-        versionName '1.2.6'
+        versionCode 127
+        versionName '1.2.7'
     }
     sourceSets { main.manifest.srcFile 'src/main/AndroidManifest.gradle.xml' }
     compileOptions {

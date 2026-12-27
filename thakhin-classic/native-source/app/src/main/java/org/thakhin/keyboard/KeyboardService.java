@@ -38,6 +38,8 @@ public final class KeyboardService extends InputMethodService {
     private SpeechRecognizer recognizer;
     private VoiceSession voiceSession;
     private boolean voiceProcessing=false;
+    private TextView voicePreview;
+    private long speechEditorGeneration=0;
     private android.graphics.Bitmap customLogo;
     private EmojiCatalog emojis;
     private int emojiGroup=0,emojiPage=0;
@@ -63,6 +65,7 @@ public final class KeyboardService extends InputMethodService {
     @Override public boolean onEvaluateFullscreenMode(){return false;}
     @Override public void onStartInput(EditorInfo info,boolean restarting){
         super.onStartInput(info,restarting);
+        ++speechEditorGeneration;stopVoice();
         if(!restarting){clearUndo();stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;panel=Panel.NONE;toolText="";converted="";calcText="";myToolbarOpen=true;}
         privateField=false;romanAllowed=false;
         if(info!=null){int type=info.inputType,cls=type&InputType.TYPE_MASK_CLASS,var=type&InputType.TYPE_MASK_VARIATION;
@@ -80,6 +83,7 @@ public final class KeyboardService extends InputMethodService {
     @Override public void onDestroy(){visible=false;stopVoice();stopRepeat();handler.removeCallbacksAndMessages(null);super.onDestroy();}
     @Override public void onUpdateSelection(int oldStart,int oldEnd,int newStart,int newEnd,int candStart,int candEnd){
         super.onUpdateSelection(oldStart,oldEnd,newStart,newEnd,candStart,candEnd);
+        if(voiceSession!=null&&(oldStart!=newStart||oldEnd!=newEnd))stopVoice();
         if(!visible||privateField||panel!=Panel.NONE)return;
         if(romanAllowed){RomanInput.Editor editor=romanEditor();if(editor!=null)roman.syncSelection(editor,newStart,newEnd,candEnd);}
         if(mySwipeComposing&&(newStart!=newEnd||(candEnd>=0&&newEnd!=candEnd)))finishMyanmarSwipe();
@@ -101,10 +105,11 @@ public final class KeyboardService extends InputMethodService {
     private int candidateHeight(){return 43;}
     private int fontSize(){return ThemePalette.fontSize(prefs().getInt("myFontSize",26));}
     private View createKeyboard(){
-        readTheme();floatingRoot=null;floatingCard=null; if(panel!=Panel.NONE)return wrap(createToolPanel());customLogo=LogoStore.read(this,ThemePalette.normalize(prefs().getInt("theme",0)));keyboard=romanAllowed&&!privateField&&((mode==Mode.EN&&prefs().getBoolean("glide",true))||(mode==Mode.MY&&prefs().getBoolean("myGlide",true)))?new GlideLayout(this,themeAccent,this::onSwipe):new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
-        if(mode==Mode.MY){myanmarToolbar();for(String spec:shift?MyanmarLayout.SHIFT:MyanmarLayout.MAIN)row(spec);updateCandidates();updateMic();return wrap(keyboard);}
+        readTheme();floatingRoot=null;floatingCard=null;voicePreview=null; if(panel!=Panel.NONE)return wrap(createToolPanel());customLogo=LogoStore.read(this,ThemePalette.normalize(prefs().getInt("theme",0)));keyboard=romanAllowed&&!privateField&&((mode==Mode.EN&&prefs().getBoolean("glide",true))||(mode==Mode.MY&&prefs().getBoolean("myGlide",true)))?new GlideLayout(this,themeAccent,this::onSwipe):new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
+        if(mode==Mode.MY){myanmarToolbar();addVoicePreview();for(String spec:shift?MyanmarLayout.SHIFT:MyanmarLayout.MAIN)row(spec);updateCandidates();updateMic();return wrap(keyboard);}
         if(mode==Mode.EN)myanmarToolbar();
         else{LinearLayout tools=rowContainer();toolIcon(tools,"emoji","Emoji",()->changeMode(mode==Mode.EMOJI?lastLanguage:Mode.EMOJI));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));addMic(tools);keyboard.addView(tools);candidateRow=rowContainer();keyboard.addView(candidateRow,new LinearLayout.LayoutParams(-1,dp(candidateHeight())));}
+        addVoicePreview();
         switch(mode){
           case MY:break;
           case EN:row(shift?"Q|W|E|R|T|Y|U|I|O|P":"q|w|e|r|t|y|u|i|o|p");row(shift?"A|S|D|F|G|H|J|K|L":"a|s|d|f|g|h|j|k|l");row(shift?"<SHIFT>|Z|X|C|V|B|N|M|<DEL>":"<SHIFT>|z|x|c|v|b|n|m|<DEL>");break;
@@ -115,15 +120,37 @@ public final class KeyboardService extends InputMethodService {
         }
         row(mode==Mode.EMOJI?"<NUM>|<LANG>|<SPACE>|<DEL>|<ENTER>":(mode==Mode.SYM&&lastLanguage==Mode.MY)?"<NUM>|<LANG>|<SPACE>|<SYM>|<MORE>|<ENTER>":(mode==Mode.NUM||mode==Mode.SYM||mode==Mode.EXTRA)?"<NUM>|<LANG>|<SPACE>|<SYM>|<ENTER>":"<NUM>|<LANG>|<SPACE>|.|<ENTER>");updateCandidates();updateMic();return wrap(keyboard);
     }
+    private void addVoicePreview(){
+        voicePreview=new TextView(this);
+        voicePreview.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
+        voicePreview.setPadding(dp(9),dp(4),dp(9),dp(4));
+        voicePreview.setTextColor(themeInk);voicePreview.setTextSize(17);
+        voicePreview.setMaxLines(2);voicePreview.setEllipsize(android.text.TextUtils.TruncateAt.START);
+        voicePreview.setBackground(shape(themeAction,palette.radius));
+        voicePreview.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        voicePreview.setVisibility(View.GONE);
+        keyboard.addView(voicePreview,new LinearLayout.LayoutParams(-1,dp(55)));
+        displayVoicePreview();
+    }
+    private void displayVoicePreview(){
+        if(voicePreview==null)return;
+        voicePreview.setVisibility(voiceSession==null?View.GONE:View.VISIBLE);
+        if(voiceSession==null){voicePreview.setText("");return;}
+        String message=voiceSession.transcript.preview();
+        if(message.isEmpty())message=voiceProcessing?"Processing speech…":"Listening…";
+        if(myFont!=null&&message.matches("(?s).*[\\u1000-\\u109f].*"))voicePreview.setTypeface(myFont);
+        else voicePreview.setTypeface(Typeface.DEFAULT);
+        voicePreview.setText(message);
+    }
     private void addMic(LinearLayout tools){
-        micKey=new IconKey(this,false,themeAccent);style(micKey,"",true,16);micKey.setContentDescription("Voice typing");micKey.setEnabled(!privateField);micKey.setOnClickListener(v->startOrFinishVoice());add(tools,micKey,1,toolHeight());
+        micKey=new IconKey(this,false,themeAccent);style(micKey,"",true,16);micKey.setContentDescription("Voice typing");micKey.setEnabled(!secureTools());micKey.setOnClickListener(v->startOrFinishVoice());add(tools,micKey,1,toolHeight());
     }
     private void myanmarToolbar(){
         LinearLayout strip=rowContainer();Button arrow=make(myToolbarOpen?"‹":"›",true,29);arrow.setContentDescription(myToolbarOpen?"Hide keyboard tools":"Show keyboard tools");arrow.setOnClickListener(v->{myToolbarOpen=!myToolbarOpen;refresh();});arrow.setOnLongClickListener(v->{openPanel(Panel.MENU);return true;});strip.addView(arrow,new LinearLayout.LayoutParams(dp(42),dp(40)));
         candidateRow=rowContainer();LinearLayout.LayoutParams center=new LinearLayout.LayoutParams(0,dp(43),1);
         if(myToolbarOpen){LinearLayout tools=rowContainer();toolIcon(tools,"calculator","Calculator",()->openPanel(Panel.CALCULATOR));toolIcon(tools,"chat","Quick phrases",()->openPanel(Panel.PHRASES));if(mode==Mode.MY)addMic(tools);else toolIcon(tools,"palette","Theme gallery",()->openPage("themes",false));toolIcon(tools,"clipboard","Clipboard",()->openPanel(Panel.CLIPBOARD));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));strip.addView(tools,center);}
         else{strip.addView(candidateRow,center);}
-        if(mode==Mode.EN){micKey=new IconKey(this,false,themeAccent);style(micKey,"",true,16);micKey.setContentDescription("Voice typing");micKey.setEnabled(!privateField);micKey.setOnClickListener(v->startOrFinishVoice());strip.addView(micKey,new LinearLayout.LayoutParams(dp(43),dp(40)));}
+        if(mode==Mode.EN){micKey=new IconKey(this,false,themeAccent);style(micKey,"",true,16);micKey.setContentDescription("Voice typing");micKey.setEnabled(!secureTools());micKey.setOnClickListener(v->startOrFinishVoice());strip.addView(micKey,new LinearLayout.LayoutParams(dp(43),dp(40)));}
         else{Button emoji=make("☺",true,22);emoji.setContentDescription("Emoji");emoji.setOnClickListener(v->changeMode(Mode.EMOJI));strip.addView(emoji,new LinearLayout.LayoutParams(dp(39),dp(40)));}
         keyboard.addView(strip,new LinearLayout.LayoutParams(-1,dp(43)));
     }
@@ -152,7 +179,7 @@ public final class KeyboardService extends InputMethodService {
         keyboard.addView(r);
     }
     private void toggleLanguage(){changeMode(lastLanguage==Mode.MY?Mode.EN:Mode.MY);}
-    private void changeMode(Mode m){clearUndo();panel=Panel.NONE;clearGlide();finishRoman();pendingE=false;shift=false;mode=m;if(m==Mode.MY||m==Mode.EN)lastLanguage=m;refresh();}
+    private void changeMode(Mode m){stopVoice();clearUndo();panel=Panel.NONE;clearGlide();finishRoman();pendingE=false;shift=false;mode=m;if(m==Mode.MY||m==Mode.EN)lastLanguage=m;refresh();}
     private String before(){if(privateField)return "";InputConnection c=connection();if(c==null)return "";try{CharSequence t=c.getTextBeforeCursor(48,0);return t==null?"":t.toString();}catch(RuntimeException e){return "";}}
     private RomanInput.Editor romanEditor(){
         final InputConnection c=connection();if(c==null)return null;
@@ -168,7 +195,7 @@ public final class KeyboardService extends InputMethodService {
     private void clearGlide(){glideToken="";glideChoices=new String[0];}
     private void clearMyanmarSwipe(){mySwipeComposing=false;mySwipeChoices=new String[0];}
     private void finishMyanmarSwipe(){if(mySwipeComposing){InputConnection c=connection();clearMyanmarSwipe();if(c!=null)try{c.finishComposingText();}catch(RuntimeException ignored){}}}
-    private void onSwipe(java.util.List<String> path){clearUndo();
+    private void onSwipe(java.util.List<String> path){stopVoice();clearUndo();
         if(mode==Mode.MY)myanmarSwipe(path);else if(mode==Mode.EN)glideWord(android.text.TextUtils.join("",path));
     }
     private void myanmarSwipe(java.util.List<String> path){
@@ -189,7 +216,7 @@ public final class KeyboardService extends InputMethodService {
     }
     private void romanLetter(String letter){clearGlide();RomanInput.Editor e=romanEditor();if(e!=null)roman.letter(e,letter,romanAllowed);}
     private boolean replaceRoman(String word,boolean space){RomanInput.Editor e=romanEditor();InputConnection ic=connection();if(e==null||ic==null||!romanAllowed)return false;ic.beginBatchEdit();try{return roman.replace(e,word,space);}finally{ic.endBatchEdit();}}
-    private void key(String k,boolean held){InputConnection c=connection();if(c==null)return;if(!k.equals("<DEL>"))clearUndo();try{
+    private void key(String k,boolean held){stopVoice();InputConnection c=connection();if(c==null)return;if(!k.equals("<DEL>"))clearUndo();try{
         switch(k){
             case "<LANG>":toggleLanguage();return;
             case "<NUM>":changeMode(mode==Mode.MY||mode==Mode.EN?Mode.NUM:lastLanguage);return;
@@ -225,7 +252,7 @@ public final class KeyboardService extends InputMethodService {
     private void stopRepeat(){handler.removeCallbacks(deleteTick);repeatDelete=null;repeating=false;}
     private void attachRepeat(Button b){b.setOnTouchListener((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_DOWN){stopRepeat();repeatDelete=b;handler.postDelayed(deleteTick,430);}else if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL){boolean didRepeat=repeating;stopRepeat();if(didRepeat){v.setPressed(false);return true;}}return false;});}
     private void hint(String s){TextView t=new TextView(this);t.setText(s);t.setTextColor(themeAccent);t.setTextSize(15);if(myFont!=null)t.setTypeface(myFont);t.setGravity(Gravity.CENTER);candidateRow.addView(t,new LinearLayout.LayoutParams(-1,-1));}
-    private void candidate(String label,Runnable click){Button b=make(label,true,mode==Mode.MY?16:17);b.setMaxLines(1);b.setEllipsize(android.text.TextUtils.TruncateAt.END);b.setTextColor(themeInk);b.setOnClickListener(v->{clearUndo();click.run();});add(candidateRow,b,1,candidateHeight()-3);}
+    private void candidate(String label,Runnable click){Button b=make(label,true,mode==Mode.MY?16:17);b.setMaxLines(1);b.setEllipsize(android.text.TextUtils.TruncateAt.END);b.setTextColor(themeInk);b.setOnClickListener(v->{stopVoice();clearUndo();click.run();});add(candidateRow,b,1,candidateHeight()-3);}
     private void updateCandidates(){
         if(candidateRow==null||mode==Mode.EMOJI||panel!=Panel.NONE)return;candidateRow.removeAllViews();
         if(privateField||!prefs().getBoolean("suggestions",true)){hint("");return;}
@@ -386,13 +413,46 @@ public final class KeyboardService extends InputMethodService {
         panelButton(body,"ရလဒ်ကို စာထဲ ထည့်ရန်",()->{try{insertTool(calcDisplay(ToolMath.calculate(calcText)));}catch(RuntimeException e){say("Enter a valid calculation first.");}});
     }
     private void conversion(LinearLayout body){
-        boolean translating=panel==Panel.TRANSLATION;panelText(body,translating?"Offline မြန်မာ ⇄ English အခြေခံစာစု ၄၀။ အခြားစာသားကို ဘာသာပြန် app တွင် ဖွင့်နိုင်သည်။":"ပြောင်းလိုသော စာသားကို ရွေးပါ သို့မဟုတ် ကူးထားပါ။ ပြောင်းပြီးမှ ထည့်ရန် နှိပ်ပါ။",13);
+        boolean translating=panel==Panel.TRANSLATION;panelText(body,translating?"Offline မြန်မာ ⇄ English အခြေခံစာစု ၄၀။ အခြားစာသားအတွက် Google Translate သို့မဟုတ် ဘာသာပြန် App သုံးပါ။":"ပြောင်းလိုသော စာသားကို ရွေးပါ သို့မဟုတ် ကူးထားပါ။ ပြောင်းပြီးမှ ထည့်ရန် နှိပ်ပါ။",13);
         panelText(body,toolText.isEmpty()?"စာသား မရွေးထားပါ။":toolText,15);
         LinearLayout load=rowContainer();Button sel=make("ရွေးထားသောစာ",false,12),clip=make("ကူးထားသောစာ",false,12);sel.setOnClickListener(v->{toolText=selectedText();converted="";refresh();});clip.setOnClickListener(v->{toolText=clipboardText();converted="";refresh();});add(load,sel,1,39);add(load,clip,1,39);body.addView(load);
-        if(translating){panelButton(body,"Offline ဘာသာပြန်ရန်",()->{converted=ToolPhrases.translate(toolText);if(converted==null)converted="";if(converted.isEmpty())say("ဒီစာသားကို offline စာစုစာရင်းမှာ မတွေ့ပါ။");refresh();});
-            panelButton(body,"အခြား ဘာသာပြန် App ဖြင့် ဖွင့်ရန်",()->{if(toolText.isEmpty())return;Intent i=new Intent(Intent.ACTION_PROCESS_TEXT);i.setType("text/plain");i.putExtra(Intent.EXTRA_PROCESS_TEXT,toolText);i.putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY,true);Intent chooser=Intent.createChooser(i,"ဘာသာပြန် App ရွေးပါ");chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);try{startActivity(chooser);}catch(RuntimeException e){say("Install a compatible translation app first.");}});
+        if(translating){panelButton(body,"Offline ဘာသာပြန်ရန်",()->{converted=ToolPhrases.translate(toolText);if(converted==null)converted="";if(converted.isEmpty())say("Offline စာစုစာရင်းမှာ မတွေ့ပါ။ ဘာသာပြန် App သုံးပါ။");refresh();});
+            panelText(body,"အောက်ပါခလုတ်ကို နှိပ်မှသာ အပေါ်က စာသားကို ရွေးထားသော App ထံ ပေးမည်။ App က အင်တာနက် အသုံးပြုနိုင်ပါသည်။",13);
+            panelButton(body,"Google Translate ဖြင့် ဖွင့်ရန်",()->openTranslation(true));
+            panelButton(body,"အခြား ဘာသာပြန် App ရွေးရန်",()->openTranslation(false));
         }else{panelButton(body,"ဇော်ဂျီ → ယူနီကုဒ်",()->{converted=ZawgyiConverter.convert(toolText,true);refresh();});panelButton(body,"ယူနီကုဒ် → ဇော်ဂျီ",()->{converted=ZawgyiConverter.convert(toolText,false);refresh();});}
         if(!converted.isEmpty()){panelText(body,converted,17);panelButton(body,"ပြောင်းထားသောစာကို ထည့်ရန်",()->insertTool(converted));}
+    }
+    private Intent processTranslation(String value){
+        Intent i=new Intent(Intent.ACTION_PROCESS_TEXT);i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_PROCESS_TEXT,value);i.putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY,true);
+        return i;
+    }
+    private Intent sendTranslation(String value){
+        return new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value);
+    }
+    private boolean launchTranslation(Intent i){
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try{startActivity(i);return true;}catch(RuntimeException e){return false;}
+    }
+    private void openTranslation(boolean google){
+        if(secureTools()||panel!=Panel.TRANSLATION)return;
+        final String value=toolText;
+        if(value.trim().isEmpty()){say("ဘာသာပြန်လိုတဲ့စာကို ရွေးပါ သို့မဟုတ် ကူးထားပါ။");return;}
+        if(google){
+            final String pkg="com.google.android.apps.translate";
+            if(launchTranslation(processTranslation(value).setPackage(pkg)))return;
+            if(launchTranslation(sendTranslation(value).setPackage(pkg)))return;
+            say("Google Translate မရှိပါ။ အခြား ဘာသာပြန် App ရွေးပါ။");return;
+        }
+        // A system chooser allows an explicit user selection; no request is sent by Thakhin.
+        Intent i=processTranslation(value);
+        try{
+            if(!getPackageManager().queryIntentActivities(i,PackageManager.MATCH_DEFAULT_ONLY).isEmpty()
+                    &&launchTranslation(Intent.createChooser(i,"ဘာသာပြန် App ရွေးပါ")))return;
+        }catch(RuntimeException ignored){}
+        if(!launchTranslation(Intent.createChooser(sendTranslation(value),"စာသားအတွက် ဘာသာပြန် App ရွေးပါ")))
+            say("Install a compatible translation app first.");
     }
     private void heightPanel(LinearLayout body){int value=ThemePalette.keyHeight(prefs().getInt("keyHeight",56),false);TextView ht=toolLabel("ခလုတ်အမြင့် "+value+" dp",17);body.addView(ht);SeekBar bar=new SeekBar(this);bar.setMax(16);bar.setProgress(value-48);bar.setContentDescription("Keyboard height");body.addView(bar);bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int n,boolean user){ht.setText("ခလုတ်အမြင့် "+(48+n)+" dp");if(user)prefs().edit().putInt("keyHeight",48+n).apply();}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});panelButton(body,"အသုံးပြုရန်",()->closePanel());panelButton(body,"ပုံမှန်အရွယ် ပြန်ထားရန်",()->{prefs().edit().putInt("keyHeight",56).apply();closePanel();});}
     private View wrap(View view){
@@ -409,28 +469,61 @@ public final class KeyboardService extends InputMethodService {
     }
     @Override public void onComputeInsets(Insets out){super.onComputeInsets(out);if(floatingRoot!=null&&floatingCard!=null){int[] location=new int[2];floatingCard.getLocationInWindow(location);View decor=getWindow().getWindow().getDecorView();out.contentTopInsets=decor.getHeight();out.visibleTopInsets=decor.getHeight();out.touchableInsets=Insets.TOUCHABLE_INSETS_REGION;out.touchableRegion.set(location[0],location[1],location[0]+floatingCard.getWidth(),location[1]+floatingCard.getHeight());}}
     private void openSettings(boolean microphone){openPage("settings",microphone);}
-    private void openPage(String page,boolean microphone){Intent intent=new Intent(this,MainActivity.class);intent.putExtra("page",page);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);intent.putExtra("request_mic",microphone);try{startActivity(intent);}catch(RuntimeException ex){say("Open Thakhin Keyboard setup from the launcher.");}}
-    private void updateMic(){if(micKey!=null){micKey.setVoiceState(voiceSession!=null?(voiceProcessing?2:1):0);micKey.setEnabled(!privateField);}}
+    private void openPage(String page,boolean microphone){stopVoice();Intent intent=new Intent(this,MainActivity.class);intent.putExtra("page",page);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);intent.putExtra("request_mic",microphone);try{startActivity(intent);}catch(RuntimeException ex){say("Open Thakhin Keyboard setup from the launcher.");}}
+    private void updateMic(){if(micKey!=null){micKey.setVoiceState(voiceSession!=null?(voiceProcessing?2:1):0);micKey.setEnabled(!secureTools());micKey.setContentDescription(voiceSession==null?"Voice typing":voiceProcessing?"Processing speech":"Finish voice typing");}displayVoicePreview();}
     private void startOrFinishVoice(){
-        if(privateField){say("Voice is disabled for password fields.");return;}
+        if(secureTools()){say("Voice is disabled for private fields.");return;}
         if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){openSettings(true);return;}
-        if(voiceSession!=null&&recognizer!=null){if(!voiceProcessing){voiceProcessing=true;updateMic();try{recognizer.stopListening();}catch(RuntimeException e){stopVoice();say("Speech service unavailable.");}}return;}
+        if(voiceSession!=null&&recognizer!=null){voiceSession.requestFinish();return;}
         if(!SpeechRecognizer.isRecognitionAvailable(this)){say("Install an Android speech recognition service first.");return;}
-        InputConnection current=connection();if(current==null)return;finishRoman();pendingE=false;
-        try{recognizer=SpeechRecognizer.createSpeechRecognizer(this);VoiceSession session=new VoiceSession(current);voiceSession=session;voiceProcessing=false;recognizer.setRecognitionListener(session);Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);i.putExtra(RecognizerIntent.EXTRA_LANGUAGE,lastLanguage==Mode.EN?"en-US":"my-MM");i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,prefs().getBoolean("offlineVoice",false));i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1);recognizer.startListening(i);updateMic();}catch(RuntimeException e){stopVoice();say("Speech service unavailable. Check Android voice settings.");}
+        InputConnection current=connection();if(current==null||!visible)return;finishRoman();pendingE=false;clearUndo();
+        try{
+            recognizer=SpeechRecognizer.createSpeechRecognizer(this);
+            VoiceSession session=new VoiceSession();voiceSession=session;voiceProcessing=false;
+            recognizer.setRecognitionListener(session);
+            Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE,lastLanguage==Mode.EN?"en-US":"my-MM");
+            i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,prefs().getBoolean("offlineVoice",false));
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,true);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1);
+            recognizer.startListening(i);updateMic();
+        }catch(RuntimeException e){stopVoice();say("Speech service unavailable. Check Android voice settings.");}
     }
-    private void stopVoice(){SpeechRecognizer old=recognizer;recognizer=null;voiceSession=null;voiceProcessing=false;if(old!=null){try{old.cancel();}catch(RuntimeException ignored){}try{old.destroy();}catch(RuntimeException ignored){}}updateMic();}
+    private void stopVoice(){
+        SpeechRecognizer old=recognizer;
+        VoiceSession session=voiceSession;
+        recognizer=null;voiceSession=null;voiceProcessing=false;
+        if(session!=null){session.transcript.cancel();handler.removeCallbacks(session.finalDeadline);}
+        if(old!=null){try{old.cancel();}catch(RuntimeException ignored){}try{old.destroy();}catch(RuntimeException ignored){}}
+        updateMic();
+    }
     private final class VoiceSession implements RecognitionListener{
-        final String editorPackage;final int fieldId;VoiceSession(InputConnection c){EditorInfo info=getCurrentInputEditorInfo();editorPackage=info==null?"":info.packageName;fieldId=info==null?0:info.fieldId;}
-        boolean valid(){EditorInfo info=getCurrentInputEditorInfo();return voiceSession==this&&!privateField&&visible&&info!=null&&java.util.Objects.equals(editorPackage,info.packageName)&&fieldId==info.fieldId;}
-        @Override public void onReadyForSpeech(Bundle params){if(valid())say("Listening…");}
+        final String editorPackage;final int fieldId;final long generation;
+        final DictationTranscript transcript=new DictationTranscript();
+        final Runnable finalDeadline=()->{if(valid()){stopVoice();say("Speech service did not return a final result. Try again.");}};
+        VoiceSession(){EditorInfo info=getCurrentInputEditorInfo();editorPackage=info==null?"":info.packageName;fieldId=info==null?0:info.fieldId;generation=speechEditorGeneration;}
+        boolean valid(){EditorInfo info=getCurrentInputEditorInfo();return voiceSession==this&&!secureTools()&&visible&&generation==speechEditorGeneration&&info!=null&&java.util.Objects.equals(editorPackage,info.packageName)&&fieldId==info.fieldId;}
+        private ArrayList<String> results(Bundle b){return b==null?null:b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);}
+        private void processing(){if(!valid())return;voiceProcessing=true;updateMic();handler.removeCallbacks(finalDeadline);handler.postDelayed(finalDeadline,12000);}
+        void requestFinish(){if(!valid()||voiceProcessing||recognizer==null)return;processing();try{recognizer.stopListening();}catch(RuntimeException e){stopVoice();say("Speech service unavailable.");}}
+        @Override public void onReadyForSpeech(Bundle params){if(valid())updateMic();}
         @Override public void onBeginningOfSpeech(){}
         @Override public void onRmsChanged(float rmsdB){}
         @Override public void onBufferReceived(byte[] buffer){}
-        @Override public void onEndOfSpeech(){if(valid()){voiceProcessing=true;updateMic();}}
-        @Override public void onPartialResults(Bundle partialResults){}
+        // Android's endpointer calls onResults after speech ends; no additional user tap is required.
+        @Override public void onEndOfSpeech(){processing();}
+        @Override public void onPartialResults(Bundle partialResults){if(valid()){transcript.update(results(partialResults));displayVoicePreview();}}
         @Override public void onEvent(int type,Bundle params){}
-        @Override public void onResults(Bundle results){if(!valid())return;ArrayList<String> texts=results==null?null:results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);InputConnection target=connection();if(texts!=null&&!texts.isEmpty()&&target!=null){try{target.commitText(texts.get(0)+" ",1);}catch(RuntimeException ignored){}}else if(texts==null||texts.isEmpty())say("No speech recognized.");stopVoice();updateCandidates();}
-        @Override public void onError(int code){if(!valid())return;stopVoice();if(code==SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS)say("Microphone permission required.");else if(code==SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED||code==SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)say("Burmese speech model unavailable. Check the installed provider.");else if(code==SpeechRecognizer.ERROR_NETWORK||code==SpeechRecognizer.ERROR_NETWORK_TIMEOUT)say("Speech network error. Check the offline speech model or internet.");else if(code==SpeechRecognizer.ERROR_RECOGNIZER_BUSY)say("Speech service busy. Try again.");else say("No speech result. Check your speech service.");}
+        @Override public void onResults(Bundle bundle){
+            if(!valid())return;
+            String text=transcript.finish(results(bundle));InputConnection target=connection();
+            // Clear the voice session before committing. A selection callback cannot cause duplicate writes.
+            stopVoice();
+            if(!text.isEmpty()&&target!=null){try{if(!target.commitText(text,1))say("Unable to insert speech result.");}catch(RuntimeException e){say("Unable to insert speech result.");}}
+            else say("No speech recognized.");
+            updateCandidates();
+        }
+        @Override public void onError(int code){if(!valid())return;stopVoice();if(code==SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS)say("Microphone permission required.");else if(code==SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED||code==SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)say("Speech language model unavailable. Check the installed provider.");else if(code==SpeechRecognizer.ERROR_NETWORK||code==SpeechRecognizer.ERROR_NETWORK_TIMEOUT)say("Speech network error. Check the offline speech model or internet.");else if(code==SpeechRecognizer.ERROR_RECOGNIZER_BUSY)say("Speech service busy. Try again.");else say("No speech result. Check your speech service.");}
     }
 }

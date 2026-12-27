@@ -1,4 +1,4 @@
-# Thakhin Keyboard Classic 1.2.6
+# Thakhin Keyboard Classic 1.2.7
 
 A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No direct Internet permission and no account or paid theme purchase.
 
@@ -53,3 +53,10 @@ A native Android IME with an original redesigned companion app. Android 8+, same
 - Common explicit spelling errors are suggested (for example မင်ဂလာပါ → မင်္ဂလာပါ, နေကောင်လား → နေကောင်းလား). Space corrects only a small explicit set of whole trailing runs; ambiguous spellings are suggestions only. Immediate Backspace can undo an automatic replacement; arbitrary unspaced Burmese and Pali text are not rewritten automatically.
 - Separate Myanmar autocorrect and emoji switches under typing settings; English v1.2.5 features and existing 354-word swipe matcher are preserved. The larger spelling vocabulary is separate from the gesture matcher.
 - No typed text transmitted or learned. myWord source attribution and MIT license are in assets; no corpus sentences included. Eight Java suites pass, including 24 Myanmar spelling assertions. Physical Android UI, composition and swipe tests are still needed.
+
+## 1.2.7 — live voice typing and translation apps
+
+- Tap the waveform once to speak. The keyboard requests partial hypotheses, displays the latest transcript as a live preview, and automatically inserts a single final result when the installed Android speech service detects speech has ended. It does not wait for another tap; tapping the waveform again is an optional manual finish. Providers may omit partial results or lack Burmese recognition. A missing or failed final result is not inserted; no duplicate or stale text is committed.
+- Speech is canceled when the editor changes, the keyboard is hidden, another typing key is used, or a tool opens. Password and no-personalized-learning fields disable voice. No new network permission, audio recording file or transcript storage. The chosen Android speech provider may use its own network connection; prefer offline speech in Settings where supported.
+- Translate uses a selected or explicitly copied preview, with 40 exact Myanmar/English phrase pairs offline. Tap Google Translate to open that installed app; choose another compatible app when needed. A chooser lets you explicitly select the destination. Other apps may require internet and have their own privacy policy. Thakhin does not claim arbitrary offline Myanmar translation or transmit text itself. Copy the translated result in the external app, then paste it into your editor.
+- Nine local Java unit suites cover dictation-session preview replacement, final single commit, cancellation and missing provider results along with prior typing features. Physical microphone/endpointer and third-party translation-app tests still require a real Android phone.
