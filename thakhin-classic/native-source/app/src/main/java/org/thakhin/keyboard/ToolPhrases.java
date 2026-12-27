@@ -1,0 +1,9 @@
+package org.thakhin.keyboard;
+import java.util.Locale;
+final class ToolPhrases {
+ static final String[][] PAIRS={
+ {"မင်္ဂလာပါ","Hello"},{"နေကောင်းလား","How are you?"},{"ကောင်းပါတယ်","I am fine."},{"ကျေးဇူးတင်ပါတယ်","Thank you."},{"ရပါတယ်","You're welcome."},{"တောင်းပန်ပါတယ်","I'm sorry."},{"ခွင့်လွှတ်ပါ","Please forgive me."},{"ကျေးဇူးပြုပြီး","Please"},{"ဟုတ်ကဲ့","Yes"},{"မဟုတ်ပါဘူး","No"},{"တွေ့ရတာဝမ်းသာပါတယ်","Nice to meet you."},{"ပြန်တွေ့မယ်","See you again."},{"မနက်ဖြန်တွေ့မယ်","See you tomorrow."},{"ကောင်းသောနံနက်ခင်းပါ","Good morning."},{"ကောင်းသောညပါ","Good night."},{"ဘယ်သွားမလဲ","Where are you going?"},{"ဘယ်မှာလဲ","Where is it?"},{"ဒီဟာဘယ်လောက်လဲ","How much is this?"},{"ကျွန်တော်နားမလည်ပါဘူး","I don't understand."},{"ကျေးဇူးပြုပြီးကူညီပါ","Please help me."},{"အဆင်ပြေပါတယ်","It's okay."},{"ပြဿနာမရှိပါဘူး","No problem."},{"ခဏစောင့်ပါ","Please wait."},{"နောက်မှပြောမယ်","Talk to you later."},{"အခုလာနေပါတယ်","I'm on my way."},{"ရောက်ပါပြီ","I've arrived."},{"ဂရုစိုက်ပါ","Take care."},{"ပျော်ရွှင်ပါစေ","Be happy."},{"မွေးနေ့မှာပျော်ရွှင်ပါစေ","Happy birthday."},{"ကျွန်တော်မြန်မာစကားပြောတတ်ပါတယ်","I speak Burmese."},{"အင်္ဂလိပ်စကားပြောတတ်လား","Do you speak English?"},{"ရေတစ်ခွက်ပေးပါ","A glass of water, please."},{"အိမ်ပြန်မယ်","I'm going home."},{"ဖုန်းဆက်ပါ","Please call me."},{"စာပို့ပေးပါ","Please send a message."},{"အလုပ်လုပ်နေပါတယ်","I'm working."},{"အားလုံးအဆင်ပြေပါသလား","Is everything okay?"},{"မသိပါဘူး","I don't know."},{"အချိန်ဘယ်လောက်ရှိပြီလဲ","What time is it?"},{"ကူညီပေးတဲ့အတွက်ကျေးဇူးတင်ပါတယ်","Thank you for helping."}
+ };
+ private static String normalize(String s){return s.trim().toLowerCase(Locale.ROOT).replaceAll("[\\s။၊.!?]+$","").replaceAll("\\s+"," ");}
+ static String translate(String s){String n=normalize(s); for(String[] p:PAIRS){if(normalize(p[0]).equals(n))return p[1];if(normalize(p[1]).equals(n))return p[0];}return null;}
+}

@@ -22,6 +22,11 @@ import java.util.ArrayList;
 
 public final class KeyboardService extends InputMethodService {
     private enum Mode {MY,EN,NUM,SYM,EMOJI,EXTRA}
+    private enum Panel {NONE,MENU,CLIPBOARD,PHRASES,CALCULATOR,CALC_SETTINGS,CONVERTER,TRANSLATION,HAND,HEIGHT}
+    private Panel panel=Panel.NONE;
+    private String toolText="",converted="",calcText=""; private boolean calcDone=false;
+    private FrameLayout floatingRoot; private LinearLayout floatingCard;
+    private int floatingX=-1,floatingY=-1;
     private Mode mode=Mode.MY,lastLanguage=Mode.MY;
     private boolean shift=false,pendingE=false,privateField=false,romanAllowed=false,visible=false;
     private final RomanInput roman=new RomanInput();
@@ -38,7 +43,7 @@ public final class KeyboardService extends InputMethodService {
     private int emojiGroup=0,emojiPage=0;
     private String[] glideChoices=new String[0];
     private String glideToken="";
-    private boolean mySwipeComposing=false,myToolbarOpen=false;private String[] mySwipeChoices=new String[0];
+    private boolean mySwipeComposing=false,myToolbarOpen=true;private String[] mySwipeChoices=new String[0];
     private Button repeatDelete;
     private boolean repeating=false;
 
@@ -55,7 +60,7 @@ public final class KeyboardService extends InputMethodService {
     @Override public boolean onEvaluateFullscreenMode(){return false;}
     @Override public void onStartInput(EditorInfo info,boolean restarting){
         super.onStartInput(info,restarting);
-        if(!restarting){stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;}
+        if(!restarting){stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;panel=Panel.NONE;toolText="";converted="";calcText="";myToolbarOpen=true;}
         privateField=false;romanAllowed=false;
         if(info!=null){int type=info.inputType,cls=type&InputType.TYPE_MASK_CLASS,var=type&InputType.TYPE_MASK_VARIATION;
             privateField=(cls==InputType.TYPE_CLASS_TEXT&&(var==InputType.TYPE_TEXT_VARIATION_PASSWORD||var==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||var==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD))||(cls==InputType.TYPE_CLASS_NUMBER&&var==InputType.TYPE_NUMBER_VARIATION_PASSWORD);
@@ -64,15 +69,15 @@ public final class KeyboardService extends InputMethodService {
             if(cls==InputType.TYPE_CLASS_NUMBER||cls==InputType.TYPE_CLASS_PHONE||cls==InputType.TYPE_CLASS_DATETIME){mode=Mode.NUM;}
             else if(privateField||!plain){mode=Mode.EN;}else if(mode==Mode.NUM||mode==Mode.SYM||mode==Mode.EMOJI||mode==Mode.EXTRA)mode=lastLanguage;
         }
-        if(privateField){stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;}
+        if(privateField){stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;panel=Panel.NONE;toolText="";converted="";}
     }
     @Override public void onStartInputView(EditorInfo info,boolean restarting){super.onStartInputView(info,restarting);visible=true;refresh();}
-    @Override public void onFinishInputView(boolean finishingInput){visible=false;stopRepeat();stopVoice();finishRoman();pendingE=false;super.onFinishInputView(finishingInput);}
+    @Override public void onFinishInputView(boolean finishingInput){visible=false;stopRepeat();stopVoice();finishRoman();pendingE=false;panel=Panel.NONE;toolText="";converted="";super.onFinishInputView(finishingInput);}
     @Override public void onFinishInput(){stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;super.onFinishInput();}
     @Override public void onDestroy(){visible=false;stopVoice();stopRepeat();handler.removeCallbacksAndMessages(null);super.onDestroy();}
     @Override public void onUpdateSelection(int oldStart,int oldEnd,int newStart,int newEnd,int candStart,int candEnd){
         super.onUpdateSelection(oldStart,oldEnd,newStart,newEnd,candStart,candEnd);
-        if(!visible||privateField)return;
+        if(!visible||privateField||panel!=Panel.NONE)return;
         if(romanAllowed){RomanInput.Editor editor=romanEditor();if(editor!=null)roman.syncSelection(editor,newStart,newEnd,candEnd);}
         if(mySwipeComposing&&(newStart!=newEnd||(candEnd>=0&&newEnd!=candEnd)))finishMyanmarSwipe();
         if(newStart!=newEnd)pendingE=false;
@@ -93,14 +98,10 @@ public final class KeyboardService extends InputMethodService {
     private int candidateHeight(){return 43;}
     private int fontSize(){return ThemePalette.fontSize(prefs().getInt("myFontSize",26));}
     private View createKeyboard(){
-        readTheme();customLogo=LogoStore.read(this,ThemePalette.normalize(prefs().getInt("theme",0)));keyboard=romanAllowed&&!privateField&&((mode==Mode.EN&&prefs().getBoolean("glide",true))||(mode==Mode.MY&&prefs().getBoolean("myGlide",true)))?new GlideLayout(this,themeAccent,this::onSwipe):new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
-        if(mode==Mode.MY){myanmarToolbar();for(String spec:shift?MyanmarLayout.SHIFT:MyanmarLayout.MAIN)row(spec);updateCandidates();updateMic();return keyboard;}
-        LinearLayout tools=rowContainer();
-        toolbar(tools,"☺","Emoji",()->changeMode(mode==Mode.EMOJI?lastLanguage:Mode.EMOJI));
-        toolbar(tools,"◈","Theme gallery",()->openPage("themes",false));
-        toolbar(tools,"⚙","Keyboard settings",()->openSettings(false));
-        addMic(tools);
-        keyboard.addView(tools);candidateRow=rowContainer();keyboard.addView(candidateRow,new LinearLayout.LayoutParams(-1,dp(candidateHeight())));
+        readTheme();floatingRoot=null;floatingCard=null; if(panel!=Panel.NONE)return wrap(createToolPanel());customLogo=LogoStore.read(this,ThemePalette.normalize(prefs().getInt("theme",0)));keyboard=romanAllowed&&!privateField&&((mode==Mode.EN&&prefs().getBoolean("glide",true))||(mode==Mode.MY&&prefs().getBoolean("myGlide",true)))?new GlideLayout(this,themeAccent,this::onSwipe):new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
+        if(mode==Mode.MY){myanmarToolbar();for(String spec:shift?MyanmarLayout.SHIFT:MyanmarLayout.MAIN)row(spec);updateCandidates();updateMic();return wrap(keyboard);}
+        if(mode==Mode.EN)myanmarToolbar();
+        else{LinearLayout tools=rowContainer();toolIcon(tools,"emoji","Emoji",()->changeMode(mode==Mode.EMOJI?lastLanguage:Mode.EMOJI));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));addMic(tools);keyboard.addView(tools);candidateRow=rowContainer();keyboard.addView(candidateRow,new LinearLayout.LayoutParams(-1,dp(candidateHeight())));}
         switch(mode){
           case MY:break;
           case EN:row(shift?"Q|W|E|R|T|Y|U|I|O|P":"q|w|e|r|t|y|u|i|o|p");row(shift?"A|S|D|F|G|H|J|K|L":"a|s|d|f|g|h|j|k|l");row(shift?"<SHIFT>|Z|X|C|V|B|N|M|<DEL>":"<SHIFT>|z|x|c|v|b|n|m|<DEL>");break;
@@ -109,18 +110,19 @@ public final class KeyboardService extends InputMethodService {
           case EXTRA:for(String spec:MyanmarLayout.EXTRA)row(spec);row("၁|၂|၃|၄|၅|၆|၇|၈|၉|၀|<DEL>");break;
           case EMOJI:emojiPanel();break;
         }
-        row(mode==Mode.EMOJI?"<NUM>|<LANG>|<SPACE>|<DEL>|<ENTER>":(mode==Mode.SYM&&lastLanguage==Mode.MY)?"<NUM>|<LANG>|<SPACE>|<SYM>|<MORE>|<ENTER>":(mode==Mode.NUM||mode==Mode.SYM||mode==Mode.EXTRA)?"<NUM>|<LANG>|<SPACE>|<SYM>|<ENTER>":"<NUM>|<LANG>|<SPACE>|.|<ENTER>");updateCandidates();updateMic();return keyboard;
+        row(mode==Mode.EMOJI?"<NUM>|<LANG>|<SPACE>|<DEL>|<ENTER>":(mode==Mode.SYM&&lastLanguage==Mode.MY)?"<NUM>|<LANG>|<SPACE>|<SYM>|<MORE>|<ENTER>":(mode==Mode.NUM||mode==Mode.SYM||mode==Mode.EXTRA)?"<NUM>|<LANG>|<SPACE>|<SYM>|<ENTER>":"<NUM>|<LANG>|<SPACE>|.|<ENTER>");updateCandidates();updateMic();return wrap(keyboard);
     }
     private void addMic(LinearLayout tools){
         micKey=new IconKey(this,false,themeAccent);style(micKey,"",true,16);micKey.setContentDescription("Voice typing");micKey.setEnabled(!privateField);micKey.setOnClickListener(v->startOrFinishVoice());add(tools,micKey,1,toolHeight());
     }
     private void myanmarToolbar(){
-        LinearLayout strip=rowContainer();Button arrow=make(myToolbarOpen?"‹":"›",true,23);arrow.setContentDescription(myToolbarOpen?"Hide keyboard tools":"Show keyboard tools");arrow.setOnClickListener(v->{myToolbarOpen=!myToolbarOpen;refresh();});strip.addView(arrow,new LinearLayout.LayoutParams(dp(36),dp(40)));
+        LinearLayout strip=rowContainer();Button arrow=make(myToolbarOpen?"‹":"›",true,23);arrow.setContentDescription(myToolbarOpen?"Hide keyboard tools":"Show keyboard tools");arrow.setOnClickListener(v->{myToolbarOpen=!myToolbarOpen;refresh();});arrow.setOnLongClickListener(v->{openPanel(Panel.MENU);return true;});strip.addView(arrow,new LinearLayout.LayoutParams(dp(36),dp(40)));
         candidateRow=rowContainer();LinearLayout.LayoutParams center=new LinearLayout.LayoutParams(0,dp(43),1);
-        if(myToolbarOpen){LinearLayout tools=rowContainer();toolbar(tools,"◈","Theme gallery",()->openPage("themes",false));toolbar(tools,"⚙","Keyboard settings",()->openSettings(false));addMic(tools);toolbar(tools,"123","Numbers",()->changeMode(Mode.NUM));strip.addView(tools,center);}
+        if(myToolbarOpen){LinearLayout tools=rowContainer();toolIcon(tools,"calculator","Calculator",()->openPanel(Panel.CALCULATOR));toolIcon(tools,"chat","Quick phrases",()->openPanel(Panel.PHRASES));addMic(tools);toolIcon(tools,"clipboard","Clipboard",()->openPanel(Panel.CLIPBOARD));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));strip.addView(tools,center);}
         else{strip.addView(candidateRow,center);}
         Button emoji=make("☺",true,21);emoji.setContentDescription("Emoji");emoji.setOnClickListener(v->changeMode(Mode.EMOJI));strip.addView(emoji,new LinearLayout.LayoutParams(dp(39),dp(40)));keyboard.addView(strip,new LinearLayout.LayoutParams(-1,dp(43)));
     }
+    private void toolIcon(LinearLayout row,String icon,String desc,Runnable action){UiIcon v=new UiIcon(this,icon,themeInk);v.setContentDescription(desc);v.setBackground(shape(themeKey,palette.radius));v.setOnClickListener(w->action.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(38),1);lp.setMargins(dp(1),dp(1),dp(1),dp(1));row.addView(v,lp);}
     private void toolbar(LinearLayout row,String text,String desc,Runnable action){Button b=make(text,true,15);b.setContentDescription(desc);b.setOnClickListener(v->action.run());if("Language".equals(desc))b.setOnLongClickListener(v->{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();return true;});add(row,b,1,toolHeight());}
     private String label(String k){switch(k){case "<LANG>":return "";case "<NUM>":return mode==Mode.MY?"၁၂၃":mode==Mode.EN?"123":"ABC";case "<MORE>":return "မြန်မာ";case "<SYM>":return mode==Mode.SYM?"123":"#+=";case "<SHIFT>":return shift?"⬆":"⇧";case "<DEL>":return "⌫";case "<ENTER>":return "↵";case "<SPACE>":return mode==Mode.MY?"space":"";case "္":return "ဆင့် ္";default:return k.length()==1&&"ျြွှေါာိီဲုူံ့်း".contains(k)?"◌"+k:k;}}
     private void feedback(View v){if(prefs().getBoolean("keyHaptic",false))v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);if(prefs().getBoolean("keySound",false)){android.media.AudioManager m=(android.media.AudioManager)getSystemService(AUDIO_SERVICE);if(m!=null)m.playSoundEffect(android.media.AudioManager.FX_KEY_CLICK,0.5f);}}
@@ -145,7 +147,7 @@ public final class KeyboardService extends InputMethodService {
         keyboard.addView(r);
     }
     private void toggleLanguage(){changeMode(lastLanguage==Mode.MY?Mode.EN:Mode.MY);}
-    private void changeMode(Mode m){clearGlide();finishRoman();pendingE=false;shift=false;mode=m;if(m==Mode.MY||m==Mode.EN)lastLanguage=m;refresh();}
+    private void changeMode(Mode m){panel=Panel.NONE;clearGlide();finishRoman();pendingE=false;shift=false;mode=m;if(m==Mode.MY||m==Mode.EN)lastLanguage=m;refresh();}
     private String before(){if(privateField)return "";InputConnection c=connection();if(c==null)return "";try{CharSequence t=c.getTextBeforeCursor(48,0);return t==null?"":t.toString();}catch(RuntimeException e){return "";}}
     private RomanInput.Editor romanEditor(){
         final InputConnection c=connection();if(c==null)return null;
@@ -178,7 +180,7 @@ public final class KeyboardService extends InputMethodService {
         InputConnection c=connection();RomanInput.Editor e=romanEditor();if(c==null||e==null)return;
         boolean hasPrevious=!roman.token().isEmpty();finishRoman();if(hasPrevious)c.commitText(" ",1);
         String first=choices[0];if(shift){first=first.substring(0,1).toUpperCase(java.util.Locale.ROOT)+first.substring(1);shift=false;choices[0]=first;}
-        roman.letter(e,first,true);glideToken=roman.token();glideChoices=choices;updateCandidates();
+        roman.letter(e,first,true);glideToken=roman.token();glideChoices=choices;myToolbarOpen=false;refresh();
     }
     private void romanLetter(String letter){clearGlide();RomanInput.Editor e=romanEditor();if(e!=null)roman.letter(e,letter,romanAllowed);}
     private boolean replaceRoman(String word,boolean space){RomanInput.Editor e=romanEditor();InputConnection ic=connection();if(e==null||ic==null||!romanAllowed)return false;ic.beginBatchEdit();try{return roman.replace(e,word,space);}finally{ic.endBatchEdit();}}
@@ -193,7 +195,7 @@ public final class KeyboardService extends InputMethodService {
             case "<SPACE>":String auto=prefs().getBoolean("autoExpand",true)?TypingEngine.autoSpace(roman.token()):null;if(auto!=null&&replaceRoman(auto,true))break;finishRoman();pendingE=false;c.commitText(" ",1);break;
             case "<ENTER>":finishRoman();pendingE=false;EditorInfo info=getCurrentInputEditorInfo();int action=info==null?EditorInfo.IME_ACTION_NONE:info.imeOptions&EditorInfo.IME_MASK_ACTION;if(action!=EditorInfo.IME_ACTION_NONE&&action!=EditorInfo.IME_ACTION_UNSPECIFIED&&info!=null&&(info.imeOptions&EditorInfo.IME_FLAG_NO_ENTER_ACTION)==0)c.performEditorAction(action);else c.commitText("\n",1);break;
             default:
-                if(mode==Mode.EN&&k.matches("[A-Za-z]")){romanLetter(k);if(shift){shift=false;refresh();return;}}
+                if(mode==Mode.EN&&k.matches("[A-Za-z]")){romanLetter(k);if(shift||myToolbarOpen){shift=false;myToolbarOpen=false;refresh();return;}}
                 else if(mode==Mode.MY){finishRoman();TypingEngine.Edit e=TypingEngine.myanmar(before(),k,pendingE,held);pendingE=e.pending;if(e.remove>0){CharSequence selection=c.getSelectedText(0);if(selection!=null&&selection.length()>0){c.commitText(k,1);}else{c.beginBatchEdit();try{if(c.deleteSurroundingText(e.remove,0))c.commitText(e.insert,1);else c.commitText(k,1);}finally{c.endBatchEdit();}}}else if(!e.insert.isEmpty())c.commitText(e.insert,1);if(myToolbarOpen){myToolbarOpen=false;refresh();return;}}
                 else{finishRoman();pendingE=false;c.commitText(k,1);}break;
         }
@@ -212,9 +214,10 @@ public final class KeyboardService extends InputMethodService {
     private void hint(String s){TextView t=new TextView(this);t.setText(s);t.setTextColor(themeAccent);t.setTextSize(15);if(myFont!=null)t.setTypeface(myFont);t.setGravity(Gravity.CENTER);candidateRow.addView(t,new LinearLayout.LayoutParams(-1,-1));}
     private void candidate(String label,Runnable click){Button b=make(label,true,mode==Mode.MY?16:15);b.setMaxLines(1);b.setEllipsize(android.text.TextUtils.TruncateAt.END);b.setTextColor(themeInk);b.setOnClickListener(v->click.run());add(candidateRow,b,1,candidateHeight()-3);}
     private void updateCandidates(){
-        if(candidateRow==null||mode==Mode.EMOJI)return;candidateRow.removeAllViews();
+        if(candidateRow==null||mode==Mode.EMOJI||panel!=Panel.NONE)return;candidateRow.removeAllViews();
         if(privateField||!prefs().getBoolean("suggestions",true)){hint("");return;}
-        if(mode==Mode.MY){if(myToolbarOpen)return;if(mySwipeComposing){for(String w:mySwipeChoices)candidate(w,()->chooseMyanmarSwipe(w));return;}if(pendingE){hint("ေ → ဗျည်းရွေးပါ");return;}for(MyanmarLexicon.Choice c:MyanmarLexicon.complete(before())){candidate(c.label,()->{InputConnection ic=connection();if(ic!=null){ic.commitText(c.append+" ",1);updateCandidates();}});}return;}
+        if((mode==Mode.MY||mode==Mode.EN)&&myToolbarOpen)return;
+        if(mode==Mode.MY){if(mySwipeComposing){for(String w:mySwipeChoices)candidate(w,()->chooseMyanmarSwipe(w));return;}if(pendingE){hint("ေ → ဗျည်းရွေးပါ");return;}for(MyanmarLexicon.Choice c:MyanmarLexicon.complete(before())){candidate(c.label,()->{InputConnection ic=connection();if(ic!=null){ic.commitText(c.append+" ",1);updateCandidates();}});}return;}
         if(mode==Mode.EN&&romanAllowed){if(!glideToken.isEmpty()&&glideToken.equals(roman.token())){for(String w:glideChoices)candidate(w,()->{replaceRoman(w,true);clearGlide();updateCandidates();});return;}String[] words=Dictionary.candidates(roman.token());if(words.length>0){for(String w:words)candidate(w,()->{replaceRoman(w,true);updateCandidates();});return;}if(!roman.token().isEmpty()){hint(roman.token());return;}}
         hint("");
     }
@@ -235,6 +238,106 @@ public final class KeyboardService extends InputMethodService {
         java.util.List<String> list=emojis.page(emojiGroup,emojiPage);
         for(int i=0;i<30;i+=10){if(i<list.size())row(android.text.TextUtils.join("|",list.subList(i,Math.min(i+10,list.size()))));else keyboard.addView(new View(this),new LinearLayout.LayoutParams(-1,dp(letterHeight()+3)));}
     }
+    private boolean secureTools(){EditorInfo e=getCurrentInputEditorInfo();return privateField||(e!=null&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0);}
+    private void openPanel(Panel p){
+        if(secureTools()&&(p==Panel.CLIPBOARD||p==Panel.PHRASES||p==Panel.CONVERTER||p==Panel.TRANSLATION)){say("Private field: text tools are disabled.");return;}
+        finishRoman();pendingE=false;stopVoice();panel=p;converted="";
+        if(p==Panel.CLIPBOARD)toolText=clipboardText();
+        else if(p==Panel.CONVERTER||p==Panel.TRANSLATION||p==Panel.PHRASES)toolText=selectedText();
+        else if(p!=Panel.CALCULATOR&&p!=Panel.CALC_SETTINGS)toolText="";
+        refresh();
+    }
+    private void closePanel(){panel=Panel.NONE;toolText="";converted="";refresh();}
+    private String selectedText(){if(secureTools())return "";try{InputConnection c=connection();CharSequence s=c==null?null:c.getSelectedText(0);return limitText(s);}catch(RuntimeException e){return "";}}
+    private String limitText(CharSequence s){if(s==null)return "";int n=Math.min(4096,s.length());if(n>0&&Character.isHighSurrogate(s.charAt(n-1)))n--;return s.subSequence(0,n).toString();}
+    private String clipboardText(){
+        if(secureTools())return "";try{
+            android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+            android.content.ClipDescription desc=cm==null?null:cm.getPrimaryClipDescription();
+            if(desc==null||!(desc.hasMimeType("text/plain")||desc.hasMimeType("text/html")))return "";
+            if(android.os.Build.VERSION.SDK_INT>=24&&desc.getExtras()!=null&&desc.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false))return "";
+            android.content.ClipData clip=cm.getPrimaryClip();return clip==null||clip.getItemCount()==0?"":limitText(clip.getItemAt(0).getText());
+        }catch(RuntimeException e){return "";}
+    }
+    private java.util.List<String> saved(String key){java.util.ArrayList<String> out=new java.util.ArrayList<>();try{org.json.JSONArray a=new org.json.JSONArray(prefs().getString(key,"[]"));for(int i=0;i<a.length()&&i<30;i++)out.add(a.getString(i));}catch(org.json.JSONException ignored){}return out;}
+    private void saveList(String key,java.util.List<String> values){org.json.JSONArray a=new org.json.JSONArray();for(int i=0;i<values.size()&&i<30;i++)a.put(values.get(i));prefs().edit().putString(key,a.toString()).apply();}
+    private void saveItem(String key,String value){if(secureTools()||value.trim().isEmpty())return;java.util.List<String> list=saved(key);list.remove(value);list.add(0,value);saveList(key,list);refresh();}
+    private void removeItem(String key,String value){java.util.List<String> list=saved(key);list.remove(value);saveList(key,list);refresh();}
+    private void insertTool(String value){if(secureTools()&&panel!=Panel.CALCULATOR)return;if(value==null||value.isEmpty())return;InputConnection c=connection();if(c!=null){try{finishRoman();pendingE=false;c.commitText(value,1);}catch(RuntimeException e){say("Unable to insert text.");}}closePanel();}
+    private TextView toolLabel(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextColor(themeInk);t.setTextSize(size);t.setGravity(Gravity.CENTER);t.setPadding(dp(5),dp(2),dp(5),dp(2));if(myFont!=null&&s.matches("(?s).*[\\u1000-\\u109f].*"))t.setTypeface(myFont);return t;}
+    private void panelButton(LinearLayout parent,String label,Runnable click){Button b=make(label,false,14);b.setOnClickListener(v->click.run());LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(43));p.setMargins(dp(3),dp(2),dp(3),dp(2));parent.addView(b,p);}
+    private void panelText(LinearLayout parent,String text,int size){TextView t=toolLabel(text,size);t.setMaxLines(4);t.setEllipsize(android.text.TextUtils.TruncateAt.END);parent.addView(t,new LinearLayout.LayoutParams(-1,-2));}
+    private void item(LinearLayout parent,String value,String savedKey){LinearLayout r=rowContainer();Button b=make(value,false,15);b.setMaxLines(3);b.setEllipsize(android.text.TextUtils.TruncateAt.END);b.setOnClickListener(v->insertTool(value));add(r,b,1,65);if(savedKey!=null){Button del=make("×",true,20);del.setContentDescription("Remove saved item");del.setOnClickListener(v->removeItem(savedKey,value));r.addView(del,new LinearLayout.LayoutParams(dp(40),dp(65)));}parent.addView(r);}
+    private View createToolPanel(){
+        candidateRow=null;micKey=null;LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(4),dp(3),dp(4),dp(4));root.setBackground(new ThemeArt.Backdrop(palette));
+        LinearLayout header=rowContainer();String title="";
+        switch(panel){case MENU:title="မီနူး";break;case CLIPBOARD:title="ကလစ်ဘုတ်";break;case PHRASES:title="အမြန် စာစုများ";break;case CALCULATOR:title="ဂဏန်းတွက်စက်";break;case CALC_SETTINGS:title="ဂဏန်းတွက်စက် ဆက်တင်";break;case CONVERTER:title="ဇော်ဂျီ ⇄ ယူနီကုဒ်";break;case TRANSLATION:title="ဘာသာပြန်";break;case HAND:title="လက်တစ်ဖက်သုံး";break;case HEIGHT:title="ကီးဘုတ် အမြင့်";break;default:break;}
+        TextView heading=toolLabel(title,18);heading.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);header.addView(heading,new LinearLayout.LayoutParams(0,dp(40),1));
+        if(panel==Panel.CALCULATOR){Button cfg=make("⚙",true,20);cfg.setContentDescription("Calculator settings");cfg.setOnClickListener(v->{panel=Panel.CALC_SETTINGS;refresh();});header.addView(cfg,new LinearLayout.LayoutParams(dp(40),dp(40)));}
+        Button back=make(panel==Panel.MENU?"×":"‹",true,23);back.setContentDescription(panel==Panel.MENU?"Close menu":"Back to menu");back.setOnClickListener(v->{if(panel==Panel.MENU)closePanel();else if(panel==Panel.CALC_SETTINGS){panel=Panel.CALCULATOR;refresh();}else openPanel(Panel.MENU);});header.addView(back,new LinearLayout.LayoutParams(dp(42),dp(40)));root.addView(header);
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(true);LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
+        int h=landscape()?174:Math.max(200,4*(ThemePalette.myKeyHeight(prefs().getInt("keyHeight",56),false)+3)); root.addView(scroll,new LinearLayout.LayoutParams(-1,dp(h)));
+        switch(panel){
+          case MENU:menuGrid(body);break;
+          case CLIPBOARD:
+            panelText(body,"ကူးထားသောစာကို နှိပ်၍ ထည့်ပါ။ သိမ်းရန်ကို နှိပ်မှသာ သီးသန့်သိမ်းထားမည်။",13);
+            LinearLayout cr=rowContainer();Button reload=make("ပြန်ဖတ်ရန်",true,13),pin=make("သိမ်းရန်",false,13);reload.setOnClickListener(v->{toolText=clipboardText();refresh();});pin.setEnabled(!toolText.isEmpty());pin.setOnClickListener(v->saveItem("clips",toolText));add(cr,reload,1,40);add(cr,pin,1,40);body.addView(cr);
+            if(!toolText.isEmpty())item(body,toolText,null);else panelText(body,"ကူးထားသောစာ မရှိသေးပါ။",15);
+            panelText(body,"သိမ်းထားသော စာစုများ",14);for(String c:saved("clips"))item(body,c,"clips");break;
+          case PHRASES:
+            panelButton(body,"ရွေးထားသောစာကို စာစုအဖြစ် သိမ်းရန်",()->{String st=selectedText();if(st.isEmpty())say("Select text in the message first.");else saveItem("phrases",st);});
+            panelButton(body,"ကူးထားသောစာကို စာစုအဖြစ် သိမ်းရန်",()->{String st=clipboardText();if(st.isEmpty())say("Copy a phrase first.");else saveItem("phrases",st);});
+            for(String phrase:saved("phrases"))item(body,phrase,"phrases");for(String[] pair:ToolPhrases.PAIRS)item(body,lastLanguage==Mode.MY?pair[0]:pair[1],null);break;
+          case CALCULATOR:calculator(body);break;
+          case CALC_SETTINGS:
+            panelButton(body,prefs().getBoolean("calcMyanmar",false)?"✓ မြန်မာ ဂဏန်း":"မြန်မာ ဂဏန်း",()->{prefs().edit().putBoolean("calcMyanmar",true).apply();refresh();});
+            panelButton(body,!prefs().getBoolean("calcMyanmar",false)?"✓ English digits":"English digits",()->{prefs().edit().putBoolean("calcMyanmar",false).apply();refresh();});
+            panelButton(body,"ဂဏန်းတွက်စက်သို့ ပြန်သွားရန်",()->{panel=Panel.CALCULATOR;refresh();});break;
+          case CONVERTER:case TRANSLATION:conversion(body);break;
+          case HAND:
+            panelText(body,"ဘယ်ဘက်၊ ညာဘက် လက်တစ်ဖက်သုံး အရွယ်အစား",15);
+            for(int i=0;i<3;i++){final int side=i;panelButton(body,new String[]{"ပုံမှန် အကျယ်","ဘယ်ဘက်","ညာဘက်"}[i],()->{prefs().edit().putInt("oneHand",side).putBoolean("floating",false).apply();closePanel();});}break;
+          case HEIGHT:heightPanel(body);break;
+          default:break;
+        }
+        return root;
+    }
+    private void menuGrid(LinearLayout body){
+        String[] icons={"emoji","voice","clipboard","chat","calculator","convert","onehand","translate","palette","float","resize","settings"};
+        String[] names={"အီမိုဂျီ","အသံဖြင့်\nစာရိုက်","ကလစ်ဘုတ်","အမြန်စာစု","ဂဏန်းတွက်","ဇော်ဂျီ ⇄\nယူနီကုဒ်","လက်တစ်ဖက်သုံး","ဘာသာပြန်","အပြင်အဆင်","ကီးဘုတ်အလွတ်","အမြင့်","ဆက်တင်များ"};
+        Runnable[] actions={()->{closePanel();changeMode(Mode.EMOJI);},()->{if(secureTools()){say("Voice unavailable in this field.");return;}myToolbarOpen=true;closePanel();startOrFinishVoice();},()->openPanel(Panel.CLIPBOARD),()->openPanel(Panel.PHRASES),()->openPanel(Panel.CALCULATOR),()->openPanel(Panel.CONVERTER),()->openPanel(Panel.HAND),()->openPanel(Panel.TRANSLATION),()->{closePanel();openPage("themes",false);},()->{prefs().edit().putBoolean("floating",!prefs().getBoolean("floating",false)).putInt("oneHand",0).apply();floatingX=-1;floatingY=-1;closePanel();},()->openPanel(Panel.HEIGHT),()->{closePanel();openSettings(false);}};
+        int columns=(prefs().getInt("oneHand",0)!=0||prefs().getBoolean("floating",false))?3:5;
+        for(int i=0;i<icons.length;i+=columns){LinearLayout row=rowContainer();row.setGravity(Gravity.TOP);for(int j=0;j<columns;j++){int n=i+j;LinearLayout cell=new LinearLayout(this);cell.setOrientation(LinearLayout.VERTICAL);cell.setGravity(Gravity.CENTER_HORIZONTAL);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(88),1);cp.setMargins(dp(1),dp(2),dp(1),dp(2));row.addView(cell,cp);if(n>=icons.length)continue;UiIcon icon=new UiIcon(this,icons[n],themeInk);icon.setBackground(shape(themeKey,12));cell.addView(icon,new LinearLayout.LayoutParams(dp(48),dp(48)));TextView label=toolLabel(names[n],12);label.setMaxLines(2);label.setGravity(Gravity.CENTER);cell.addView(label,new LinearLayout.LayoutParams(-1,dp(38)));cell.setClickable(true);cell.setContentDescription(names[n].replace('\n',' '));cell.setOnClickListener(v->actions[n].run());}body.addView(row);}
+    }
+    private String calcDisplay(String s){if(!prefs().getBoolean("calcMyanmar",false))return s;StringBuilder b=new StringBuilder();for(char c:s.toCharArray())b.append(c>='0'&&c<='9'?(char)('၀'+c-'0'):c);return b.toString();}
+    private void calculator(LinearLayout body){
+        TextView result=toolLabel(calcText.isEmpty()?"0":calcDisplay(calcText),24);result.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);result.setMaxLines(1);body.addView(result,new LinearLayout.LayoutParams(-1,dp(40)));
+        for(String spec:new String[]{"7|8|9|÷|⌫","4|5|6|×|AC","1|2|3|−|%","000|0|.|+|="}){LinearLayout r=rowContainer();for(String k:spec.split("\\|")){Button b=make(calcDisplay(k),k.equals("=")||k.equals("AC")||k.equals("⌫"),18);add(r,b,1,37);b.setOnClickListener(v->{try{if(k.equals("AC")){calcText="";calcDone=false;}else if(k.equals("⌫")){if(!calcText.isEmpty())calcText=calcText.substring(0,calcText.length()-1);calcDone=false;}else if(k.equals("=")){calcText=ToolMath.calculate(calcText);calcDone=true;}else{if(calcDone&&"0123456789.".contains(k.substring(0,1)))calcText="";calcDone=false;if(calcText.length()<116)calcText+=k;}result.setText(calcText.isEmpty()?"0":calcDisplay(calcText));}catch(RuntimeException e){say("တွက်ချက်မှု မမှန်ပါ။");}});}body.addView(r);}
+        panelButton(body,"ရလဒ်ကို စာထဲ ထည့်ရန်",()->{try{insertTool(calcDisplay(ToolMath.calculate(calcText)));}catch(RuntimeException e){say("Enter a valid calculation first.");}});
+    }
+    private void conversion(LinearLayout body){
+        boolean translating=panel==Panel.TRANSLATION;panelText(body,translating?"Offline မြန်မာ ⇄ English အခြေခံစာစု ၄၀။ အခြားစာသားကို ဘာသာပြန် app တွင် ဖွင့်နိုင်သည်။":"ပြောင်းလိုသော စာသားကို ရွေးပါ သို့မဟုတ် ကူးထားပါ။ ပြောင်းပြီးမှ ထည့်ရန် နှိပ်ပါ။",13);
+        panelText(body,toolText.isEmpty()?"စာသား မရွေးထားပါ။":toolText,15);
+        LinearLayout load=rowContainer();Button sel=make("ရွေးထားသောစာ",false,12),clip=make("ကူးထားသောစာ",false,12);sel.setOnClickListener(v->{toolText=selectedText();converted="";refresh();});clip.setOnClickListener(v->{toolText=clipboardText();converted="";refresh();});add(load,sel,1,39);add(load,clip,1,39);body.addView(load);
+        if(translating){panelButton(body,"Offline ဘာသာပြန်ရန်",()->{converted=ToolPhrases.translate(toolText);if(converted==null)converted="";if(converted.isEmpty())say("ဒီစာသားကို offline စာစုစာရင်းမှာ မတွေ့ပါ။");refresh();});
+            panelButton(body,"အခြား ဘာသာပြန် App ဖြင့် ဖွင့်ရန်",()->{if(toolText.isEmpty())return;Intent i=new Intent(Intent.ACTION_PROCESS_TEXT);i.setType("text/plain");i.putExtra(Intent.EXTRA_PROCESS_TEXT,toolText);i.putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY,true);Intent chooser=Intent.createChooser(i,"ဘာသာပြန် App ရွေးပါ");chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);try{startActivity(chooser);}catch(RuntimeException e){say("Install a compatible translation app first.");}});
+        }else{panelButton(body,"ဇော်ဂျီ → ယူနီကုဒ်",()->{converted=ZawgyiConverter.convert(toolText,true);refresh();});panelButton(body,"ယူနီကုဒ် → ဇော်ဂျီ",()->{converted=ZawgyiConverter.convert(toolText,false);refresh();});}
+        if(!converted.isEmpty()){panelText(body,converted,17);panelButton(body,"ပြောင်းထားသောစာကို ထည့်ရန်",()->insertTool(converted));}
+    }
+    private void heightPanel(LinearLayout body){int value=ThemePalette.keyHeight(prefs().getInt("keyHeight",56),false);TextView ht=toolLabel("ခလုတ်အမြင့် "+value+" dp",17);body.addView(ht);SeekBar bar=new SeekBar(this);bar.setMax(16);bar.setProgress(value-48);bar.setContentDescription("Keyboard height");body.addView(bar);bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int n,boolean user){ht.setText("ခလုတ်အမြင့် "+(48+n)+" dp");if(user)prefs().edit().putInt("keyHeight",48+n).apply();}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});panelButton(body,"အသုံးပြုရန်",()->closePanel());panelButton(body,"ပုံမှန်အရွယ် ပြန်ထားရန်",()->{prefs().edit().putInt("keyHeight",56).apply();closePanel();});}
+    private View wrap(View view){
+        int side=prefs().getInt("oneHand",0);boolean floatMode=prefs().getBoolean("floating",false)&&!landscape();
+        if(!floatMode&&side==0)return view;
+        int width=getResources().getDisplayMetrics().widthPixels;
+        if(!floatMode){LinearLayout row=rowContainer();row.setGravity(Gravity.BOTTOM);Button move=make(side==1?"›":"‹",true,22);move.setContentDescription("Move or expand keyboard");move.setOnClickListener(v->{prefs().edit().putInt("oneHand",side==1?2:1).apply();refresh();});move.setOnLongClickListener(v->{prefs().edit().putInt("oneHand",0).apply();refresh();return true;});if(side==2)row.addView(move,new LinearLayout.LayoutParams(0,dp(70),1));row.addView(view,new LinearLayout.LayoutParams((int)(width*.82f),-2));if(side==1)row.addView(move,new LinearLayout.LayoutParams(0,dp(70),1));return row;}
+        final int h=Math.max(dp(330),(int)(getResources().getDisplayMetrics().heightPixels*.62f));floatingRoot=new FrameLayout(this){@Override protected void onMeasure(int w,int heightSpec){int limit=View.MeasureSpec.getSize(heightSpec);super.onMeasure(w,View.MeasureSpec.makeMeasureSpec(limit>0?Math.min(h,limit):h,View.MeasureSpec.EXACTLY));}};floatingRoot.setLayoutParams(new ViewGroup.LayoutParams(-1,h));
+        floatingCard=new LinearLayout(this);floatingCard.setOrientation(LinearLayout.VERTICAL);floatingCard.setBackground(shape(palette.bg,14));LinearLayout handle=rowContainer();TextView drag=toolLabel("⠿",22);handle.addView(drag,new LinearLayout.LayoutParams(0,dp(28),1));Button dock=make("⊡",true,18);dock.setContentDescription("Dock keyboard");dock.setOnClickListener(v->{prefs().edit().putBoolean("floating",false).apply();refresh();});handle.addView(dock,new LinearLayout.LayoutParams(dp(42),dp(28)));floatingCard.addView(handle);floatingCard.addView(view,new LinearLayout.LayoutParams(-1,-2));
+        int w=(int)(width*.82f);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(w,-2,Gravity.TOP|Gravity.LEFT);lp.leftMargin=floatingX<0?(width-w)/2:Math.max(0,Math.min(width-w,floatingX));lp.topMargin=floatingY<0?dp(20):floatingY;floatingRoot.addView(floatingCard,lp);
+        FrameLayout fr=floatingRoot;LinearLayout card=floatingCard;fr.post(()->{FrameLayout.LayoutParams q=(FrameLayout.LayoutParams)card.getLayoutParams();q.topMargin=Math.max(0,Math.min(Math.max(0,fr.getHeight()-card.getHeight()),floatingY<0?fr.getHeight()-card.getHeight()-dp(12):floatingY));card.setLayoutParams(q);});
+        drag.setOnTouchListener(new View.OnTouchListener(){float x,y;int left,top;public boolean onTouch(View v,MotionEvent e){FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)card.getLayoutParams();if(e.getActionMasked()==MotionEvent.ACTION_DOWN){x=e.getRawX();y=e.getRawY();left=p.leftMargin;top=p.topMargin;return true;}if(e.getActionMasked()==MotionEvent.ACTION_MOVE){floatingX=p.leftMargin=Math.max(0,Math.min(fr.getWidth()-card.getWidth(),left+(int)(e.getRawX()-x)));floatingY=p.topMargin=Math.max(0,Math.min(fr.getHeight()-card.getHeight(),top+(int)(e.getRawY()-y)));card.setLayoutParams(p);fr.requestLayout();return true;}return true;}});
+        return floatingRoot;
+    }
+    @Override public void onComputeInsets(Insets out){super.onComputeInsets(out);if(floatingRoot!=null&&floatingCard!=null){int[] location=new int[2];floatingCard.getLocationInWindow(location);View decor=getWindow().getWindow().getDecorView();out.contentTopInsets=decor.getHeight();out.visibleTopInsets=decor.getHeight();out.touchableInsets=Insets.TOUCHABLE_INSETS_REGION;out.touchableRegion.set(location[0],location[1],location[0]+floatingCard.getWidth(),location[1]+floatingCard.getHeight());}}
     private void openSettings(boolean microphone){openPage("settings",microphone);}
     private void openPage(String page,boolean microphone){Intent intent=new Intent(this,MainActivity.class);intent.putExtra("page",page);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);intent.putExtra("request_mic",microphone);try{startActivity(intent);}catch(RuntimeException ex){say("Open Thakhin Keyboard setup from the launcher.");}}
     private void updateMic(){if(micKey!=null){micKey.setVoiceState(voiceSession!=null?(voiceProcessing?2:1):0);micKey.setEnabled(!privateField);}}

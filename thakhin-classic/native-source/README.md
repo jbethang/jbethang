@@ -1,4 +1,4 @@
-# Thakhin Keyboard Classic 1.2.3
+# Thakhin Keyboard Classic 1.2.4
 
 A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No direct Internet permission and no account or paid theme purchase.
 
@@ -23,3 +23,17 @@ A native Android IME with an original redesigned companion app. Android 8+, same
 - Myanmar standard four-row keyboard (three letter rows plus spacebar), Shift page for stacked Paḷi characters, additional characters through 123 → symbols → မြန်မာ. One globe.
 - One suggestion strip: tap the arrow to show tools, including voice. Dynamic word completions from 354 local words and phrases.
 - Myanmar and English swipe with an on-screen trace and candidate choices; uses local lexicons, including front-vowel and stacked forms. No network access. Input gestures and new layout still need real-device validation.
+
+
+## 1.2.4 — Keyboard tool menu
+
+- Tap the arrow in the suggestion strip to access calculator, quick phrases, voice, clipboard and the grid menu. Both languages use a single compact strip.
+- The scrollable menu has 12 original line icons for emoji, speech, clipboard, quick phrases, calculator, Zawgyi/Unicode, one-handed keyboard, translation, themes, floating keyboard, height and settings.
+- Clipboard reads only on explicit panel access or tap; manually saved text stays in private preferences, can be removed, and is not collected in the background. Text tools are disabled for passwords and no-personalized-learning editors. Android-marked sensitive clips are not read. Never store OTPs or passwords.
+- Quick phrases insert common messages or user-saved selected/copied text.
+- Calculator uses a bounded decimal arithmetic parser; select Myanmar or English digits, calculate, and insert the result.
+- Offline Zawgyi ⇄ Unicode conversion uses MIT-licensed Rabbit-Java rules; preview the output before inserting, since legacy text can be ambiguous. License in assets.
+- Offline translation is a limited 40-pair Myanmar/English phrase table, not arbitrary machine translation. For other text, explicitly select an installed compatible Android text-processing/translation app; no text is automatically transmitted by Thakhin. External providers may require internet.
+- One-handed left/right layouts and a draggable floating keyboard (portrait); dock using the floating handle, or restore normal width in Settings. Floating mode/input-window behavior needs physical Android testing.
+- Direct height adjustment in the menu; prior theme, emoji, voice, Pali, and swipe features retained.
+- Six Java test suites, including 19 new calculator/phrase/conversion assertions. Native build & signing tested; menu/clipboard/floating and voice integration require real-device validation.
