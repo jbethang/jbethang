@@ -13,13 +13,16 @@ Native iPhone/iPad custom keyboard extension port of the current Android Classic
 - Quick phrases, 40-pair offline Myanmar/English phrase translation, Zawgyi/Unicode conversion previews (Rabbit-Java rules, MIT), bounded calculator, left/right one-handed width, key and Myanmar glyph size, haptic and spelling controls.
 - Full Access is **not requested**. The native extension stores appearance preferences locally. Android-style voice recognition, floating input window, clipboard history and per-theme imported photos are not provided on iOS; use system dictation/paste and system-supported features where appropriate. The companion app previews themes; change the active palette inside the keyboard's menu. Swipe matching and host-app text editing behavior must be tested on actual iPhones/iPads.
 
+## Direct download
+
+[Download complete iOS source ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-source-v1.2.6.zip) · [Burmese / English download and install guide](DOWNLOAD-GUIDE.md) · [SHA-256](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-source-v1.2.6.zip.sha256). This is development source, not a signed IPA.
+
 ## Build and install the native development app
 
-On a Mac, install Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+On a Mac, install Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen). Download and unzip the package first; in Terminal, enter the extracted Thakhin-Keyboard-iOS-v1.2.6 folder (or the repository’s thakhin-classic/ios-source directory):
 
 ```bash
 brew install xcodegen
-cd thakhin-classic/ios-source
 bash prepare.sh
 open ThakhinKeyboard.xcodeproj
 ```

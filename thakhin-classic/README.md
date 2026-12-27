@@ -4,7 +4,9 @@
 
 **[⬇ Direct Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.2.6.apk)** · [Complete source ZIP](downloads/thakhin-classic-source-v1.2.6.zip) · [Native Java source](native-source/) · [Contribution guide](native-source/CONTRIBUTING.md) · [Theme gallery](https://jbethang.github.io/jbethang/thakhin-classic/#themes)
 
-**[iOS / iPadOS native source and setup guide](ios-source/README.md)** · iOS v1.2.6 development project (unsigned; Apple signing required).
+**[⬇ Direct iOS Source ZIP v1.2.6](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-source-v1.2.6.zip)** · [iOS download & install guide (မြန်မာ / English)](ios-source/DOWNLOAD-GUIDE.md) · [iOS web guide](https://jbethang.github.io/jbethang/thakhin-classic/ios-download.html) · [iOS ZIP SHA-256](downloads/thakhin-classic-ios-source-v1.2.6.zip.sha256) · [Native iOS source](ios-source/README.md) · [iOS CI](https://github.com/jbethang/jbethang/actions/workflows/thakhin-ios.yml)
+
+The iOS ZIP is the full Xcode project source for Mac development. It is **not a signed IPA**; public TestFlight/App Store installation and native device testing are pending.
 
 Android 8+; same package and signing certificate as Classic v1.1.0. Update in place.
 
