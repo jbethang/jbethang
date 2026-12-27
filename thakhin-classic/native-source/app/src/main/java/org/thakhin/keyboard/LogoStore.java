@@ -22,8 +22,11 @@ final class LogoStore{
         catch(IOException|RuntimeException e){if(out!=null)f.failWrite(out);throw e;}finally{bitmap.recycle();}
     }
     static void draw(Canvas c,Bitmap bmp,float x,float y,float w,float h,Paint p){
+        draw(c,bmp,x,y,w,h,p,.82f);
+    }
+    static void draw(Canvas c,Bitmap bmp,float x,float y,float w,float h,Paint p,float fraction){
         if(bmp==null||bmp.isRecycled())return;
-        float scale=Math.min(w*.82f/bmp.getWidth(),h*.82f/bmp.getHeight());float bw=bmp.getWidth()*scale,bh=bmp.getHeight()*scale;
+        float scale=Math.min(w*fraction/bmp.getWidth(),h*fraction/bmp.getHeight());float bw=bmp.getWidth()*scale,bh=bmp.getHeight()*scale;
         p.setFilterBitmap(true);c.drawBitmap(bmp,null,new RectF(x+(w-bw)/2,y+(h-bh)/2,x+(w+bw)/2,y+(h+bh)/2),p);
     }
 }

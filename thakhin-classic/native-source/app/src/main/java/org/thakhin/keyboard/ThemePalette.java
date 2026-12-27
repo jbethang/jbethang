@@ -34,7 +34,7 @@ public final class ThemePalette {
         new ThemePalette(24,"Karen · ကရင်","Ethnic flags",0xffd6e4f4,0xffecd0d6,0xfff5f9ff,0xffd7e2ee,0xff243a53,0xff264e85,0xff9e2034,0xffffffff,0,8),
         new ThemePalette(25,"Chin · ချင်း","Ethnic flags",0xffdbe5fa,0xffbbd8c7,0xfff7faff,0xffcbded0,0xff24364e,0xff124d8b,0xffa62238,0xffffffff,0,8),
         new ThemePalette(26,"Mon · မွန်","Ethnic flags",0xffffedd1,0xffebc48a,0xfffff9ea,0xffebd7a8,0xff542d20,0xff8b291c,0xffa62528,0xffffffff,0,8),
-        new ThemePalette(27,"Bamar · ဗမာ","Ethnic flags",0xffffe8ad,0xffb6d6ae,0xfffffaee,0xffd6e5b8,0xff343c24,0xff2f673c,0xffa32c32,0xffffffff,0,8),
+        new ThemePalette(27,"ဗမာ (Burma)","Ethnic flags",0xffffe8ad,0xffb6d6ae,0xfffffaee,0xffd6e5b8,0xff343c24,0xff2f673c,0xffa32c32,0xffffffff,0,8),
         new ThemePalette(28,"Rakhine · ရခိုင်","Ethnic flags",0xffedf2fa,0xffe7c8d0,0xfffcfdff,0xffd9e0ed,0xff29374f,0xff235488,0xffa01f32,0xffffffff,0,8),
         new ThemePalette(29,"Shan · ရှမ်း","Ethnic flags",0xffffe9ac,0xffc0dbb4,0xfffffbeb,0xffdce8bd,0xff333d28,0xff356a3c,0xffaa2b32,0xffffffff,0,8)
     };
@@ -47,9 +47,10 @@ public final class ThemePalette {
     public static int keyboardRowHeight(int preferred,boolean landscape,int rows){int standard=keyHeight(preferred,landscape);return rows<=4?standard:Math.max(24,4*(standard+3)/rows-3);}
     public static int myKeyHeight(int preferred,boolean landscape){return Math.max(34,Math.min(56,keyHeight(preferred,landscape)-6));}
     public static int fontSize(int preferred){return Math.max(20,Math.min(30,preferred));}
-    public static boolean themeAllowed(int id,boolean unlocked){return flagIndex(id)<0||unlocked;}
+    public static boolean themeAllowed(int id,boolean unlocked){return (flagIndex(id)<0&&id!=21)||unlocked;}
     public static int allowedTheme(int id,boolean unlocked){return themeAllowed(normalize(id),unlocked)?normalize(id):0;}
     public static boolean unlockChoice(String answer){return "သခင်".equals(answer);}
+    public static float flagLogoScale(int id,boolean custom){return flagIndex(id)>=0&&!custom?.656f:.82f;}
     public static int flagIndex(int id){return id>=22&&id<=29?id-22:-1;}
     public String fanCode(){switch(id){case 15:return "ARS";case 16:return "MCI";case 17:return "LIV";case 18:return "CHE";case 21:return "MUN";default:return "";}}
     public static int[] groupIds(String group){int n=0;for(ThemePalette t:ALL)if(t.group.equals(group))n++;int[] out=new int[n];int i=0;for(ThemePalette t:ALL)if(t.group.equals(group))out[i++]=t.id;return out;}

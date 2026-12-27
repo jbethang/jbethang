@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.thakhin.keyboard.classic" android:versionCode="132" android:versionName="1.3.2">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.thakhin.keyboard.classic" android:versionCode="133" android:versionName="1.3.3">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
  <uses-permission android:name="android.permission.INTERNET"/>

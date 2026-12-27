@@ -4,7 +4,7 @@ package org.thakhin.keyboard;
 public final class EthnicFlags {
     static final int BASE=0xe100, COUNT=8;
     static final String EDITOR_MARKER="org.thakhin.keyboard.local.flags";
-    static final String[] NAMES={"Kachin","Kayah","Karen","Chin","Mon","Bamar","Rakhine","Shan"};
+    static final String[] NAMES={"Kachin","Kayah","Karen","Chin","Mon","Burma","Rakhine","Shan"};
     static final String[] MY={"ကချင်","ကယား","ကရင်","ချင်း","မွန်","ဗမာ","ရခိုင်","ရှမ်း"};
     static final String[] TEXT={"🟥🟩 ကချင်","🟥⬜🟦 ကယား","🟥⬜🟦 ကရင်","🟦🟥🟩 ချင်း","🟥🟨 မွန်","🟨🟩🟥 ဗမာ","⬜🟦🟥 ရခိုင်","🟨🟩🟥⚪ ရှမ်း"};
     static String text(int n){if(!valid(n))throw new IllegalArgumentException();return TEXT[n];}

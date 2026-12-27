@@ -1,4 +1,4 @@
-# Thakhin Keyboard Classic 1.3.2
+# Thakhin Keyboard Classic 1.3.3
 
 A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No account or paid theme purchase. Native typing and exact phrase translation are offline; v1.2.8 optionally uses Google Cloud Translation with the user’s own key, explicit session consent, and the Internet permission.
 
@@ -84,3 +84,6 @@ The eight flag themes have a playful local choice prompt; selecting သခင်
 
 ## 1.3.2 — theme prompt visibility fix
 A custom, scrollable dialog now shows the exact question and two large, full-width Burmese buttons. The first dismisses without unlocking; the second persists the local unlock and applies the selected flag theme. No explanatory copy or platform list/message conflict. Device validation pending.
+
+## 1.3.3 — theme details
+The prompt uses two lines with question marks, ဗမာ is labeled Burma, the eight built-in flag-theme spacebar logos are 20% smaller, and Manchester United uses the same playful local unlock. Other sport themes, custom logos, the ordinary Myanmar Unicode flag and layouts are unchanged.
