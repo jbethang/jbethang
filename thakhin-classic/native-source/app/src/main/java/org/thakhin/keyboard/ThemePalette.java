@@ -22,12 +22,13 @@ public final class ThemePalette {
         new ThemePalette(12,"Sage Garden","Cozy",0xffd9dfc0,0xffaebf93,0xfff6f7e8,0xffdce0be,0xff3e4c39,0xff51764f,0xff4c7148,0xffffffff,4,11),
         new ThemePalette(13,"Tea House","Cozy",0xff1e665b,0xff123f3e,0xfffff2d8,0xffead09b,0xff3d4537,0xffe4b777,0xff9d492e,0xffffffff,5,8),
         new ThemePalette(14,"Honey Gold","Heritage",0xffd69d40,0xffb56c32,0xfffff3ce,0xffffdf9d,0xff593510,0xff843f27,0xffa74627,0xffffffff,1,8),
-        new ThemePalette(15,"Scarlet Match","Sport",0xfff3dadc,0xfff8edef,0xffffffff,0xfff3bdc0,0xff42232c,0xffb32240,0xffbd2440,0xffffffff,0,8),
-        new ThemePalette(16,"Sky Match","Sport",0xffcde4f2,0xffe5f1f7,0xfffcfeff,0xffa6d5eb,0xff284b64,0xff235c88,0xff287ca8,0xffffffff,0,8),
-        new ThemePalette(17,"Maroon Match","Sport",0xffeadbe9,0xffded3e9,0xfffdfaff,0xffe6c5db,0xff513449,0xff8b2e60,0xff96274e,0xffffffff,0,9),
-        new ThemePalette(18,"Royal Blue","Sport",0xffd1ddec,0xffb1c8e8,0xfff6f9fe,0xffbfd2ed,0xff233d68,0xff2b5f9d,0xff285d9c,0xffffffff,0,8),
+        new ThemePalette(15,"Arsenal","Sport",0xfff3dadc,0xfff8edef,0xffffffff,0xfff3bdc0,0xff42232c,0xffb32240,0xffbd2440,0xffffffff,0,8),
+        new ThemePalette(16,"Manchester City","Sport",0xffcde4f2,0xffe5f1f7,0xfffcfeff,0xffa6d5eb,0xff284b64,0xff235c88,0xff287ca8,0xffffffff,0,8),
+        new ThemePalette(17,"Liverpool","Sport",0xfff3dce1,0xffeac4cd,0xfffffafb,0xffeac1c9,0xff572133,0xffa0193c,0xffa9183d,0xffffffff,0,9),
+        new ThemePalette(18,"Chelsea","Sport",0xffd1ddec,0xffb1c8e8,0xfff6f9fe,0xffbfd2ed,0xff233d68,0xff2b5f9d,0xff285d9c,0xffffffff,0,8),
         new ThemePalette(19,"Warm Sunrise","Everyday",0xfff5cea3,0xffe8a07d,0xfffff4df,0xfff1c3a5,0xff5b392e,0xff9c4e35,0xffa54b36,0xffffffff,0,10),
-        new ThemePalette(20,"Sea Glass","Everyday",0xffdcecf0,0xffb3d5df,0xfff1fafc,0xffc5e2e9,0xff315060,0xff317482,0xff276e7d,0xffffffff,0,9)
+        new ThemePalette(20,"Sea Glass","Everyday",0xffdcecf0,0xffb3d5df,0xfff1fafc,0xffc5e2e9,0xff315060,0xff317482,0xff276e7d,0xffffffff,0,9),
+        new ThemePalette(21,"Manchester United","Sport",0xfff1d5d6,0xffeac4c3,0xfffffafa,0xffecc0be,0xff492425,0xffad1f24,0xffb91f25,0xffffffff,0,8)
     };
     public static int count(){return ALL.length;}
     public static int normalize(int id){return id>=0&&id<ALL.length?id:0;}
@@ -35,5 +36,7 @@ public final class ThemePalette {
     public static String name(int id){return ALL[normalize(id)].name;}
     public static String group(int id){return ALL[normalize(id)].group;}
     public static int keyHeight(int preferred,boolean landscape){int h=Math.max(48,Math.min(64,preferred));return landscape?Math.max(40,Math.min(48,h-8)):h;}
+    public static int keyboardRowHeight(int preferred,boolean landscape,int rows){int standard=keyHeight(preferred,landscape);return rows<=4?standard:Math.max(24,4*(standard+3)/rows-3);}
+    public String fanCode(){switch(id){case 15:return "ARS";case 16:return "MCI";case 17:return "LIV";case 18:return "CHE";case 21:return "MUN";default:return "";}}
     public static int[] groupIds(String group){int n=0;for(ThemePalette t:ALL)if(t.group.equals(group))n++;int[] out=new int[n];int i=0;for(ThemePalette t:ALL)if(t.group.equals(group))out[i++]=t.id;return out;}
 }

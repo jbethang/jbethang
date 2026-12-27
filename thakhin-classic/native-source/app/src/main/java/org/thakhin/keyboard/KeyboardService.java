@@ -80,7 +80,7 @@ public final class KeyboardService extends InputMethodService {
     }
     private Button make(String label,boolean action,int fontSize){return style(new Button(this),label,action,fontSize);}
     private void add(LinearLayout row,Button b,float weight,int height){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(height),weight);p.setMargins(dp(1.5f),dp(1.5f),dp(1.5f),dp(1.5f));row.addView(b,p);}
-    private int letterHeight(){return ThemePalette.keyHeight(prefs().getInt("keyHeight",56),getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE);}
+    private int letterHeight(){return ThemePalette.keyboardRowHeight(prefs().getInt("keyHeight",56),getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE,mode==Mode.MY?6:4);}
     private View createKeyboard(){
         readTheme();keyboard=new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
         LinearLayout tools=rowContainer();
@@ -109,7 +109,8 @@ public final class KeyboardService extends InputMethodService {
         for(String k:spec.split("\\|",-1)){
             boolean action=k.startsWith("<")&&k.endsWith(">");
             int size=action?17:mode==Mode.EMOJI?24:22;if(k.equals("္"))size=14;if(k.equals("တ္တ")||k.equals("မ္မ"))size=19;
-            Button b;if(k.equals("<LANG>"))b=style(new IconKey(this,true,themeInk),"",true,17);else b=make(label(k),action,size);
+            Button b;if(k.equals("<LANG>"))b=style(new IconKey(this,true,themeInk),"",true,17);else if(k.equals("<SPACE>")&&!palette.fanCode().isEmpty())b=style(new SpaceKey(this,palette),"",false,12);else b=make(label(k),action,size);
+            if(mode==Mode.MY){b.setIncludeFontPadding(false);b.setMaxLines(1);b.setAutoSizeTextTypeUniformWithConfiguration(12,Math.min(size,19),1,android.util.TypedValue.COMPLEX_UNIT_SP);}
             if(k.equals("<ENTER>")){b.setBackground(shape(palette.enter,palette.radius));b.setTextColor(palette.enterInk);}
             b.setContentDescription(k.equals("<SPACE>")?"Space":k.equals("<DEL>")?"Delete":k.equals("<LANG>")?"Switch Myanmar and English":k.equals("<NUM>")?"Numbers or letters":k.equals("<SYM>")?"Symbols and numbers":k.equals("<ENTER>")?"Enter":k.equals("<SHIFT>")?"Shift":k);
             b.setOnClickListener(v->{feedback(v);key(k,false);});
