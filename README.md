@@ -24,13 +24,13 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
-## ⌨️ THAKHIN KEYBOARD · CLASSIC v1.2.1
+## ⌨️ THAKHIN KEYBOARD · CLASSIC v1.2.3
 
 <img src="https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/myanmar-keyboard/thakhin-logo.png" width="92" alt="Thakhin Keyboard logo" />
 
-**[⬇️ DIRECT DOWNLOAD — Thakhin Keyboard Classic v1.2.1 Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.2.1.apk)**
+**[⬇️ DIRECT DOWNLOAD — Thakhin Keyboard Classic v1.2.3 Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.2.3.apk)**
 
-Native Java IME · Myanmar / English / Pali · 108 offline aliases · 22 free themes · Adjustable keys · Compact Myanmar layout · Five football fan themes.
+Native Java IME · Myanmar / English / Pali · 108 offline aliases · 22 free themes · Adjustable keys · Compact Myanmar layout · Myanmar / English glide · 3,972 emojis · Five football fan themes.
 
 [Public native source](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic/native-source) · [Contribute](https://github.com/jbethang/jbethang/blob/gh-pages/thakhin-classic/native-source/CONTRIBUTING.md) · [Theme gallery](https://jbethang.github.io/jbethang/thakhin-classic/#themes) · [Previous v5 APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/myanmar-keyboard/downloads/thakhin-keyboard-v5.0.0.apk)
 
