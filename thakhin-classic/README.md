@@ -4,6 +4,8 @@
 
 **[⬇ Direct Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.2.6.apk)** · [Complete source ZIP](downloads/thakhin-classic-source-v1.2.6.zip) · [Native Java source](native-source/) · [Contribution guide](native-source/CONTRIBUTING.md) · [Theme gallery](https://jbethang.github.io/jbethang/thakhin-classic/#themes)
 
+**[iOS / iPadOS native source and setup guide](ios-source/README.md)** · iOS v1.2.6 development project (unsigned; Apple signing required).
+
 Android 8+; same package and signing certificate as Classic v1.1.0. Update in place.
 
 ### Updates

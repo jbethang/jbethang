@@ -1,3 +1,5 @@
+> **Latest Classic iOS project:** [Thakhin Keyboard Classic v1.2.6](../../thakhin-classic/ios-source/README.md). This directory is the older experimental iOS source.
+
 # Thakhin Keyboard iOS source (not signed or compiled)
 This project contains a minimal offline iPhone/iPad custom keyboard extension, with Myanmar, English and number layouts, native text insertion, backspace, return and globe switch. RequestsOpenAccess is false; no Full Access or microphone permission is needed. Some secure fields and apps do not permit third-party keyboards; iOS uses its system keyboard there.
 

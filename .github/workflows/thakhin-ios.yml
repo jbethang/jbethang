@@ -1,0 +1,51 @@
+name: Thakhin iOS (unsigned build)
+on:
+  push:
+    branches: [gh-pages]
+    paths:
+      - 'thakhin-classic/ios-source/**'
+      - '.github/workflows/thakhin-ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: thakhin-classic/ios-source
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test Swift core against full offline dictionaries
+        run: |
+          swiftc Keyboard/Core.swift Tests/main.swift -o "$RUNNER_TEMP/thakhin-core"
+          "$RUNNER_TEMP/thakhin-core" Resources
+      - name: Generate Xcode project and app icon
+        run: |
+          brew install xcodegen
+          bash prepare.sh
+          xcodebuild -list -project ThakhinKeyboard.xcodeproj
+      - name: Compile iOS simulator (app and keyboard extension)
+        run: |
+          xcodebuild -project ThakhinKeyboard.xcodeproj -scheme Thakhin -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/thakhin-simulator" CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent "$RUNNER_TEMP/thakhin-simulator/Build/Products/Release-iphonesimulator/Thakhin.app" "$RUNNER_TEMP/thakhin-ios-simulator.zip"
+      - name: Compile unsigned iPhone and iPad device app
+        run: |
+          xcodebuild -project ThakhinKeyboard.xcodeproj -scheme Thakhin -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/thakhin-device" CODE_SIGNING_ALLOWED=NO build
+          test -d "$RUNNER_TEMP/thakhin-device/Build/Products/Release-iphoneos/Thakhin.app/PlugIns/ThakhinExtension.appex"
+          ditto -c -k --keepParent "$RUNNER_TEMP/thakhin-device/Build/Products/Release-iphoneos/Thakhin.app" "$RUNNER_TEMP/thakhin-ios-unsigned-device.zip"
+      - name: Package complete Xcode source
+        run: |
+          ditto -c -k --keepParent "$PWD" "$RUNNER_TEMP/thakhin-ios-source-v1.2.6.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thakhin-ios-maintainer-builds
+          path: |
+            ${{ runner.temp }}/thakhin-ios-simulator.zip
+            ${{ runner.temp }}/thakhin-ios-unsigned-device.zip
+            ${{ runner.temp }}/thakhin-ios-source-v1.2.6.zip
+          if-no-files-found: error
+          retention-days: 14

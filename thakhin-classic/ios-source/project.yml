@@ -1,0 +1,57 @@
+name: ThakhinKeyboard
+options:
+  bundleIdPrefix: org.thakhin
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.2.6"
+    CURRENT_PROJECT_VERSION: "12601"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Thakhin:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Keyboard/Core.swift
+      - path: Resources/keyboard-data.json
+        buildPhase: resources
+      - path: Resources/brand.png
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.thakhin.keyboard.ios
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Thakhin Keyboard
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: ThakhinExtension
+        embed: true
+  ThakhinExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Keyboard
+        excludes: [Info.plist]
+      - path: Resources
+        excludes: [brand.png]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.thakhin.keyboard.ios.extension
+        INFOPLIST_FILE: Keyboard/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+schemes:
+  Thakhin:
+    build:
+      targets:
+        Thakhin: all
+    run:
+      config: Debug
+    archive:
+      config: Release
