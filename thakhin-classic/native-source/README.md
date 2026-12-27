@@ -1,4 +1,4 @@
-# Thakhin Keyboard Classic 1.2.4
+# Thakhin Keyboard Classic 1.2.5
 
 A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No direct Internet permission and no account or paid theme purchase.
 
@@ -37,3 +37,11 @@ A native Android IME with an original redesigned companion app. Android 8+, same
 - One-handed left/right layouts and a draggable floating keyboard (portrait); dock using the floating handle, or restore normal width in Settings. Floating mode/input-window behavior needs physical Android testing.
 - Direct height adjustment in the menu; prior theme, emoji, voice, Pali, and swipe features retained.
 - Six Java test suites, including 19 new calculator/phrase/conversion assertions. Native build & signing tested; menu/clipboard/floating and voice integration require real-device validation.
+
+## 1.2.5 — English auto spelling
+
+- 76,312 local English entries (SCOWL/Hunspell-derived vocabulary + curated common terms and typo corrections). Typing K offers Keyboard and Kill; hel offers hello and greeting emoji.
+- Prefix predictions, single-edit spelling suggestions, common typo autocorrection on space (e.g. teh → the, recieve → receive, keybaord → keyboard); known words and mixed-case text are preserved. Immediate backspace can undo a replacement. Deliberate existing Myanmar/Pali shortcuts remain available.
+- Context suggestions after common words (thank → you, good → morning/night/luck), and optional contextual emoji. English spelling correction and emoji predictions have separate Settings toggles; no dictionary learning or text transmission. Password/email/URL/no-suggestions fields are excluded from Roman prediction.
+- Enlarged toolbar arrow, shift, delete and Enter glyphs; compact always-visible English waveform mic. Existing 12-tool menu and Myanmar layout retained.
+- Lexicon license in assets (SCOWL copyright and applicable notices); common typo correction and ranking rules are original. Seven local Java test suites, including 25 English spelling assertions. Native UI remains subject to physical Android verification.

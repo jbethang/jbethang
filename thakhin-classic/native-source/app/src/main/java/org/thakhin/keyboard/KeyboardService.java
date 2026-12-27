@@ -43,6 +43,8 @@ public final class KeyboardService extends InputMethodService {
     private int emojiGroup=0,emojiPage=0;
     private String[] glideChoices=new String[0];
     private String glideToken="";
+    private volatile EnglishSpelling englishSpelling;
+    private String undoOriginal="",undoReplacement="";
     private boolean mySwipeComposing=false,myToolbarOpen=true;private String[] mySwipeChoices=new String[0];
     private Button repeatDelete;
     private boolean repeating=false;
@@ -56,16 +58,16 @@ public final class KeyboardService extends InputMethodService {
         palette=ThemePalette.get(prefs().getInt("theme",0),dark);
         themeKey=palette.key;themeAction=palette.action;themeInk=palette.ink;themeAccent=palette.accent;
     }
-    @Override public void onCreate(){super.onCreate();try{myFont=Typeface.createFromAsset(getAssets(),"NotoSansMyanmar-Regular.ttf");}catch(Exception ignored){}}
+    @Override public void onCreate(){super.onCreate();try{myFont=Typeface.createFromAsset(getAssets(),"NotoSansMyanmar-Regular.ttf");}catch(Exception ignored){}new Thread(()->{try{englishSpelling=new EnglishSpelling(new java.io.InputStreamReader(getAssets().open("english-lexicon.txt"),java.nio.charset.StandardCharsets.UTF_8));handler.post(()->{if(visible)updateCandidates();});}catch(java.io.IOException ignored){}},"thakhin-spelling").start();}
     @Override public boolean onEvaluateFullscreenMode(){return false;}
     @Override public void onStartInput(EditorInfo info,boolean restarting){
         super.onStartInput(info,restarting);
-        if(!restarting){stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;panel=Panel.NONE;toolText="";converted="";calcText="";myToolbarOpen=true;}
+        if(!restarting){clearUndo();stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;panel=Panel.NONE;toolText="";converted="";calcText="";myToolbarOpen=true;}
         privateField=false;romanAllowed=false;
         if(info!=null){int type=info.inputType,cls=type&InputType.TYPE_MASK_CLASS,var=type&InputType.TYPE_MASK_VARIATION;
             privateField=(cls==InputType.TYPE_CLASS_TEXT&&(var==InputType.TYPE_TEXT_VARIATION_PASSWORD||var==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||var==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD))||(cls==InputType.TYPE_CLASS_NUMBER&&var==InputType.TYPE_NUMBER_VARIATION_PASSWORD);
             boolean plain=cls==InputType.TYPE_CLASS_TEXT&&!privateField&&var!=InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS&&var!=InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS&&var!=InputType.TYPE_TEXT_VARIATION_URI;
-            romanAllowed=plain;
+            romanAllowed=plain&&(type&InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)==0;
             if(cls==InputType.TYPE_CLASS_NUMBER||cls==InputType.TYPE_CLASS_PHONE||cls==InputType.TYPE_CLASS_DATETIME){mode=Mode.NUM;}
             else if(privateField||!plain){mode=Mode.EN;}else if(mode==Mode.NUM||mode==Mode.SYM||mode==Mode.EMOJI||mode==Mode.EXTRA)mode=lastLanguage;
         }
@@ -80,7 +82,7 @@ public final class KeyboardService extends InputMethodService {
         if(!visible||privateField||panel!=Panel.NONE)return;
         if(romanAllowed){RomanInput.Editor editor=romanEditor();if(editor!=null)roman.syncSelection(editor,newStart,newEnd,candEnd);}
         if(mySwipeComposing&&(newStart!=newEnd||(candEnd>=0&&newEnd!=candEnd)))finishMyanmarSwipe();
-        if(newStart!=newEnd)pendingE=false;
+        if(newStart!=newEnd){pendingE=false;clearUndo();}
         updateCandidates();
     }
     @Override public View onCreateInputView(){return createKeyboard();}
@@ -116,11 +118,13 @@ public final class KeyboardService extends InputMethodService {
         micKey=new IconKey(this,false,themeAccent);style(micKey,"",true,16);micKey.setContentDescription("Voice typing");micKey.setEnabled(!privateField);micKey.setOnClickListener(v->startOrFinishVoice());add(tools,micKey,1,toolHeight());
     }
     private void myanmarToolbar(){
-        LinearLayout strip=rowContainer();Button arrow=make(myToolbarOpen?"‹":"›",true,23);arrow.setContentDescription(myToolbarOpen?"Hide keyboard tools":"Show keyboard tools");arrow.setOnClickListener(v->{myToolbarOpen=!myToolbarOpen;refresh();});arrow.setOnLongClickListener(v->{openPanel(Panel.MENU);return true;});strip.addView(arrow,new LinearLayout.LayoutParams(dp(36),dp(40)));
+        LinearLayout strip=rowContainer();Button arrow=make(myToolbarOpen?"‹":"›",true,29);arrow.setContentDescription(myToolbarOpen?"Hide keyboard tools":"Show keyboard tools");arrow.setOnClickListener(v->{myToolbarOpen=!myToolbarOpen;refresh();});arrow.setOnLongClickListener(v->{openPanel(Panel.MENU);return true;});strip.addView(arrow,new LinearLayout.LayoutParams(dp(42),dp(40)));
         candidateRow=rowContainer();LinearLayout.LayoutParams center=new LinearLayout.LayoutParams(0,dp(43),1);
-        if(myToolbarOpen){LinearLayout tools=rowContainer();toolIcon(tools,"calculator","Calculator",()->openPanel(Panel.CALCULATOR));toolIcon(tools,"chat","Quick phrases",()->openPanel(Panel.PHRASES));addMic(tools);toolIcon(tools,"clipboard","Clipboard",()->openPanel(Panel.CLIPBOARD));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));strip.addView(tools,center);}
+        if(myToolbarOpen){LinearLayout tools=rowContainer();toolIcon(tools,"calculator","Calculator",()->openPanel(Panel.CALCULATOR));toolIcon(tools,"chat","Quick phrases",()->openPanel(Panel.PHRASES));if(mode==Mode.MY)addMic(tools);else toolIcon(tools,"palette","Theme gallery",()->openPage("themes",false));toolIcon(tools,"clipboard","Clipboard",()->openPanel(Panel.CLIPBOARD));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));strip.addView(tools,center);}
         else{strip.addView(candidateRow,center);}
-        Button emoji=make("☺",true,21);emoji.setContentDescription("Emoji");emoji.setOnClickListener(v->changeMode(Mode.EMOJI));strip.addView(emoji,new LinearLayout.LayoutParams(dp(39),dp(40)));keyboard.addView(strip,new LinearLayout.LayoutParams(-1,dp(43)));
+        if(mode==Mode.EN){micKey=new IconKey(this,false,themeAccent);style(micKey,"",true,16);micKey.setContentDescription("Voice typing");micKey.setEnabled(!privateField);micKey.setOnClickListener(v->startOrFinishVoice());strip.addView(micKey,new LinearLayout.LayoutParams(dp(43),dp(40)));}
+        else{Button emoji=make("☺",true,22);emoji.setContentDescription("Emoji");emoji.setOnClickListener(v->changeMode(Mode.EMOJI));strip.addView(emoji,new LinearLayout.LayoutParams(dp(39),dp(40)));}
+        keyboard.addView(strip,new LinearLayout.LayoutParams(-1,dp(43)));
     }
     private void toolIcon(LinearLayout row,String icon,String desc,Runnable action){UiIcon v=new UiIcon(this,icon,themeInk);v.setContentDescription(desc);v.setBackground(shape(themeKey,palette.radius));v.setOnClickListener(w->action.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(38),1);lp.setMargins(dp(1),dp(1),dp(1),dp(1));row.addView(v,lp);}
     private void toolbar(LinearLayout row,String text,String desc,Runnable action){Button b=make(text,true,15);b.setContentDescription(desc);b.setOnClickListener(v->action.run());if("Language".equals(desc))b.setOnLongClickListener(v->{((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();return true;});add(row,b,1,toolHeight());}
@@ -131,7 +135,7 @@ public final class KeyboardService extends InputMethodService {
         if(mode==Mode.EN&&(spec.startsWith("a|s|")||spec.startsWith("A|S|")))r.setPadding(dp(13),0,dp(13),0);
         for(String k:spec.split("\\|",-1)){
             boolean action=k.startsWith("<")&&k.endsWith(">");
-            int size=action?17:mode==Mode.EMOJI?24:22;
+            int size=action?(k.equals("<SHIFT>")||k.equals("<ENTER>")||k.equals("<DEL>")?24:17):mode==Mode.EMOJI?24:22;
             Button b;if(k.equals("<LANG>"))b=style(new IconKey(this,true,themeInk),"",true,17);else if(k.equals("<SPACE>")&&(customLogo!=null||!palette.fanCode().isEmpty()))b=style(new SpaceKey(this,palette,customLogo),"",false,12);
             else if(mode==Mode.MY&&!action&&k.matches("(?s).*[\\u1000-\\u109f].*"))b=style(new GlyphKey(this,label(k),myFont,themeInk,fontSize(),!shift&&prefs().getBoolean("keyHints",false)?MyanmarLayout.hint(k):""),"",false,fontSize());
             else b=make(label(k),action,size);
@@ -147,7 +151,7 @@ public final class KeyboardService extends InputMethodService {
         keyboard.addView(r);
     }
     private void toggleLanguage(){changeMode(lastLanguage==Mode.MY?Mode.EN:Mode.MY);}
-    private void changeMode(Mode m){panel=Panel.NONE;clearGlide();finishRoman();pendingE=false;shift=false;mode=m;if(m==Mode.MY||m==Mode.EN)lastLanguage=m;refresh();}
+    private void changeMode(Mode m){clearUndo();panel=Panel.NONE;clearGlide();finishRoman();pendingE=false;shift=false;mode=m;if(m==Mode.MY||m==Mode.EN)lastLanguage=m;refresh();}
     private String before(){if(privateField)return "";InputConnection c=connection();if(c==null)return "";try{CharSequence t=c.getTextBeforeCursor(48,0);return t==null?"":t.toString();}catch(RuntimeException e){return "";}}
     private RomanInput.Editor romanEditor(){
         final InputConnection c=connection();if(c==null)return null;
@@ -163,7 +167,7 @@ public final class KeyboardService extends InputMethodService {
     private void clearGlide(){glideToken="";glideChoices=new String[0];}
     private void clearMyanmarSwipe(){mySwipeComposing=false;mySwipeChoices=new String[0];}
     private void finishMyanmarSwipe(){if(mySwipeComposing){InputConnection c=connection();clearMyanmarSwipe();if(c!=null)try{c.finishComposingText();}catch(RuntimeException ignored){}}}
-    private void onSwipe(java.util.List<String> path){
+    private void onSwipe(java.util.List<String> path){clearUndo();
         if(mode==Mode.MY)myanmarSwipe(path);else if(mode==Mode.EN)glideWord(android.text.TextUtils.join("",path));
     }
     private void myanmarSwipe(java.util.List<String> path){
@@ -184,7 +188,7 @@ public final class KeyboardService extends InputMethodService {
     }
     private void romanLetter(String letter){clearGlide();RomanInput.Editor e=romanEditor();if(e!=null)roman.letter(e,letter,romanAllowed);}
     private boolean replaceRoman(String word,boolean space){RomanInput.Editor e=romanEditor();InputConnection ic=connection();if(e==null||ic==null||!romanAllowed)return false;ic.beginBatchEdit();try{return roman.replace(e,word,space);}finally{ic.endBatchEdit();}}
-    private void key(String k,boolean held){InputConnection c=connection();if(c==null)return;try{
+    private void key(String k,boolean held){InputConnection c=connection();if(c==null)return;if(!k.equals("<DEL>"))clearUndo();try{
         switch(k){
             case "<LANG>":toggleLanguage();return;
             case "<NUM>":changeMode(mode==Mode.MY||mode==Mode.EN?Mode.NUM:lastLanguage);return;
@@ -192,7 +196,9 @@ public final class KeyboardService extends InputMethodService {
             case "<MORE>":changeMode(Mode.EXTRA);return;
             case "<SHIFT>":finishMyanmarSwipe();shift=!shift;refresh();return;
             case "<DEL>":delete();break;
-            case "<SPACE>":String auto=prefs().getBoolean("autoExpand",true)?TypingEngine.autoSpace(roman.token()):null;if(auto!=null&&replaceRoman(auto,true))break;finishRoman();pendingE=false;c.commitText(" ",1);break;
+            case "<SPACE>":String raw=roman.token();String auto=prefs().getBoolean("autoExpand",true)?TypingEngine.autoSpace(raw):null;
+                if(mode==Mode.EN&&romanAllowed&&auto==null&&englishSpelling!=null&&prefs().getBoolean("englishAutoCorrect",true))auto=englishSpelling.autoCorrect(raw);
+                if(auto!=null&&replaceRoman(auto,true)){if(!raw.equals(auto)){undoOriginal=raw;undoReplacement=auto;}break;}finishRoman();pendingE=false;c.commitText(" ",1);break;
             case "<ENTER>":finishRoman();pendingE=false;EditorInfo info=getCurrentInputEditorInfo();int action=info==null?EditorInfo.IME_ACTION_NONE:info.imeOptions&EditorInfo.IME_MASK_ACTION;if(action!=EditorInfo.IME_ACTION_NONE&&action!=EditorInfo.IME_ACTION_UNSPECIFIED&&info!=null&&(info.imeOptions&EditorInfo.IME_FLAG_NO_ENTER_ACTION)==0)c.performEditorAction(action);else c.commitText("\n",1);break;
             default:
                 if(mode==Mode.EN&&k.matches("[A-Za-z]")){romanLetter(k);if(shift||myToolbarOpen){shift=false;myToolbarOpen=false;refresh();return;}}
@@ -202,6 +208,7 @@ public final class KeyboardService extends InputMethodService {
         }catch(RuntimeException e){say("Input unavailable in this field. Try again.");roman.clear();pendingE=false;}updateCandidates();}
     private void delete(){
         clearGlide();finishMyanmarSwipe();InputConnection c=connection();if(c==null)return;
+        if(undoCorrection(c))return;
         if(pendingE){pendingE=false;return;}
         RomanInput.Editor editor=romanEditor();
         if(editor!=null&&roman.deleteComposing(editor))return;
@@ -212,14 +219,49 @@ public final class KeyboardService extends InputMethodService {
     private void stopRepeat(){handler.removeCallbacks(deleteTick);repeatDelete=null;repeating=false;}
     private void attachRepeat(Button b){b.setOnTouchListener((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_DOWN){stopRepeat();repeatDelete=b;handler.postDelayed(deleteTick,430);}else if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL){boolean didRepeat=repeating;stopRepeat();if(didRepeat){v.setPressed(false);return true;}}return false;});}
     private void hint(String s){TextView t=new TextView(this);t.setText(s);t.setTextColor(themeAccent);t.setTextSize(15);if(myFont!=null)t.setTypeface(myFont);t.setGravity(Gravity.CENTER);candidateRow.addView(t,new LinearLayout.LayoutParams(-1,-1));}
-    private void candidate(String label,Runnable click){Button b=make(label,true,mode==Mode.MY?16:15);b.setMaxLines(1);b.setEllipsize(android.text.TextUtils.TruncateAt.END);b.setTextColor(themeInk);b.setOnClickListener(v->click.run());add(candidateRow,b,1,candidateHeight()-3);}
+    private void candidate(String label,Runnable click){Button b=make(label,true,mode==Mode.MY?16:17);b.setMaxLines(1);b.setEllipsize(android.text.TextUtils.TruncateAt.END);b.setTextColor(themeInk);b.setOnClickListener(v->{clearUndo();click.run();});add(candidateRow,b,1,candidateHeight()-3);}
     private void updateCandidates(){
         if(candidateRow==null||mode==Mode.EMOJI||panel!=Panel.NONE)return;candidateRow.removeAllViews();
         if(privateField||!prefs().getBoolean("suggestions",true)){hint("");return;}
         if((mode==Mode.MY||mode==Mode.EN)&&myToolbarOpen)return;
         if(mode==Mode.MY){if(mySwipeComposing){for(String w:mySwipeChoices)candidate(w,()->chooseMyanmarSwipe(w));return;}if(pendingE){hint("ေ → ဗျည်းရွေးပါ");return;}for(MyanmarLexicon.Choice c:MyanmarLexicon.complete(before())){candidate(c.label,()->{InputConnection ic=connection();if(ic!=null){ic.commitText(c.append+" ",1);updateCandidates();}});}return;}
-        if(mode==Mode.EN&&romanAllowed){if(!glideToken.isEmpty()&&glideToken.equals(roman.token())){for(String w:glideChoices)candidate(w,()->{replaceRoman(w,true);clearGlide();updateCandidates();});return;}String[] words=Dictionary.candidates(roman.token());if(words.length>0){for(String w:words)candidate(w,()->{replaceRoman(w,true);updateCandidates();});return;}if(!roman.token().isEmpty()){hint(roman.token());return;}}
+        if(mode==Mode.EN&&romanAllowed){
+            if(!glideToken.isEmpty()&&glideToken.equals(roman.token())){for(String w:glideChoices)candidate(w,()->{replaceRoman(w,true);clearGlide();updateCandidates();});return;}
+            String raw=roman.token();
+            if(!raw.isEmpty()){
+                candidate(raw,()->{replaceRoman(raw,true);updateCandidates();});
+                java.util.List<String> english=englishSpelling==null?java.util.Collections.emptyList():englishSpelling.suggestions(raw,4);
+                String[] emoji=prefs().getBoolean("englishEmoji",true)?EnglishSpelling.emoji(raw,english):new String[0];
+                java.util.LinkedHashSet<String> choices=new java.util.LinkedHashSet<>();
+                String lower=raw.toLowerCase(java.util.Locale.ROOT);
+                boolean exactAlias=Dictionary.aliases().contains(lower);
+                String[] aliases=exactAlias?Dictionary.candidates(raw):new String[0];
+                // Preserve the user's explicit Myanmar/Pali aliases while prioritizing English completions.
+                if(exactAlias&&!EnglishWordKnown(raw))for(String a:aliases)if(!a.equalsIgnoreCase(raw))choices.add(a);
+                for(String w:english)if(!w.equals(raw))choices.add(w);
+                java.util.ArrayList<String> shown=new java.util.ArrayList<>(choices);
+                if(exactAlias&&emoji.length==0&&EnglishWordKnown(raw)){
+                    for(String a:aliases)if(!a.equalsIgnoreCase(raw)){if(shown.size()>1)shown.set(1,a);else if(!shown.contains(a))shown.add(a);break;}
+                }
+                int limit=emoji.length>0?1:2;
+                for(int i=0;i<Math.min(limit,shown.size());i++){String w=shown.get(i);candidate(w,()->{replaceRoman(w,true);updateCandidates();});}
+                for(String em:emoji)candidate(em,()->{InputConnection ic=connection();if(ic!=null){String word=english.isEmpty()?raw:english.get(0);if(EnglishWordKnown(raw))word=raw;replaceRoman(word,true);ic.commitText(em+" ",1);updateCandidates();}});
+                return;
+            }
+            String prev=before();java.util.regex.Matcher m=java.util.regex.Pattern.compile("([A-Za-z]+)\\s+$").matcher(prev);
+            if(m.find()){for(String w:EnglishSpelling.next(m.group(1)))candidate(w,()->{InputConnection ic=connection();if(ic!=null){ic.commitText(w+" ",1);updateCandidates();}});if(candidateRow.getChildCount()>0)return;}
+            if(prev.isEmpty()&&!myToolbarOpen){myToolbarOpen=true;refresh();return;}
+        }
         hint("");
+    }
+    private boolean EnglishWordKnown(String raw){return englishSpelling!=null&&englishSpelling.isKnown(raw);}
+    private void clearUndo(){undoOriginal="";undoReplacement="";}
+    private boolean undoCorrection(InputConnection c){
+        if(undoOriginal.isEmpty()||privateField||!romanAllowed)return false;
+        String original=undoOriginal, replacement=undoReplacement+" ";clearUndo();
+        try{CharSequence selected=c.getSelectedText(0);if(selected!=null&&selected.length()>0)return false;if(!before().endsWith(replacement))return false;
+            c.beginBatchEdit();try{if(!c.deleteSurroundingText(replacement.length(),0))return false;if(!c.commitText(original,1)){c.commitText(replacement,1);return false;}return true;}finally{c.endBatchEdit();}
+        }catch(RuntimeException ex){return false;}
     }
     private void emojiPanel(){
         try{if(emojis==null)emojis=new EmojiCatalog(new java.io.InputStreamReader(getAssets().open("emoji-catalog.tsv"),java.nio.charset.StandardCharsets.UTF_8));}
@@ -239,7 +281,7 @@ public final class KeyboardService extends InputMethodService {
         for(int i=0;i<30;i+=10){if(i<list.size())row(android.text.TextUtils.join("|",list.subList(i,Math.min(i+10,list.size()))));else keyboard.addView(new View(this),new LinearLayout.LayoutParams(-1,dp(letterHeight()+3)));}
     }
     private boolean secureTools(){EditorInfo e=getCurrentInputEditorInfo();return privateField||(e!=null&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0);}
-    private void openPanel(Panel p){
+    private void openPanel(Panel p){clearUndo();
         if(secureTools()&&(p==Panel.CLIPBOARD||p==Panel.PHRASES||p==Panel.CONVERTER||p==Panel.TRANSLATION)){say("Private field: text tools are disabled.");return;}
         finishRoman();pendingE=false;stopVoice();panel=p;converted="";
         if(p==Panel.CLIPBOARD)toolText=clipboardText();
