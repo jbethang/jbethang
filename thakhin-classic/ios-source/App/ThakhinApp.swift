@@ -46,7 +46,7 @@ struct SetupView: View {
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     Text("Thakhin Classic").font(.title.bold())
-                    Text("iPhone & iPad · v1.2.6").foregroundStyle(.secondary)
+                    Text("iPhone & iPad · v1.2.7").foregroundStyle(.secondary)
                     Text("မြန်မာ · English · ပါဠိ").font(.subheadline)
                 }
             }
@@ -102,7 +102,7 @@ struct SetupView: View {
                 Text("Myanmar and English spelling, emoji suggestions, Roman shortcuts, swipe, haptics and keyboard size are managed inside the extension.")
                 Text("Because Full Access is disabled, the companion app does not share preference storage with the keyboard.").font(.footnote).foregroundStyle(.secondary)
             }
-            card { Label("Privacy", systemImage: "lock.shield"); Text("Thakhin does not collect clipboard history and cannot use the microphone. Use Apple's system keyboard for dictation and secure fields.").foregroundStyle(.secondary) }
+            card { Label("Privacy", systemImage: "lock.shield"); Text("Thakhin does not collect clipboard history and cannot use the microphone. Use the Voice menu to switch to Apple's system keyboard for dictation; secure fields use the system keyboard.").foregroundStyle(.secondary) }
         }
     }
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {

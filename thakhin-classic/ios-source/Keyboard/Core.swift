@@ -288,3 +288,14 @@ struct Calculator {
         while eat("%") { value /= 100 }; return value
     }
 }
+
+// Visual-weight calibration compensates for the smaller native Myanmar glyphs on iPad.
+enum KeyboardSizing {
+    static func rowDefault(isPad: Bool) -> Double { isPad ? 56 : 54 }
+    static func myanmarDefault(isPad: Bool) -> Double { isPad ? 34 : 25 }
+    static func englishDefault(isPad: Bool) -> Double { isPad ? 26 : 22 }
+    static func rowHeight(isPad: Bool, landscape: Bool, chosen: Double) -> Double {
+        let bounded = min(isPad ? 66 : 62, max(46, chosen))
+        return landscape && !isPad ? min(46, bounded) : bounded
+    }
+}

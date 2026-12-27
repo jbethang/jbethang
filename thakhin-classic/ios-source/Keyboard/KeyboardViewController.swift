@@ -2,7 +2,7 @@ import UIKit
 
 final class KeyboardViewController: UIInputViewController {
     private enum Mode: Equatable { case myanmar, english, numbers, symbols, extra, emoji }
-    private enum Panel: Hashable { case menu, themes, phrases, calculator, translate, convert, oneHand, height, settings, limitations }
+    private enum Panel: Hashable { case menu, themes, phrases, calculator, translate, convert, oneHand, height, settings, dictation, limitations }
     private var mode: Mode = .myanmar
     private var language: Mode = .myanmar
     private var panel: Panel?
@@ -28,6 +28,13 @@ final class KeyboardViewController: UIInputViewController {
     private var themeID: Int { prefs.integer(forKey: "theme") }
     private func enabled(_ name: String, fallback: Bool = true) -> Bool { prefs.object(forKey: name) == nil ? fallback : prefs.bool(forKey: name) }
     private func number(_ name: String, fallback: Double) -> Double { prefs.object(forKey: name) == nil ? fallback : prefs.double(forKey: name) }
+    private var isPad: Bool { traitCollection.userInterfaceIdiom == .pad }
+    private var rowHeightKey: String { isPad ? "ipadRowHeight" : "rowHeight" }
+    private var myFontKey: String { isPad ? "ipadMyanmarFont" : "fontSize" }
+    private var enFontKey: String { isPad ? "ipadEnglishFont" : "englishFont" }
+    private var chosenRowHeight: Double { number(rowHeightKey, fallback: KeyboardSizing.rowDefault(isPad: isPad)) }
+    private var myFontSize: Double { number(myFontKey, fallback: KeyboardSizing.myanmarDefault(isPad: isPad)) }
+    private var enFontSize: Double { number(enFontKey, fallback: KeyboardSizing.englishDefault(isPad: isPad)) }
     private func color(_ hex: Int) -> UIColor { UIColor(red: CGFloat((hex >> 16) & 255)/255, green: CGFloat((hex >> 8) & 255)/255, blue: CGFloat(hex & 255)/255, alpha: 1) }
     private var ink: UIColor { activeTheme.map { color($0.ink) } ?? .label }
     private var accent: UIColor { activeTheme.map { color($0.accent) } ?? .systemTeal }
@@ -100,9 +107,9 @@ final class KeyboardViewController: UIInputViewController {
     private func updateHeight() {
         let landscape = view.window?.windowScene?.interfaceOrientation.isLandscape == true
         let rowCount: CGFloat = mode == .numbers ? 5 : 4
-        let h = number("rowHeight", fallback: 54)
         let rows = panel == nil ? rowCount : 4
-        heightConstraint?.constant = CGFloat(landscape ? min(46, h) : h) * rows + 54
+        let h = KeyboardSizing.rowHeight(isPad: isPad, landscape: landscape, chosen: chosenRowHeight)
+        heightConstraint?.constant = CGFloat(h) * rows + 54
     }
     private func clear(_ stack: UIStackView) {
         for item in stack.arrangedSubviews { stack.removeArrangedSubview(item); item.removeFromSuperview() }
@@ -146,7 +153,7 @@ final class KeyboardViewController: UIInputViewController {
         let arrow = makeButton(toolbar ? "‹" : "›", action: true, size: 34, label: toolbar ? "Hide keyboard tools" : "Show keyboard tools") { [weak self] in self?.toolbar.toggle(); self?.rebuild() }
         row.addArrangedSubview(arrow); arrow.widthAnchor.constraint(equalToConstant: 40).isActive = true
         if toolbar || (mode != .myanmar && mode != .english) {
-            for (icon, label, p) in [("calculator","Calculator",Panel.calculator),("text.bubble","Quick phrases",.phrases),("paintpalette","Themes",.themes),("doc.on.clipboard","Clipboard",.limitations),("square.grid.2x2","Keyboard menu",.menu)] {
+            for (icon, label, p) in [("calculator","Calculator",Panel.calculator),("text.bubble","Quick phrases",.phrases),("waveform","Apple Dictation",.dictation),("paintpalette","Themes",.themes),("doc.on.clipboard","Clipboard",.limitations),("square.grid.2x2","Keyboard menu",.menu)] {
                 let b = symbol(icon, label: label) { [weak self] in self?.open(p, info: p == .limitations ? "Use the host app’s Copy/Paste commands. Thakhin has no Full Access and does not collect clipboard data." : "") }
                 row.addArrangedSubview(b)
             }
@@ -172,6 +179,7 @@ final class KeyboardViewController: UIInputViewController {
         b.titleLabel?.adjustsFontSizeToFitWidth = true; b.titleLabel?.minimumScaleFactor = 0.52; b.titleLabel?.numberOfLines = 1
         b.backgroundColor = action ? actionColor : keyColor; b.layer.cornerRadius = CGFloat(activeTheme?.radius ?? 8)
         b.accessibilityLabel = label ?? title
+        b.titleLabel?.baselineAdjustment = .alignCenters
         b.addAction(UIAction { [weak self] _ in
             if self?.enabled("haptic", fallback: false) == true { UISelectionFeedbackGenerator().selectionChanged() }
             handler()
@@ -200,7 +208,7 @@ final class KeyboardViewController: UIInputViewController {
             case "<MORE>": label = "ပါဠိ"
             default: label = key.unicodeScalars.count == 1 && key.unicodeScalars.first.map({ KeyboardCore.marks.contains($0) }) == true ? "◌" + key : key
             }
-            let size: CGFloat = ["<SHIFT>","<DEL>","<ENTER>"].contains(key) ? 29 : special ? 16 : mode == .myanmar || mode == .extra ? CGFloat(number("fontSize", fallback: 25)) : 22
+            let size: CGFloat = ["<SHIFT>","<DEL>","<ENTER>"].contains(key) ? 29 : special ? 16 : mode == .myanmar || mode == .extra ? CGFloat(myFontSize) : CGFloat(enFontSize)
             let access = ["<SHIFT>":"Shift","<DEL>":"Delete","<ENTER>":"Return","<SPACE>":"Space","<LANG>":"Switch Myanmar and English","<NUM>":"Numbers or letters","<SYM>":"Symbols","<MORE>":"Rare Myanmar and Pali letters"][key] ?? key
             let b = makeButton(label, action: special && key != "<SPACE>", size: size, label: access) { [weak self] in self?.tap(key) }
             if key == "<ENTER>" { b.backgroundColor = activeTheme.map { color($0.enter) } ?? accent; b.setTitleColor(activeTheme.map { color($0.enterInk) } ?? .white, for: .normal) }
@@ -378,7 +386,7 @@ extension KeyboardViewController {
         button.heightAnchor.constraint(greaterThanOrEqualToConstant: 42).isActive = true; return button
     }
     private func buildPanel(_ panel: Panel) {
-        let titles: [Panel: String] = [.menu:"Thakhin · ကီးဘုတ်မီနူး",.themes:"Themes · အပြင်အဆင်",.phrases:"Quick phrases · အမြန်စာစု",.calculator:"Calculator · ဂဏန်းတွက်",.translate:"Translation · ဘာသာပြန်",.convert:"Unicode ⇄ Zawgyi",.oneHand:"One-handed keyboard",.height:"Keyboard size",.settings:"Typing settings",.limitations:"iOS keyboard"]
+        let titles: [Panel: String] = [.menu:"Thakhin · ကီးဘုတ်မီနူး",.themes:"Themes · အပြင်အဆင်",.phrases:"Quick phrases · အမြန်စာစု",.calculator:"Calculator · ဂဏန်းတွက်",.translate:"Translation · ဘာသာပြန်",.convert:"Unicode ⇄ Zawgyi",.oneHand:"One-handed keyboard",.height:"Keyboard size",.settings:"Typing settings",.dictation:"Voice · Apple Dictation",.limitations:"iOS keyboard"]
         let head = horizontal(); head.addArrangedSubview(textLabel(titles[panel] ?? "Thakhin"))
         let back = makeButton("×", action: true, size: 29, label: "Close menu") { [weak self] in self?.closePanel() }
         head.addArrangedSubview(back); back.widthAnchor.constraint(equalToConstant: 44).isActive = true
@@ -387,7 +395,7 @@ extension KeyboardViewController {
         switch panel {
         case .menu:
             let tools: [(String,String,Panel?)] = [
-                ("face.smiling","အီမိုဂျီ\nEmoji",nil),("waveform","အသံဖြင့်\nVoice",.limitations),("doc.on.clipboard","ကလစ်ဘုတ်\nClipboard",.limitations),
+                ("face.smiling","အီမိုဂျီ\nEmoji",nil),("waveform","အသံဖြင့်\nDictation",.dictation),("doc.on.clipboard","ကလစ်ဘုတ်\nClipboard",.limitations),
                 ("text.bubble","အမြန်စာစု\nPhrases",.phrases),("calculator","ဂဏန်းတွက်\nCalculator",.calculator),("arrow.left.arrow.right","ဇော်ဂျီ ⇄ Unicode",.convert),
                 ("hand.point.left","လက်တစ်ဖက်သုံး\nOne hand",.oneHand),("character.bubble","ဘာသာပြန်\nTranslate",.translate),("paintpalette","အပြင်အဆင်\nThemes",.themes),
                 ("rectangle.dashed","Floating keyboard",.limitations),("arrow.up.and.down","အမြင့်\nSize",.height),("gearshape","ဆက်တင်များ\nSettings",.settings)
@@ -403,7 +411,7 @@ extension KeyboardViewController {
                     button.addAction(UIAction { [weak self] _ in
                         guard let self else { return }
                         if i == 0 { self.changeMode(.emoji) }
-                        else if i == 1 { self.open(.limitations, info: "Custom iOS keyboards cannot access the microphone. Switch to the Apple keyboard for system dictation.") }
+                        else if i == 1 { self.open(.dictation) }
                         else if i == 2 { self.open(.limitations, info: "Use the host app’s Copy or Paste commands. This keyboard does not collect clipboard data and does not request Full Access.") }
                         else if i == 9 { self.open(.limitations, info: "iOS controls the input window. Android-style draggable floating mode is unavailable; use one-handed width or keyboard size.") }
                         else if let p = tool.2 { self.open(p) }
@@ -465,14 +473,29 @@ extension KeyboardViewController {
                 body.addArrangedSubview(item((prefs.integer(forKey: "hand") == id ? "✓ " : "") + label) { [weak self] in self?.prefs.set(id, forKey: "hand"); self?.closePanel() })
             }
         case .height:
-            body.addArrangedSubview(textLabel("Key height"))
-            for value in [46,50,54,58,62] {
-                body.addArrangedSubview(item((Int(number("rowHeight", fallback: 54)) == value ? "✓ " : "") + "\(value) pt") { [weak self] in self?.prefs.set(Double(value), forKey: "rowHeight"); self?.rebuild() })
+            body.addArrangedSubview(textLabel("Key height · ခလုတ်အမြင့်"))
+            for value in (isPad ? [46,50,54,56,58,62,66] : [46,50,54,58,62]) {
+                body.addArrangedSubview(item((Int(chosenRowHeight) == value ? "✓ " : "") + "\(value) pt") { [weak self] in
+                    guard let self else { return }; self.prefs.set(Double(value), forKey: self.rowHeightKey); self.rebuild()
+                })
             }
-            body.addArrangedSubview(textLabel("Myanmar letter size"))
-            for value in [20,23,25,28,30] {
-                body.addArrangedSubview(item((Int(number("fontSize", fallback: 25)) == value ? "✓ " : "") + "\(value) pt") { [weak self] in self?.prefs.set(Double(value), forKey: "fontSize"); self?.rebuild() })
+            body.addArrangedSubview(textLabel("Myanmar letter size · မြန်မာစာလုံး"))
+            for value in (isPad ? [28,30,32,34,36,38,40] : [20,23,25,28,30,32,34]) {
+                body.addArrangedSubview(item((Int(myFontSize) == value ? "✓ " : "") + "\(value) pt") { [weak self] in
+                    guard let self else { return }; self.prefs.set(Double(value), forKey: self.myFontKey); self.rebuild()
+                })
             }
+            body.addArrangedSubview(textLabel("English letter size"))
+            for value in (isPad ? [22,24,26,28,30,32] : [20,22,24,26,28]) {
+                body.addArrangedSubview(item((Int(enFontSize) == value ? "✓ " : "") + "\(value) pt") { [weak self] in
+                    guard let self else { return }; self.prefs.set(Double(value), forKey: self.enFontKey); self.rebuild()
+                })
+            }
+            body.addArrangedSubview(item("Reset to balanced size") { [weak self] in
+                guard let self else { return }
+                for key in [self.rowHeightKey,self.myFontKey,self.enFontKey] { self.prefs.removeObject(forKey: key) }
+                self.rebuild()
+            })
         case .settings:
             for (key, label, fallback) in [("myAuto","Myanmar auto spelling",true),("enAuto","English auto spelling",true),("myEmoji","Myanmar emoji suggestions",true),("enEmoji","English emoji suggestions",true),("shortcuts","Roman shortcuts / hi, ne, metta",true),("swipe","Experimental swipe typing",true),("haptic","Haptic feedback",false)] {
                 let row = horizontal(); row.addArrangedSubview(textLabel(label))
@@ -481,6 +504,15 @@ extension KeyboardViewController {
                 row.addArrangedSubview(toggle); row.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true; body.addArrangedSubview(row)
             }
             body.addArrangedSubview(textLabel("No typed-text recording, networking or Full Access."))
+        case .dictation:
+            body.addArrangedSubview(textLabel("iOS third-party keyboards cannot access the microphone. Use Apple's keyboard microphone for system dictation."))
+            body.addArrangedSubview(textLabel("🌐 ကမ္ဘာလုံးကို ဖိထားပြီး Apple English keyboard ရွေးပါ။ ပြီးရင် မိုက်ခလုတ်ကို နှိပ်ပါ။"))
+            let switcher = makeButton("🌐  Choose keyboard", action: true, size: 20, label: "Hold to choose system keyboard") {}
+            switcher.removeTarget(nil, action: nil, for: .allEvents)
+            switcher.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
+            switcher.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
+            body.addArrangedSubview(switcher)
+            body.addArrangedSubview(item("Next keyboard") { [weak self] in self?.advanceToNextInputMode() })
         case .limitations:
             body.addArrangedSubview(textLabel(info.isEmpty ? "No Full Access required." : info))
         }
