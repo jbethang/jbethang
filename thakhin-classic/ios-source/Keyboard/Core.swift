@@ -35,6 +35,11 @@ enum KeyboardCore {
     static func string<S: Sequence>(_ scalars: S) -> String where S.Element == Unicode.Scalar {
         var output = ""; output.unicodeScalars.append(contentsOf: scalars); return output
     }
+    // A Myanmar combining mark can form a grapheme with a preceding "|".
+    // Split key specifications by the delimiter scalar, not Character boundaries.
+    static func keyLabels(_ row: String) -> [String] {
+        row.unicodeScalars.split(separator: "|".unicodeScalars.first!).map { string($0) }
+    }
     static func isBase(_ value: Unicode.Scalar) -> Bool { (0x1000...0x102A).contains(value.value) || value.value == 0x103F || value.value == 0x104E }
     static func isConsonant(_ text: String) -> Bool {
         text.unicodeScalars.count == 1 && text.unicodeScalars.first.map { (0x1000...0x1021).contains($0.value) } == true

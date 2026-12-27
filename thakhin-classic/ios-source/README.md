@@ -48,3 +48,6 @@ swiftc Keyboard/Core.swift Tests/main.swift -o /tmp/thakhin-ios-core
 GitHub Actions [iOS unsigned build](https://github.com/jbethang/jbethang/actions/workflows/thakhin-ios.yml) runs the core checks and compiles simulator/device targets. Developer artifacts are not signed iPhone installers. Physical tests are still required for both languages, host editor replacement and undo, selection safety, gesture typing, secure fields, larger layout, emoji/Paḷi rendering and keyboard switching.
 
 Apple documentation: https://developer.apple.com/documentation/uikit/creating-a-custom-keyboard and https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard.
+
+### Source maintenance
+Myanmar key-row parsing uses Unicode scalars, keeping vowel marks and the Paḷi virama independent. Core tests explicitly validate each key; the native Xcode build is being rechecked on a GitHub-hosted macOS runner. Signed public installation still requires Apple provisioning.

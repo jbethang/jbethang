@@ -131,7 +131,7 @@ final class KeyboardViewController: UIInputViewController {
         case .emoji: rows = []
         }
         let keys = UIStackView(); keys.axis = .vertical; keys.spacing = 4; keys.distribution = .fillEqually
-        for row in rows { keys.addArrangedSubview(keyRow(row.components(separatedBy: "|"))) }
+        for row in rows { keys.addArrangedSubview(keyRow(KeyboardCore.keyLabels(row))) }
         let wrapper = UIView(); wrapper.addSubview(keys); keys.translatesAutoresizingMaskIntoConstraints = false
         let hand = prefs.integer(forKey: "hand")
         NSLayoutConstraint.activate([
