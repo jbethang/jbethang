@@ -24,17 +24,17 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
-## ⌨️ THAKHIN KEYBOARD · CLASSIC v1.1.0
+## ⌨️ THAKHIN KEYBOARD · CLASSIC v1.2.0
 
 <img src="https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/myanmar-keyboard/thakhin-logo.png" width="92" alt="Thakhin Keyboard logo" />
 
-**[⬇️ DIRECT DOWNLOAD — Thakhin Keyboard Classic v1.1.0 Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.1.0.apk)**
+**[⬇️ DIRECT DOWNLOAD — Thakhin Keyboard Classic v1.2.0 Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.2.0.apk)**
 
-Native Java IME · Myanmar / English / Pali · 104 offline aliases · Larger keys · Optional voice.
+Native Java IME · Myanmar / English / Pali · 108 offline aliases · 21 free themes · Adjustable keys.
 
-[Native source & setup](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic) · [Previous v5 APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/myanmar-keyboard/downloads/thakhin-keyboard-v5.0.0.apk)
+[Public native source](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic/native-source) · [Contribute](https://github.com/jbethang/jbethang/blob/gh-pages/thakhin-classic/native-source/CONTRIBUTING.md) · [Theme gallery](https://jbethang.github.io/jbethang/thakhin-classic/#themes) · [Previous v5 APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/myanmar-keyboard/downloads/thakhin-keyboard-v5.0.0.apk)
 
-Myanmar Unicode · English · offline shortcuts · Cyber Matrix theme · optional Android voice typing.
+Myanmar Unicode · English · offline shortcuts · theme gallery · optional Android voice typing.
 
 [Legacy web editor / iPhone & iPad](https://jbethang.github.io/jbethang/myanmar-keyboard/) · [License & signing verification](https://github.com/jbethang/jbethang/blob/gh-pages/myanmar-keyboard/downloads/LICENSE-AND-SIGNING.txt)
 
