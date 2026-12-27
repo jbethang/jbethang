@@ -40,6 +40,15 @@ public final class KeyboardService extends InputMethodService {
     private boolean voiceProcessing=false;
     private TextView voicePreview;
     private long speechEditorGeneration=0;
+    private LiveTranslation liveTranslation;
+    private boolean translateConsentVisible=false;
+    private long translateEditorGeneration;
+    private int editorSelectionStart=-1,editorSelectionEnd=-1;
+    private TextView translateSource,translatePreview;
+    private Button translateAccept;
+    private Runnable translateDebounce;
+    private java.util.concurrent.Future<?> translateFuture;
+    private final java.util.concurrent.ExecutorService translateWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
     private android.graphics.Bitmap customLogo;
     private EmojiCatalog emojis;
     private int emojiGroup=0,emojiPage=0;
@@ -65,7 +74,7 @@ public final class KeyboardService extends InputMethodService {
     @Override public boolean onEvaluateFullscreenMode(){return false;}
     @Override public void onStartInput(EditorInfo info,boolean restarting){
         super.onStartInput(info,restarting);
-        ++speechEditorGeneration;stopVoice();
+        ++speechEditorGeneration;editorSelectionStart=info==null?-1:info.initialSelStart;editorSelectionEnd=info==null?-1:info.initialSelEnd;stopVoice();closeLiveTranslation(false);
         if(!restarting){clearUndo();stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;panel=Panel.NONE;toolText="";converted="";calcText="";myToolbarOpen=true;}
         privateField=false;romanAllowed=false;
         if(info!=null){int type=info.inputType,cls=type&InputType.TYPE_MASK_CLASS,var=type&InputType.TYPE_MASK_VARIATION;
@@ -78,12 +87,14 @@ public final class KeyboardService extends InputMethodService {
         if(privateField){stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;panel=Panel.NONE;toolText="";converted="";}
     }
     @Override public void onStartInputView(EditorInfo info,boolean restarting){super.onStartInputView(info,restarting);visible=true;refresh();}
-    @Override public void onFinishInputView(boolean finishingInput){visible=false;stopRepeat();stopVoice();finishRoman();pendingE=false;panel=Panel.NONE;toolText="";converted="";super.onFinishInputView(finishingInput);}
-    @Override public void onFinishInput(){stopVoice();roman.clear();clearMyanmarSwipe();pendingE=false;super.onFinishInput();}
-    @Override public void onDestroy(){visible=false;stopVoice();stopRepeat();handler.removeCallbacksAndMessages(null);super.onDestroy();}
+    @Override public void onFinishInputView(boolean finishingInput){visible=false;stopRepeat();stopVoice();closeLiveTranslation(false);finishRoman();pendingE=false;panel=Panel.NONE;toolText="";converted="";super.onFinishInputView(finishingInput);}
+    @Override public void onFinishInput(){stopVoice();closeLiveTranslation(false);roman.clear();clearMyanmarSwipe();pendingE=false;super.onFinishInput();}
+    @Override public void onDestroy(){visible=false;stopVoice();closeLiveTranslation(false);translateWorker.shutdownNow();stopRepeat();handler.removeCallbacksAndMessages(null);super.onDestroy();}
     @Override public void onUpdateSelection(int oldStart,int oldEnd,int newStart,int newEnd,int candStart,int candEnd){
         super.onUpdateSelection(oldStart,oldEnd,newStart,newEnd,candStart,candEnd);
+        editorSelectionStart=newStart;editorSelectionEnd=newEnd;
         if(voiceSession!=null&&(oldStart!=newStart||oldEnd!=newEnd))stopVoice();
+        if(liveTranslation!=null&&(oldStart!=newStart||oldEnd!=newEnd)){closeLiveTranslation(true);return;}
         if(!visible||privateField||panel!=Panel.NONE)return;
         if(romanAllowed){RomanInput.Editor editor=romanEditor();if(editor!=null)roman.syncSelection(editor,newStart,newEnd,candEnd);}
         if(mySwipeComposing&&(newStart!=newEnd||(candEnd>=0&&newEnd!=candEnd)))finishMyanmarSwipe();
@@ -105,9 +116,9 @@ public final class KeyboardService extends InputMethodService {
     private int candidateHeight(){return 43;}
     private int fontSize(){return ThemePalette.fontSize(prefs().getInt("myFontSize",26));}
     private View createKeyboard(){
-        readTheme();floatingRoot=null;floatingCard=null;voicePreview=null; if(panel!=Panel.NONE)return wrap(createToolPanel());customLogo=LogoStore.read(this,ThemePalette.normalize(prefs().getInt("theme",0)));keyboard=romanAllowed&&!privateField&&((mode==Mode.EN&&prefs().getBoolean("glide",true))||(mode==Mode.MY&&prefs().getBoolean("myGlide",true)))?new GlideLayout(this,themeAccent,this::onSwipe):new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
-        if(mode==Mode.MY){myanmarToolbar();addVoicePreview();for(String spec:shift?MyanmarLayout.SHIFT:MyanmarLayout.MAIN)row(spec);updateCandidates();updateMic();return wrap(keyboard);}
-        if(mode==Mode.EN)myanmarToolbar();
+        readTheme();floatingRoot=null;floatingCard=null;voicePreview=null;translateSource=null;translatePreview=null;translateAccept=null;candidateRow=null; if(panel!=Panel.NONE)return wrap(createToolPanel());customLogo=LogoStore.read(this,ThemePalette.normalize(prefs().getInt("theme",0)));keyboard=liveTranslation==null&&romanAllowed&&!privateField&&((mode==Mode.EN&&prefs().getBoolean("glide",true))||(mode==Mode.MY&&prefs().getBoolean("myGlide",true)))?new GlideLayout(this,themeAccent,this::onSwipe):new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
+        if(mode==Mode.MY){if(liveTranslation!=null)addLiveTranslationUi();else myanmarToolbar();addVoicePreview();for(String spec:shift?MyanmarLayout.SHIFT:MyanmarLayout.MAIN)row(spec);updateCandidates();updateMic();return wrap(keyboard);}
+        if(liveTranslation!=null)addLiveTranslationUi();else if(mode==Mode.EN)myanmarToolbar();
         else{LinearLayout tools=rowContainer();toolIcon(tools,"emoji","Emoji",()->changeMode(mode==Mode.EMOJI?lastLanguage:Mode.EMOJI));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));addMic(tools);keyboard.addView(tools);candidateRow=rowContainer();keyboard.addView(candidateRow,new LinearLayout.LayoutParams(-1,dp(candidateHeight())));}
         addVoicePreview();
         switch(mode){
@@ -148,7 +159,7 @@ public final class KeyboardService extends InputMethodService {
     private void myanmarToolbar(){
         LinearLayout strip=rowContainer();Button arrow=make(myToolbarOpen?"‹":"›",true,29);arrow.setContentDescription(myToolbarOpen?"Hide keyboard tools":"Show keyboard tools");arrow.setOnClickListener(v->{myToolbarOpen=!myToolbarOpen;refresh();});arrow.setOnLongClickListener(v->{openPanel(Panel.MENU);return true;});strip.addView(arrow,new LinearLayout.LayoutParams(dp(42),dp(40)));
         candidateRow=rowContainer();LinearLayout.LayoutParams center=new LinearLayout.LayoutParams(0,dp(43),1);
-        if(myToolbarOpen){LinearLayout tools=rowContainer();toolIcon(tools,"calculator","Calculator",()->openPanel(Panel.CALCULATOR));toolIcon(tools,"chat","Quick phrases",()->openPanel(Panel.PHRASES));if(mode==Mode.MY)addMic(tools);else toolIcon(tools,"palette","Theme gallery",()->openPage("themes",false));toolIcon(tools,"clipboard","Clipboard",()->openPanel(Panel.CLIPBOARD));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));strip.addView(tools,center);}
+        if(myToolbarOpen){LinearLayout tools=rowContainer();toolIcon(tools,"calculator","Calculator",()->openPanel(Panel.CALCULATOR));toolIcon(tools,"chat","Quick phrases",()->openPanel(Panel.PHRASES));if(mode==Mode.MY)addMic(tools);else toolIcon(tools,"palette","Theme gallery",()->openPage("themes",false));toolIcon(tools,"clipboard","Clipboard",()->openPanel(Panel.CLIPBOARD));toolIcon(tools,"translate","Live Translate",()->startLiveTranslation());toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));strip.addView(tools,center);}
         else{strip.addView(candidateRow,center);}
         if(mode==Mode.EN){micKey=new IconKey(this,false,themeAccent);style(micKey,"",true,16);micKey.setContentDescription("Voice typing");micKey.setEnabled(!secureTools());micKey.setOnClickListener(v->startOrFinishVoice());strip.addView(micKey,new LinearLayout.LayoutParams(dp(43),dp(40)));}
         else{Button emoji=make("☺",true,22);emoji.setContentDescription("Emoji");emoji.setOnClickListener(v->changeMode(Mode.EMOJI));strip.addView(emoji,new LinearLayout.LayoutParams(dp(39),dp(40)));}
@@ -172,7 +183,7 @@ public final class KeyboardService extends InputMethodService {
             b.setOnClickListener(v->{feedback(v);key(k,false);});
             if(mode==Mode.MY&&TypingEngine.isConsonant(k))b.setOnLongClickListener(v->{feedback(v);key(k,true);return true;});
             if(k.equals("<DEL>"))attachRepeat(b);
-            if(k.equals("<LANG>"))b.setOnLongClickListener(v->{finishRoman();((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();return true;});
+            if(k.equals("<LANG>"))b.setOnLongClickListener(v->{closeLiveTranslation(true);finishRoman();((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();return true;});
             float weight=k.equals("<SPACE>")?4.5f:k.equals("<ENTER>")?1.45f:k.equals("<NUM>")?1.3f:k.equals("္")?1.4f:1;
             add(r,b,weight,letterHeight());if(keyboard instanceof GlideLayout&&!action&&((mode==Mode.EN&&k.matches("[A-Za-z]"))||(mode==Mode.MY&&!k.equals("၊")&&!k.equals("။"))))((GlideLayout)keyboard).register(b,k);
         }
@@ -195,7 +206,7 @@ public final class KeyboardService extends InputMethodService {
     private void clearGlide(){glideToken="";glideChoices=new String[0];}
     private void clearMyanmarSwipe(){mySwipeComposing=false;mySwipeChoices=new String[0];}
     private void finishMyanmarSwipe(){if(mySwipeComposing){InputConnection c=connection();clearMyanmarSwipe();if(c!=null)try{c.finishComposingText();}catch(RuntimeException ignored){}}}
-    private void onSwipe(java.util.List<String> path){stopVoice();clearUndo();
+    private void onSwipe(java.util.List<String> path){if(liveTranslation!=null)return;stopVoice();clearUndo();
         if(mode==Mode.MY)myanmarSwipe(path);else if(mode==Mode.EN)glideWord(android.text.TextUtils.join("",path));
     }
     private void myanmarSwipe(java.util.List<String> path){
@@ -216,7 +227,7 @@ public final class KeyboardService extends InputMethodService {
     }
     private void romanLetter(String letter){clearGlide();RomanInput.Editor e=romanEditor();if(e!=null)roman.letter(e,letter,romanAllowed);}
     private boolean replaceRoman(String word,boolean space){RomanInput.Editor e=romanEditor();InputConnection ic=connection();if(e==null||ic==null||!romanAllowed)return false;ic.beginBatchEdit();try{return roman.replace(e,word,space);}finally{ic.endBatchEdit();}}
-    private void key(String k,boolean held){stopVoice();InputConnection c=connection();if(c==null)return;if(!k.equals("<DEL>"))clearUndo();try{
+    private void key(String k,boolean held){if(liveTranslation!=null){liveKey(k,held);return;}stopVoice();InputConnection c=connection();if(c==null)return;if(!k.equals("<DEL>"))clearUndo();try{
         switch(k){
             case "<LANG>":toggleLanguage();return;
             case "<NUM>":changeMode(mode==Mode.MY||mode==Mode.EN?Mode.NUM:lastLanguage);return;
@@ -254,7 +265,7 @@ public final class KeyboardService extends InputMethodService {
     private void hint(String s){TextView t=new TextView(this);t.setText(s);t.setTextColor(themeAccent);t.setTextSize(15);if(myFont!=null)t.setTypeface(myFont);t.setGravity(Gravity.CENTER);candidateRow.addView(t,new LinearLayout.LayoutParams(-1,-1));}
     private void candidate(String label,Runnable click){Button b=make(label,true,mode==Mode.MY?16:17);b.setMaxLines(1);b.setEllipsize(android.text.TextUtils.TruncateAt.END);b.setTextColor(themeInk);b.setOnClickListener(v->{stopVoice();clearUndo();click.run();});add(candidateRow,b,1,candidateHeight()-3);}
     private void updateCandidates(){
-        if(candidateRow==null||mode==Mode.EMOJI||panel!=Panel.NONE)return;candidateRow.removeAllViews();
+        if(liveTranslation!=null||candidateRow==null||mode==Mode.EMOJI||panel!=Panel.NONE)return;candidateRow.removeAllViews();
         if(privateField||!prefs().getBoolean("suggestions",true)){hint("");return;}
         if((mode==Mode.MY||mode==Mode.EN)&&myToolbarOpen)return;
         if(mode==Mode.MY){
@@ -336,7 +347,7 @@ public final class KeyboardService extends InputMethodService {
         for(int i=0;i<30;i+=10){if(i<list.size())row(android.text.TextUtils.join("|",list.subList(i,Math.min(i+10,list.size()))));else keyboard.addView(new View(this),new LinearLayout.LayoutParams(-1,dp(letterHeight()+3)));}
     }
     private boolean secureTools(){EditorInfo e=getCurrentInputEditorInfo();return privateField||(e!=null&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0);}
-    private void openPanel(Panel p){clearUndo();
+    private void openPanel(Panel p){closeLiveTranslation(false);clearUndo();
         if(secureTools()&&(p==Panel.CLIPBOARD||p==Panel.PHRASES||p==Panel.CONVERTER||p==Panel.TRANSLATION)){say("Private field: text tools are disabled.");return;}
         finishRoman();pendingE=false;stopVoice();panel=p;converted="";
         if(p==Panel.CLIPBOARD)toolText=clipboardText();
@@ -402,7 +413,7 @@ public final class KeyboardService extends InputMethodService {
     private void menuGrid(LinearLayout body){
         String[] icons={"emoji","voice","clipboard","chat","calculator","convert","onehand","translate","palette","float","resize","settings"};
         String[] names={"အီမိုဂျီ","အသံဖြင့်\nစာရိုက်","ကလစ်ဘုတ်","အမြန်စာစု","ဂဏန်းတွက်","ဇော်ဂျီ ⇄\nယူနီကုဒ်","လက်တစ်ဖက်သုံး","ဘာသာပြန်","အပြင်အဆင်","ကီးဘုတ်အလွတ်","အမြင့်","ဆက်တင်များ"};
-        Runnable[] actions={()->{closePanel();changeMode(Mode.EMOJI);},()->{if(secureTools()){say("Voice unavailable in this field.");return;}myToolbarOpen=true;closePanel();startOrFinishVoice();},()->openPanel(Panel.CLIPBOARD),()->openPanel(Panel.PHRASES),()->openPanel(Panel.CALCULATOR),()->openPanel(Panel.CONVERTER),()->openPanel(Panel.HAND),()->openPanel(Panel.TRANSLATION),()->{closePanel();openPage("themes",false);},()->{prefs().edit().putBoolean("floating",!prefs().getBoolean("floating",false)).putInt("oneHand",0).apply();floatingX=-1;floatingY=-1;closePanel();},()->openPanel(Panel.HEIGHT),()->{closePanel();openSettings(false);}};
+        Runnable[] actions={()->{closePanel();changeMode(Mode.EMOJI);},()->{if(secureTools()){say("Voice unavailable in this field.");return;}myToolbarOpen=true;closePanel();startOrFinishVoice();},()->openPanel(Panel.CLIPBOARD),()->openPanel(Panel.PHRASES),()->openPanel(Panel.CALCULATOR),()->openPanel(Panel.CONVERTER),()->openPanel(Panel.HAND),()->startLiveTranslation(),()->{closePanel();openPage("themes",false);},()->{prefs().edit().putBoolean("floating",!prefs().getBoolean("floating",false)).putInt("oneHand",0).apply();floatingX=-1;floatingY=-1;closePanel();},()->openPanel(Panel.HEIGHT),()->{closePanel();openSettings(false);}};
         int columns=(prefs().getInt("oneHand",0)!=0||prefs().getBoolean("floating",false))?3:5;
         for(int i=0;i<icons.length;i+=columns){LinearLayout row=rowContainer();row.setGravity(Gravity.TOP);for(int j=0;j<columns;j++){int n=i+j;LinearLayout cell=new LinearLayout(this);cell.setOrientation(LinearLayout.VERTICAL);cell.setGravity(Gravity.CENTER_HORIZONTAL);LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,dp(88),1);cp.setMargins(dp(1),dp(2),dp(1),dp(2));row.addView(cell,cp);if(n>=icons.length)continue;UiIcon icon=new UiIcon(this,icons[n],themeInk);icon.setBackground(shape(themeKey,12));cell.addView(icon,new LinearLayout.LayoutParams(dp(48),dp(48)));TextView label=toolLabel(names[n],12);label.setMaxLines(2);label.setGravity(Gravity.CENTER);cell.addView(label,new LinearLayout.LayoutParams(-1,dp(38)));cell.setClickable(true);cell.setContentDescription(names[n].replace('\n',' '));cell.setOnClickListener(v->actions[n].run());}body.addView(row);}
     }
@@ -416,12 +427,142 @@ public final class KeyboardService extends InputMethodService {
         boolean translating=panel==Panel.TRANSLATION;panelText(body,translating?"Offline မြန်မာ ⇄ English အခြေခံစာစု ၄၀။ အခြားစာသားအတွက် Google Translate သို့မဟုတ် ဘာသာပြန် App သုံးပါ။":"ပြောင်းလိုသော စာသားကို ရွေးပါ သို့မဟုတ် ကူးထားပါ။ ပြောင်းပြီးမှ ထည့်ရန် နှိပ်ပါ။",13);
         panelText(body,toolText.isEmpty()?"စာသား မရွေးထားပါ။":toolText,15);
         LinearLayout load=rowContainer();Button sel=make("ရွေးထားသောစာ",false,12),clip=make("ကူးထားသောစာ",false,12);sel.setOnClickListener(v->{toolText=selectedText();converted="";refresh();});clip.setOnClickListener(v->{toolText=clipboardText();converted="";refresh();});add(load,sel,1,39);add(load,clip,1,39);body.addView(load);
-        if(translating){panelButton(body,"Offline ဘာသာပြန်ရန်",()->{converted=ToolPhrases.translate(toolText);if(converted==null)converted="";if(converted.isEmpty())say("Offline စာစုစာရင်းမှာ မတွေ့ပါ။ ဘာသာပြန် App သုံးပါ။");refresh();});
+        if(translating){panelButton(body,"Live Translate · စာရိုက်ရင်း ဘာသာပြန်",()->startLiveTranslation());panelButton(body,"Offline ဘာသာပြန်ရန်",()->{converted=ToolPhrases.translate(toolText);if(converted==null)converted="";if(converted.isEmpty())say("Offline စာစုစာရင်းမှာ မတွေ့ပါ။ ဘာသာပြန် App သုံးပါ။");refresh();});
             panelText(body,"အောက်ပါခလုတ်ကို နှိပ်မှသာ အပေါ်က စာသားကို ရွေးထားသော App ထံ ပေးမည်။ App က အင်တာနက် အသုံးပြုနိုင်ပါသည်။",13);
             panelButton(body,"Google Translate ဖြင့် ဖွင့်ရန်",()->openTranslation(true));
             panelButton(body,"အခြား ဘာသာပြန် App ရွေးရန်",()->openTranslation(false));
         }else{panelButton(body,"ဇော်ဂျီ → ယူနီကုဒ်",()->{converted=ZawgyiConverter.convert(toolText,true);refresh();});panelButton(body,"ယူနီကုဒ် → ဇော်ဂျီ",()->{converted=ZawgyiConverter.convert(toolText,false);refresh();});}
         if(!converted.isEmpty()){panelText(body,converted,17);panelButton(body,"ပြောင်းထားသောစာကို ထည့်ရန်",()->insertTool(converted));}
+    }
+    private boolean liveValid(){
+        return liveTranslation!=null&&visible&&!secureTools()&&romanAllowed
+                &&translateEditorGeneration==speechEditorGeneration&&editorSelectionStart==editorSelectionEnd&&connection()!=null;
+    }
+    private void startLiveTranslation(){
+        if(secureTools()||!romanAllowed){say("Live Translate is unavailable in this private or non-text field.");return;}
+        if(editorSelectionStart!=editorSelectionEnd){say("Tap a single insertion point before opening Live Translate.");return;}
+        stopVoice();finishRoman();clearUndo();pendingE=false;closeLiveTranslation(false);
+        panel=Panel.NONE;toolText="";converted="";mode=lastLanguage;shift=false;
+        liveTranslation=new LiveTranslation();liveTranslation.setTarget(prefs().getInt("lastTranslateTarget",2));translateEditorGeneration=speechEditorGeneration;
+        refresh();
+    }
+    private void cancelTranslationJob(){
+        if(translateDebounce!=null){handler.removeCallbacks(translateDebounce);translateDebounce=null;}
+        if(translateFuture!=null){translateFuture.cancel(true);translateFuture=null;}
+    }
+    private void closeLiveTranslation(boolean repaint){
+        if(liveTranslation==null)return;
+        cancelTranslationJob();liveTranslation.close();liveTranslation=null;translateConsentVisible=false;
+        translateSource=null;translatePreview=null;translateAccept=null;
+        if(repaint)refresh();
+    }
+    private void liveKey(String k,boolean held){
+        if(!liveValid()){closeLiveTranslation(true);return;}
+        switch(k){
+            case "<LANG>":toggleLanguage();return;
+            case "<NUM>":changeMode(mode==Mode.MY||mode==Mode.EN?Mode.NUM:lastLanguage);return;
+            case "<SYM>":changeMode(mode==Mode.SYM?Mode.NUM:Mode.SYM);return;
+            case "<MORE>":changeMode(Mode.EXTRA);return;
+            case "<SHIFT>":shift=!shift;refresh();return;
+            case "<DEL>":liveTranslation.delete();break;
+            case "<ENTER>":if(!liveTranslation.add("\n",false,false))say("Source limit reached.");break;
+            case "<SPACE>":if(!liveTranslation.add(" ",false,false))say("Source limit reached.");break;
+            default:
+                if(!liveTranslation.add(k,mode==Mode.MY||mode==Mode.EXTRA,held))say("Source limit reached.");
+                if(shift){shift=false;refresh();}
+                break;
+        }
+        refreshLiveTranslation();
+    }
+    private void acceptLiveTranslation(){
+        if(!liveValid()){closeLiveTranslation(true);return;}
+        String result=liveTranslation.take();if(result.isEmpty())return;
+        InputConnection target=connection();
+        closeLiveTranslation(false);
+        // Only this explicit checkmark writes anything to the host. Never submit or send.
+        if(target!=null){try{if(!target.commitText(result,1))say("Could not insert translation.");}catch(RuntimeException e){say("Could not insert translation.");}}
+        refresh();
+    }
+    private void addLiveTranslationUi(){
+        if(liveTranslation==null)return;
+        LinearLayout top=rowContainer();
+        Button close=make("×",true,24);close.setContentDescription("Discard translation and close");close.setOnClickListener(v->closeLiveTranslation(true));add(top,close,.6f,35);
+        Button target=make(LiveTranslation.LANG_NAMES[liveTranslation.target()]+" ▾",true,15);target.setContentDescription("Choose target language");target.setOnClickListener(v->{
+            PopupMenu menu=new PopupMenu(this,target);
+            int current=liveTranslation.target();
+            menu.getMenu().add(0,current,0,"✓ "+LiveTranslation.menuName(current));
+            for(int pinned:new int[]{3,2,1})if(pinned!=current)menu.getMenu().add(0,pinned,0,LiveTranslation.menuName(pinned));
+            for(int i=0;i<LiveTranslation.LANG_NAMES.length;i++)if(i!=current&&i!=3&&i!=2&&i!=1)menu.getMenu().add(0,i,0,LiveTranslation.menuName(i));
+            menu.setOnMenuItemClickListener(item->{if(!liveValid())return false;liveTranslation.setTarget(item.getItemId());prefs().edit().putInt("lastTranslateTarget",liveTranslation.target()).apply();target.setText(LiveTranslation.LANG_NAMES[liveTranslation.target()]+" ▾");refreshLiveTranslation();return true;});menu.show();
+        });add(top,target,3,35);
+        Button options=make("⋯",true,22);options.setContentDescription("Translation options");options.setOnClickListener(v->translationOptions(options));add(top,options,.8f,35);
+        translateAccept=make("✓",true,23);translateAccept.setContentDescription("Insert translated preview");translateAccept.setOnClickListener(v->acceptLiveTranslation());add(top,translateAccept,.7f,35);keyboard.addView(top);
+        translateSource=toolLabel("",17);translateSource.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);translateSource.setMaxLines(2);translateSource.setEllipsize(android.text.TextUtils.TruncateAt.END);translateSource.setBackground(shape(themeKey,palette.radius));
+        keyboard.addView(translateSource,new LinearLayout.LayoutParams(-1,dp(landscape()?28:37)));
+        translatePreview=toolLabel("",15);translatePreview.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);translatePreview.setMaxLines(3);translatePreview.setEllipsize(android.text.TextUtils.TruncateAt.END);translatePreview.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        translatePreview.setBackground(shape(themeAction,palette.radius));keyboard.addView(translatePreview,new LinearLayout.LayoutParams(-1,dp(landscape()?40:53)));
+        if(translateConsentVisible){
+            TextView disclosure=toolLabel("Google Cloud is optional. Your source text will be sent to Google (translation.googleapis.com) in this session. Your own account may be billed. Offline remains free.",13);
+            disclosure.setMaxLines(5);keyboard.addView(disclosure,new LinearLayout.LayoutParams(-1,-2));
+            LinearLayout consent=rowContainer();Button yes=make("Agree · use Google",true,14),no=make("Cancel · offline",true,14);
+            yes.setOnClickListener(v->{if(liveValid()&&CloudTranslation.hasKey()){translateConsentVisible=false;liveTranslation.setCloud(true);refresh();refreshLiveTranslation();}});
+            no.setOnClickListener(v->{translateConsentVisible=false;refresh();});add(consent,yes,1,35);add(consent,no,1,35);keyboard.addView(consent);
+        }
+        renderLivePreview();
+    }
+    private void translationOptions(View anchor){
+        if(!liveValid())return;
+        PopupMenu menu=new PopupMenu(this,anchor);
+        menu.getMenu().add(0,1,0,"Clear source");
+        menu.getMenu().add(0,2,0,liveTranslation.isCloud()?"Google Cloud: turn OFF":"Google Cloud: turn ON (optional)");
+        menu.getMenu().add(0,3,0,"Configure own Google Cloud key");
+        menu.getMenu().add(0,4,0,"Open typed source in Google Translate");
+        menu.getMenu().add(0,5,0,"Share typed source to translation app");
+        menu.getMenu().add(0,6,0,"Translate selected/copied text");
+        menu.setOnMenuItemClickListener(item->{
+            if(!liveValid())return false;
+            switch(item.getItemId()){
+                case 1:liveTranslation.clear();refreshLiveTranslation();return true;
+                case 2:if(liveTranslation.isCloud()){liveTranslation.setCloud(false);refreshLiveTranslation();}
+                    else if(!CloudTranslation.hasKey())say("No key configured. Offline common phrases are free; cloud requires your own key and billing setup.");
+                    else confirmCloudTranslation(anchor);return true;
+                case 3:openPage("translation-key",false);return true;
+                case 4:openTranslationValue(liveTranslation.source(),true);return true;
+                case 5:openTranslationValue(liveTranslation.source(),false);return true;
+                case 6:openPanel(Panel.TRANSLATION);return true;
+                default:return false;
+            }
+        });menu.show();
+    }
+    private void confirmCloudTranslation(View anchor){translateConsentVisible=true;refresh();}
+    private void renderLivePreview(){
+        if(liveTranslation==null||translateSource==null||translatePreview==null||translateAccept==null)return;
+        String source=liveTranslation.sourceDisplay(),output=liveTranslation.preview();
+        String sourceLabel=source.isEmpty()?"Source · type here using keyboard":"Source: "+source;
+        String status=liveTranslation.status().isEmpty()?"Offline · exact phrases only":liveTranslation.status();
+        translateSource.setText(sourceLabel);translatePreview.setText(output.isEmpty()?status:status+" • "+output);
+        // Use system fallback fonts for multilingual text.
+        translateSource.setTypeface(Typeface.DEFAULT);translatePreview.setTypeface(Typeface.DEFAULT);
+        translateAccept.setEnabled(!output.isEmpty());translateAccept.setAlpha(output.isEmpty()?.5f:1f);
+    }
+    private void refreshLiveTranslation(){
+        cancelTranslationJob();renderLivePreview();
+        if(!liveValid())return;
+        final LiveTranslation session=liveTranslation;final long revision=session.revision();
+        if(!session.maySend(revision)){if(session.isCloud()&&!session.source().trim().isEmpty()&&session.preview().isEmpty()&&session.status().startsWith("Waiting")){session.cloudResult(revision,null,"Offline phrase unavailable · cloud session limit reached");renderLivePreview();}return;}
+        final String source=session.source(),target=LiveTranslation.LANG_CODES[session.target()];
+        translateDebounce=()->{
+            if(!liveValid()||liveTranslation!=session||!session.current(revision))return;
+            final String key=CloudTranslation.key();if(key.isEmpty()){session.cloudResult(revision,null,"Google key not configured");renderLivePreview();return;}
+            session.cloudPending(revision);renderLivePreview();
+            translateFuture=translateWorker.submit(()->{
+                if(Thread.currentThread().isInterrupted()||!session.reserve(revision))return;
+                CloudTranslation.Result result=CloudTranslation.translate(getApplicationContext(),source,target,key);
+                handler.post(()->{
+                    if(liveValid()&&liveTranslation==session&&session.current(revision)){session.cloudResult(revision,result.text,result.error);renderLivePreview();}
+                });
+            });
+        };handler.postDelayed(translateDebounce,850);
     }
     private Intent processTranslation(String value){
         Intent i=new Intent(Intent.ACTION_PROCESS_TEXT);i.setType("text/plain");
@@ -437,7 +578,10 @@ public final class KeyboardService extends InputMethodService {
     }
     private void openTranslation(boolean google){
         if(secureTools()||panel!=Panel.TRANSLATION)return;
-        final String value=toolText;
+        openTranslationValue(toolText,google);
+    }
+    private void openTranslationValue(final String value,boolean google){
+        if(secureTools())return;
         if(value.trim().isEmpty()){say("ဘာသာပြန်လိုတဲ့စာကို ရွေးပါ သို့မဟုတ် ကူးထားပါ။");return;}
         if(google){
             final String pkg="com.google.android.apps.translate";
@@ -469,7 +613,7 @@ public final class KeyboardService extends InputMethodService {
     }
     @Override public void onComputeInsets(Insets out){super.onComputeInsets(out);if(floatingRoot!=null&&floatingCard!=null){int[] location=new int[2];floatingCard.getLocationInWindow(location);View decor=getWindow().getWindow().getDecorView();out.contentTopInsets=decor.getHeight();out.visibleTopInsets=decor.getHeight();out.touchableInsets=Insets.TOUCHABLE_INSETS_REGION;out.touchableRegion.set(location[0],location[1],location[0]+floatingCard.getWidth(),location[1]+floatingCard.getHeight());}}
     private void openSettings(boolean microphone){openPage("settings",microphone);}
-    private void openPage(String page,boolean microphone){stopVoice();Intent intent=new Intent(this,MainActivity.class);intent.putExtra("page",page);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);intent.putExtra("request_mic",microphone);try{startActivity(intent);}catch(RuntimeException ex){say("Open Thakhin Keyboard setup from the launcher.");}}
+    private void openPage(String page,boolean microphone){stopVoice();closeLiveTranslation(false);Intent intent=new Intent(this,MainActivity.class);intent.putExtra("page",page);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);intent.putExtra("request_mic",microphone);try{startActivity(intent);}catch(RuntimeException ex){say("Open Thakhin Keyboard setup from the launcher.");}}
     private void updateMic(){if(micKey!=null){micKey.setVoiceState(voiceSession!=null?(voiceProcessing?2:1):0);micKey.setEnabled(!secureTools());micKey.setContentDescription(voiceSession==null?"Voice typing":voiceProcessing?"Processing speech":"Finish voice typing");}displayVoicePreview();}
     private void startOrFinishVoice(){
         if(secureTools()){say("Voice is disabled for private fields.");return;}

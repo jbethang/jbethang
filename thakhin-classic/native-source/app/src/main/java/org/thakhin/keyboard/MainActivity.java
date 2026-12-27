@@ -53,9 +53,10 @@ public final class MainActivity extends Activity {
         super.onCreate(b);prefs=getSharedPreferences("appearance",MODE_PRIVATE);try{myFont=Typeface.createFromAsset(getAssets(),"NotoSansMyanmar-Regular.ttf");}catch(Exception ignored){}
         String target=getIntent().getStringExtra("page");page="themes".equals(target)?1:"settings".equals(target)?2:0;if(b!=null){page=b.getInt("page",page);logoTheme=b.getInt("logoTheme",0);}render(0);
         if(getIntent().getBooleanExtra("request_mic",false))requestMic();
+        if("translation-key".equals(target))translationKeySettings();
     }
     @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("page",page);b.putInt("logoTheme",logoTheme);}
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);String target=intent.getStringExtra("page");if("themes".equals(target))show(1);if("settings".equals(target))show(2);if(intent.getBooleanExtra("request_mic",false))requestMic();}
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);String target=intent.getStringExtra("page");if("themes".equals(target))show(1);if("settings".equals(target))show(2);if(intent.getBooleanExtra("request_mic",false))requestMic();if("translation-key".equals(target)){show(2);translationKeySettings();}}
     @Override public void onResume(){super.onResume();if(status!=null)status.setText(statusString());}
     @Override public void onRequestPermissionsResult(int r,String[] p,int[] grants){super.onRequestPermissionsResult(r,p,grants);if(page==2)render(scroll==null?0:scroll.getScrollY());else if(status!=null)status.setText(statusString());}
     private void show(int n){page=n;render(0);}
@@ -70,13 +71,13 @@ public final class MainActivity extends Activity {
     }
     private void home(){
         content.addView(text("သင့်စိတ်ကြိုက် စာရိုက်ပါ",14,accent,true));space(content,7);
-        LinearLayout intro=horizontal();LinearLayout title=vertical();title.addView(text("Thakhin Keyboard",32,ink,true));space(title,4);title.addView(text("မြန်မာ၊ English နှင့် ပါဠိ · 1.2.7",15,muted,false));intro.addView(title,new LinearLayout.LayoutParams(0,-2,1));ImageView logo=new ImageView(this);logo.setImageResource(getApplicationInfo().icon);intro.addView(logo,new LinearLayout.LayoutParams(dp(64),dp(64)));content.addView(intro);space(content,20);
+        LinearLayout intro=horizontal();LinearLayout title=vertical();title.addView(text("Thakhin Keyboard",32,ink,true));space(title,4);title.addView(text("မြန်မာ၊ English နှင့် ပါဠိ · 1.2.8",15,muted,false));intro.addView(title,new LinearLayout.LayoutParams(0,-2,1));ImageView logo=new ImageView(this);logo.setImageResource(getApplicationInfo().icon);intro.addView(logo,new LinearLayout.LayoutParams(dp(64),dp(64)));content.addView(intro);space(content,20);
         LinearLayout setup=vertical();setup.setPadding(dp(20),dp(19),dp(20),dp(20));GradientDrawable gradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xffd76148,0xffa72d53});gradient.setCornerRadius(dp(26));setup.setBackground(gradient);
         TextView badge=text("THAKHIN · CLASSIC",12,0xffffffff,true);badge.setPadding(dp(11),dp(6),dp(11),dp(6));badge.setBackground(rounded(0x33ffffff,24,0));setup.addView(badge,new LinearLayout.LayoutParams(-2,-2));space(setup,10);setup.addView(text("ကီးဘုတ် စတင်အသုံးပြုရန်",25,0xffffffff,true));space(setup,8);status=text(statusString(),15,0xffffffff,true);setup.addView(status);space(setup,9);setup.addView(text("Android Settings ထဲမှာ ကီးဘုတ်ဖွင့်ပြီး Thakhin Keyboard ကို ရွေးပါ။",15,0xffffede8,false));space(setup,13);
         Button b=actionButton("၁။ ကီးဘုတ် ဖွင့်ရန်",false,()->enable());b.setBackground(rounded(0xffffffff,14,0));setup.addView(b,new LinearLayout.LayoutParams(-1,dp(52)));space(setup,8);Button choose=actionButton("၂။ ကီးဘုတ် ရွေးရန်",false,()->choose());choose.setBackground(rounded(0x33ffffff,14,0));choose.setTextColor(0xffffffff);setup.addView(choose,new LinearLayout.LayoutParams(-1,dp(50)));addCard(setup);
         section("စာရိုက်စမ်းရန်");LinearLayout test=card();test.addView(text("မြန်မာ၊ English၊ Emoji နှင့် ပွတ်ဆွဲစာရိုက်ခြင်း",16,ink,true));space(test,8);EditText edit=new EditText(this);edit.setHint("ဒီနေရာမှာ စာရိုက်စမ်းပါ…");edit.setTextSize(18);edit.setTextColor(ink);edit.setHintTextColor(muted);edit.setMinLines(3);edit.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);edit.setPadding(dp(12),dp(10),dp(12),dp(10));edit.setBackground(rounded(screenBg,15,outline));test.addView(edit,new LinearLayout.LayoutParams(-1,-2));addCard(test);
         section("အမြန်လုပ်ဆောင်ချက်များ");LinearLayout quick=settingsCard();tile(quick,"book","စာရိုက်နည်း လမ်းညွှန်","သဝေထိုး၊ ပါဠိဆင့်၊ မြန်မာဂဏန်း",()->guide());tile(quick,"palette","အပြင်အဆင်များ","အခမဲ့ theme ၂၂ မျိုး",()->show(1));tile(quick,"voice","အသံဖြင့် စာရိုက်ခြင်း",micStatus(),()->voiceSettings());tile(quick,"globe","ကီးဘုတ် ပြောင်းရန်","Thakhin Keyboard ရွေးပါ",()->choose());addCard(quick);
-        TextView privacy=text("စာရိုက်မှု၊ Emoji နှင့် ကိုယ်ပိုင် logo ပုံများကို စက်ထဲမှာပဲ အသုံးပြုပါတယ်။ အသံရိုက်ခြင်းက ဖုန်းရဲ့ speech service ကို အသုံးပြုပါတယ်။",14,accent,false);privacy.setPadding(dp(14),dp(12),dp(14),dp(12));privacy.setBackground(rounded(accentWash,16,0));content.addView(privacy);
+        TextView privacy=text("စာရိုက်မှု၊ Emoji နှင့် ကိုယ်ပိုင် logo ပုံများကို စက်ထဲမှာပဲ အသုံးပြုပါတယ်။ အသံရိုက်ခြင်းက Android speech service ကိုသုံးပြီး Google Cloud ဘာသာပြန်ခြင်းကို ကိုယ်တိုင်ခွင့်ပြုမှသာ သုံးပါမည်။",14,accent,false);privacy.setPadding(dp(14),dp(12),dp(14),dp(12));privacy.setBackground(rounded(accentWash,16,0));content.addView(privacy);
     }
     private void guide(){new AlertDialog.Builder(this).setTitle("စာရိုက်နည်း").setMessage("🌐 — မြန်မာ / English\n123 — မြန်မာဂဏန်း ၁၂၃၄၅၆၇၈၉၀ နှင့် English digits\n\nေ + န = နေ\nတ နှိပ်ပြီး တ ကိုဖိထား = တ္တ\nက → Shift → ဏ → ္ → ဍ → Shift → ာ = ကဏ္ဍာ\nေ → မ → တ → တ ကိုဖိထား → ာ = မေတ္တာ\nေ → စ → တ → န → ာ = စေတနာ\n\nme → မေတ္တာ / mean / နေကောင်းလား\nမြန်မာအကြံပြုတန်းဘေး › ကိုနှိပ်၍ voice နှင့် theme ခလုတ်များ ဖွင့်ပါ။").setPositiveButton("ပိတ်ရန်",null).show();}
     private void themes(){
@@ -92,6 +93,23 @@ public final class MainActivity extends Activity {
     private void dialog(String title,LinearLayout body){body.setPadding(dp(22),dp(13),dp(22),dp(16));ScrollView sc=new ScrollView(this);sc.addView(body);new AlertDialog.Builder(this).setTitle(title).setView(sc).setPositiveButton("ပြီးပါပြီ",(d,w)->render(scroll.getScrollY())).show();}
     private String selectedTheme(){return ThemePalette.name(prefs.getInt("theme",0));}
     private void voiceSettings(){LinearLayout body=vertical();body.addView(text(micStatus(),16,ink,true));space(body,8);body.addView(actionButton("Microphone permission",true,()->requestMic()));toggle(body,"Offline speech ကို ဦးစားပေးရန်","offlineVoice",false);body.addView(text("Voice သည် Android speech service ကို အသုံးပြုသည်။ ပြောနေစဉ် စာသားအကြမ်းကို ပြပြီး အသံဆုံးလျှင် အလိုအလျောက် ထည့်ပေးမည်။ Provider က partial results ထောက်ပံ့မှ ပြောနေစဉ် ပြနိုင်ပါသည်။",14,muted,false));dialog("အသံဖြင့် စာရိုက်ခြင်း",body);}
+    private void translationKeySettings(){
+        LinearLayout body=vertical();body.setPadding(dp(18),dp(10),dp(18),dp(12));
+        body.addView(text("Live Translate uses free exact common phrases without a key. Google Cloud is optional: it sends only your typed translation source to Google after you opt in each session. Your own API key and billing setup are required and charges may apply.",15,ink,false));
+        body.addView(text(CloudTranslation.hasKey()?"Key loaded in this app process (not saved).":"No key configured.",14,muted,true));
+        EditText key=new EditText(this);key.setHint("Own restricted Google Cloud Translation API key");
+        key.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        key.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING|EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        key.setSingleLine(true);key.setSaveEnabled(false);key.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        body.addView(key);
+        body.addView(text("Restrict the key to Cloud Translation API and set a quota/budget. Never share a key in chat. It is kept only in memory until you clear it or this app process ends.",13,muted,false));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Optional Google Cloud key").setView(body)
+            .setPositiveButton("Use my key",(d,w)->{CloudTranslation.setKey(key.getText().toString());key.setText("");})
+            .setNeutralButton("Clear key",(d,w)->{CloudTranslation.setKey("");key.setText("");})
+            .setNegativeButton("Cancel",(d,w)->key.setText("")).create();
+        dialog.setOnDismissListener(d->key.setText(""));dialog.show();
+        if(dialog.getWindow()!=null)dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
     private void sizeSettings(){LinearLayout body=vertical();
         TextView size=text("",16,ink,true),font=text("",16,ink,true);TextView example=text("မေတ္တာ  စေတနာ  ကဏ္ဍာ",ThemePalette.fontSize(prefs.getInt("myFontSize",26)),ink,false);example.setGravity(Gravity.CENTER);example.setPadding(0,dp(10),0,dp(10));
         SeekBar height=new SeekBar(this);height.setMax(16);height.setProgress(ThemePalette.keyHeight(prefs.getInt("keyHeight",56),false)-48);
@@ -119,9 +137,9 @@ public final class MainActivity extends Activity {
     }
     private void settings(){
         content.addView(text("စာရိုက်ပုံကို ချိန်ညှိပါ",14,accent,true));space(content,8);heading("ဆက်တင်များ","ကီးဘုတ်ကို သင့်စိတ်ကြိုက် ပြင်ဆင်ပါ။");
-        section("အသံနှင့် စာရိုက်ခြင်း");LinearLayout voice=settingsCard();tile(voice,"voice","အသံဖြင့် စာရိုက်ခြင်း",micStatus(),()->voiceSettings());addCard(voice);
+        section("အသံနှင့် စာရိုက်ခြင်း");LinearLayout voice=settingsCard();tile(voice,"voice","အသံဖြင့် စာရိုက်ခြင်း",micStatus(),()->voiceSettings());tile(voice,"translate","Live Translate","Offline phrase preview · optional Google Cloud",()->translationKeySettings());addCard(voice);
         section("ကီးဘုတ်များ");LinearLayout kb=settingsCard();tile(kb,"globe","ကီးဘုတ်များ စီမံရန်","မြန်မာ · English · ပါဠိ",()->enable());tile(kb,"keyboard","ကီးဘုတ် ပြောင်းရန်","Android input method",()->choose());tile(kb,"chat","အမြန်စာစုများ","ne · me · metta · cetana",()->guide());addCard(kb);
         section("စိတ်ကြိုက် ရွေးချယ်မှုများ");LinearLayout pref=settingsCard();tile(pref,"palette","အပြင်အဆင်များ",selectedTheme()+" · ၂၂ မျိုး",()->show(1));tile(pref,"image","Spacebar logo","ကိုယ်ပိုင်ပုံ ထည့်ရန်",()->logoSettings());tile(pref,"text","စာလုံးနှင့် ခလုတ်အရွယ်အစား","မြန်မာစာလုံး "+ThemePalette.fontSize(prefs.getInt("myFontSize",26))+" sp",()->sizeSettings());tile(pref,"touch","ကီးဘုတ် ထိတွေ့မှု","အသံ · တုန်ခါမှု",()->touchSettings());tile(pref,"swipe","စာရိုက်ခြင်း","အကြံပြုစာလုံး · မြန်မာ / English ပွတ်ဆွဲ",()->typingSettings());tile(pref,"moon","အက်ပ် ပုံစံ","အလင်း · အမှောင် · စနစ်အတိုင်း",()->appearanceSettings());addCard(pref);
-        section("အကူအညီ");LinearLayout help=settingsCard();tile(help,"book","စာရိုက်နည်း လမ်းညွှန်","မြန်မာ၊ ပါဠိ၊ အတိုကောက်",()->guide());tile(help,"info","Thakhin Keyboard အကြောင်း","Classic 1.2.7",()->new AlertDialog.Builder(this).setTitle("Thakhin Keyboard Classic").setMessage("Version 1.2.7\nNative Android IME · 108 local aliases · 22 themes · Unicode emoji · Myanmar and English glide · Myanmar and English spelling and suggestions · 12-tool menu. Clipboard saves are manual and local. Live speech preview (provider-dependent), automatic final dictation, and explicit Google Translate / other app handoff. Offline phrase translation is limited to 40 common pairs.").setPositiveButton("OK",null).show());addCard(help);
+        section("အကူအညီ");LinearLayout help=settingsCard();tile(help,"book","စာရိုက်နည်း လမ်းညွှန်","မြန်မာ၊ ပါဠိ၊ အတိုကောက်",()->guide());tile(help,"info","Thakhin Keyboard အကြောင်း","Classic 1.2.8",()->new AlertDialog.Builder(this).setTitle("Thakhin Keyboard Classic").setMessage("Version 1.2.8\nNative Android IME · 108 local aliases · 22 themes · Unicode emoji · Myanmar and English glide · Myanmar and English spelling and suggestions · 12-tool menu. Clipboard saves are manual and local. Live speech preview (provider-dependent), automatic final dictation, and explicit Google Translate / other app handoff. Live Translate has a private source composer, 24 target languages and limited offline exact phrases. Google Cloud can be enabled with your own key and explicit consent each session.").setPositiveButton("OK",null).show());addCard(help);
     }
 }
