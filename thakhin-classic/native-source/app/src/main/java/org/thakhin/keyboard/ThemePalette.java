@@ -1,0 +1,39 @@
+package org.thakhin.keyboard;
+
+public final class ThemePalette {
+    public final int id,bg,endBg,key,action,ink,accent,enter,enterInk,pattern,radius;
+    public final String name,group;
+    private ThemePalette(int id,String name,String group,int bg,int endBg,int key,int action,int ink,int accent,int enter,int enterInk,int pattern,int radius){
+        this.id=id;this.name=name;this.group=group;this.bg=bg;this.endBg=endBg;this.key=key;this.action=action;this.ink=ink;this.accent=accent;this.enter=enter;this.enterInk=enterInk;this.pattern=pattern;this.radius=radius;
+    }
+    private static final ThemePalette[] ALL={
+        new ThemePalette(0,"System","Everyday",0xffe4e8ed,0xffdde4eb,0xffffffff,0xffcdd9e9,0xff24313b,0xff0f766e,0xff0f766e,0xffffffff,0,8),
+        new ThemePalette(1,"Porcelain","Everyday",0xfff1f1f4,0xffdedfe5,0xffffffff,0xffd0d5df,0xff252b35,0xff355c8e,0xff345f9a,0xffffffff,0,8),
+        new ThemePalette(2,"Graphite","Everyday",0xff1d2530,0xff111820,0xff323d49,0xff435267,0xfff2f6fa,0xff90b9ef,0xff7fc2ff,0xff13263e,0,9),
+        new ThemePalette(3,"Mint","Everyday",0xffd8efe7,0xffb8dacf,0xfff3fbf7,0xffc4e5d8,0xff244c40,0xff217368,0xff26786f,0xffffffff,0,10),
+        new ThemePalette(4,"Night Orbit","Cosmos",0xff141f3b,0xff191634,0xff293651,0xff394569,0xfff0f6ff,0xff75d5ed,0xff00ba9b,0xff071e29,2,5),
+        new ThemePalette(5,"Golden Weave","Heritage",0xffc7a268,0xff775031,0xfffff3d7,0xffe5be80,0xff513719,0xff8b542b,0xff8c4d30,0xffffffff,1,7),
+        new ThemePalette(6,"Rose Petal","Everyday",0xfff0cbdc,0xffe9a8c7,0xfffff6fa,0xfff6d9e5,0xff60374c,0xffa04a70,0xffa94e70,0xffffffff,0,11),
+        new ThemePalette(7,"Royal Indigo","Heritage",0xff182947,0xff102039,0xff263c60,0xff344f79,0xfff9f3e4,0xfff2c978,0xffdbab53,0xff322207,1,7),
+        new ThemePalette(8,"Lantern Glow","Heritage",0xff563238,0xff261927,0xff51323f,0xff704354,0xfffff2d2,0xfff9bc69,0xffe57247,0xff291d17,3,8),
+        new ThemePalette(9,"Nebula Arcade","Cosmos",0xff291a4b,0xff14182d,0xff41325e,0xff523f7b,0xffeeedff,0xffa4f4da,0xff4fd0cf,0xff13262e,2,4),
+        new ThemePalette(10,"Moonstone","Cosmos",0xffc5d3dd,0xffa3bacb,0xfff3f7fa,0xffd7e0e9,0xff213b54,0xff357ab7,0xff326da7,0xffffffff,2,4),
+        new ThemePalette(11,"Peach Paw","Cozy",0xfff0d1bc,0xffe7bca6,0xfffff7ee,0xfff0d1bd,0xff5b4438,0xffb96c51,0xffad6147,0xffffffff,4,11),
+        new ThemePalette(12,"Sage Garden","Cozy",0xffd9dfc0,0xffaebf93,0xfff6f7e8,0xffdce0be,0xff3e4c39,0xff51764f,0xff4c7148,0xffffffff,4,11),
+        new ThemePalette(13,"Tea House","Cozy",0xff1e665b,0xff123f3e,0xfffff2d8,0xffead09b,0xff3d4537,0xffe4b777,0xff9d492e,0xffffffff,5,8),
+        new ThemePalette(14,"Honey Gold","Heritage",0xffd69d40,0xffb56c32,0xfffff3ce,0xffffdf9d,0xff593510,0xff843f27,0xffa74627,0xffffffff,1,8),
+        new ThemePalette(15,"Scarlet Match","Sport",0xfff3dadc,0xfff8edef,0xffffffff,0xfff3bdc0,0xff42232c,0xffb32240,0xffbd2440,0xffffffff,0,8),
+        new ThemePalette(16,"Sky Match","Sport",0xffcde4f2,0xffe5f1f7,0xfffcfeff,0xffa6d5eb,0xff284b64,0xff235c88,0xff287ca8,0xffffffff,0,8),
+        new ThemePalette(17,"Maroon Match","Sport",0xffeadbe9,0xffded3e9,0xfffdfaff,0xffe6c5db,0xff513449,0xff8b2e60,0xff96274e,0xffffffff,0,9),
+        new ThemePalette(18,"Royal Blue","Sport",0xffd1ddec,0xffb1c8e8,0xfff6f9fe,0xffbfd2ed,0xff233d68,0xff2b5f9d,0xff285d9c,0xffffffff,0,8),
+        new ThemePalette(19,"Warm Sunrise","Everyday",0xfff5cea3,0xffe8a07d,0xfffff4df,0xfff1c3a5,0xff5b392e,0xff9c4e35,0xffa54b36,0xffffffff,0,10),
+        new ThemePalette(20,"Sea Glass","Everyday",0xffdcecf0,0xffb3d5df,0xfff1fafc,0xffc5e2e9,0xff315060,0xff317482,0xff276e7d,0xffffffff,0,9)
+    };
+    public static int count(){return ALL.length;}
+    public static int normalize(int id){return id>=0&&id<ALL.length?id:0;}
+    public static ThemePalette get(int id,boolean systemDark){id=normalize(id);return id==0&&systemDark?ALL[2]:ALL[id];}
+    public static String name(int id){return ALL[normalize(id)].name;}
+    public static String group(int id){return ALL[normalize(id)].group;}
+    public static int keyHeight(int preferred,boolean landscape){int h=Math.max(48,Math.min(64,preferred));return landscape?Math.max(40,Math.min(48,h-8)):h;}
+    public static int[] groupIds(String group){int n=0;for(ThemePalette t:ALL)if(t.group.equals(group))n++;int[] out=new int[n];int i=0;for(ThemePalette t:ALL)if(t.group.equals(group))out[i++]=t.id;return out;}
+}

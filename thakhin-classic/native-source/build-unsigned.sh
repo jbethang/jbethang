@@ -9,6 +9,7 @@ java -jar "$ECJ_JAR" -source 1.8 -target 1.8 -proc:none -bootclasspath "$J:$T/co
 java -jar "$ECJ_JAR" -source 1.8 -target 1.8 -proc:none -bootclasspath "$J:$T/core-lambda-stubs.jar" -classpath build/classes -d build/testclasses tests/*.java
 java -cp build/classes:build/testclasses org.thakhin.keyboard.TypingEngineTest
 java -cp build/classes:build/testclasses org.thakhin.keyboard.RomanInputTest
+java -cp build/classes:build/testclasses org.thakhin.keyboard.ThemePaletteTest
 "$T/aapt2" compile --dir app/src/main/res -o build/resources.zip
 "$T/aapt2" link -I "$J" --manifest app/src/main/AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 34 -A app/src/main/assets -o build/base.apk build/resources.zip
 (cd build/classes && zip -q -r ../classes.jar .)

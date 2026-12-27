@@ -107,6 +107,10 @@ public final class Dictionary {
         WORDS.put("santi", new String[]{"သန္တိ","သန္တိသုခ"});
         WORDS.put("magga", new String[]{"မဂ္ဂ","မဂ္ဂင်"});
         WORDS.put("phala", new String[]{"ဖလ","ဖိုလ်"});
+        WORDS.put("kanda", new String[]{"ကဏ္ဍာ","ကဏ္ဍ"});
+        WORDS.put("kandha", new String[]{"ခန္ဓာ","ခန္ဓ"});
+        WORDS.put("khanda", new String[]{"ခန္ဓာ","ကဏ္ဍာ"});
+        WORDS.put("kanna", new String[]{"ကဏ္ဏ","ကဏ္ဍာ"});
     }
     private Dictionary(){}
     public static String[] candidates(String token){

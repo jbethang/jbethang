@@ -52,7 +52,7 @@ public final class TypingEngine {
     }
     public static final class Completion {public final String label,append; Completion(String l,String a){label=l;append=a;}}
     public static List<Completion> myanmarCompletions(String before) {
-        String[] words={"မေတ္တာ","စေတနာ","နေကောင်းလား","မင်္ဂလာပါ","ဓမ္မ","ဗုဒ္ဓ","ကျေးဇူးတင်ပါတယ်","သဗ္ဗ","အဆင်ပြေပါတယ်"};
+        String[] words={"မေတ္တာ","စေတနာ","နေကောင်းလား","မင်္ဂလာပါ","ဓမ္မ","ဗုဒ္ဓ","ကျေးဇူးတင်ပါတယ်","သဗ္ဗ","အဆင်ပြေပါတယ်","ကဏ္ဍာ","ခန္ဓာ","ကဏ္ဍ"};
         List<Completion> out=new ArrayList<>();
         for(String word:words){
             int limit=Math.min(word.length()-1,before.length());

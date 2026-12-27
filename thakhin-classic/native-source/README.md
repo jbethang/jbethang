@@ -1,13 +1,11 @@
-# Thakhin Keyboard Classic 1.1.0
+# Thakhin Keyboard Classic 1.2.0
 
-Native Android IME, rewritten in Java. Android 8+, same application ID and signing identity as Classic 1.0.x. No WebView or network permission, no embedded API key, no remote prediction provider. Android system speech recognition is optional.
+A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No direct Internet permission and no account or paid theme purchase.
 
-- Myanmar and English layouts; globe switch; 123, symbols, emoji; long-press delete.
-- 104 local Romanized aliases; candidates locally compose and replace safely. me → မေတ္တာ / mean / နေကောင်းလား. ne, metta, cetana expand on Space. Burmese word completions.
-- Myanmar front-vowel input: ေ then န → နေ. Pali stacks: တ then hold တ → တ္တ. မေတ္တာ: ေ, မ, တ, hold တ, ာ. စေတနာ: ေ, စ, တ, န, ာ.
-- Themes and native Cyber Matrix ticker, optional dictation with Android-installed speech support.
-- The older standalone web typing editor, translation/handwriting/experimental glide and unsupported AI integration were removed from the Android package. The keyboard now uses an ordinary native setup screen.
-- Source: native Java, standard Android Gradle project, local dictionary, font and applicable licenses. No release private keys are included.
-- Build with an installed Android SDK 35 and Gradle/AGP. Select Android release signing privately if distributing an update.
-- Tests: `TypingEngineTest.java` exercises Myanmar, Pali and dictionary behavior; `RomanInputTest.java` exercises the same composition state used by the service, including fallback and password-field behavior.
-- Physical Android microphone and keyboard integration still need an actual device test; compilation and unit tests do not certify every phone.
+- Home, Themes and Settings pages; 21 free offline native theme previews in Everyday, Heritage, Cosmos, Sport and Cozy groups. Themes use original colors and lightweight geometric Canvas patterns, with no copied third-party theme artwork or club logos.
+- Shared palette between gallery and actual keyboard, compact waveform voice button, one globe language switch, standard 123 controls and blank spacebar.
+- Adjustable 48–64 dp key height (default 56); Myanmar digit row first when typing Myanmar, Arabic digits on the next row. Symbol panel accessible after 123.
+- Myanmar and English typing, emoji, Pali stacked consonants, long-press delete, optional sound/haptic feedback.
+- Front vowel ေ then န → နေ; ကဏ္ဍာ: က, ဏ, ္, ဍ, ာ; ခန္ဓာ: ခ, န, ္, ဓ, ာ. ဍ and stacking key on the main layout; 108 local aliases and Pali suggestions.
+- Previous Cyber Matrix ticker and branding/status words removed from the keyboard. New voice icon preserves the 1.1.0 Android speech recognition implementation. Speech depends on phone service, permission and language support.
+- Source includes a standard Gradle project and manual unsigned build script. Never distribute private signing keys. Unit tests cover the real native typing and Roman composition code plus theme contrast/height/migration. Actual Android UI and microphone testing of this version still needs a physical device.
