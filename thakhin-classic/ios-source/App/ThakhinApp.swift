@@ -17,7 +17,8 @@ struct SetupView: View {
     @State private var cameraOpen = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
-    private let brand = Color(red: 0.08, green: 0.38, blue: 0.36)
+    @Environment(\.colorScheme) private var colorScheme
+    private var brand: Color { colorScheme == .dark ? Color(red: 0.66, green: 0.74, blue: 1) : Color(red: 0.10, green: 0.12, blue: 0.58) }
     private let themes = (Bundle.main.resourceURL.flatMap { try? KeyboardData.read($0) })?.themes ?? []
     private func uiColor(_ hex: Int) -> Color { Color(red: Double((hex >> 16) & 255)/255, green: Double((hex >> 8) & 255)/255, blue: Double(hex & 255)/255) }
     var body: some View {
@@ -34,17 +35,17 @@ struct SetupView: View {
             .navigationTitle("Thakhin Keyboard")
             .safeAreaInset(edge: .bottom) {
                 HStack {
-                    tab("Home", icon: "house", id: 0)
-                    tab("Themes", icon: "paintpalette", id: 1)
-                    tab("Translate", icon: "character.bubble", id: 3)
-                    tab("Settings", icon: "gearshape", id: 2)
+                    tab("ပင်မ", english: "Home", icon: "house", id: 0)
+                    tab("အပြင်အဆင်", english: "Themes", icon: "paintpalette", id: 1)
+                    tab("ဘာသာပြန်", english: "Translate", icon: "character.bubble", id: 3)
+                    tab("ဆက်တင်များ", english: "Settings", icon: "gearshape", id: 2)
                 }.padding(.vertical, 9).background(.regularMaterial)
             }
         }.tint(brand)
     }
-    private func tab(_ name: String, icon: String, id: Int) -> some View {
+    private func tab(_ name: String, english: String, icon: String, id: Int) -> some View {
         Button { page = id } label: {
-            VStack(spacing: 5) { Image(systemName: icon).font(.title3); Text(name).font(.caption) }
+            VStack(spacing: 3) { Image(systemName: icon).font(.title3); Text(name).font(.caption.weight(.semibold)); Text(english).font(.caption2) }
                 .foregroundStyle(page == id ? brand : Color.secondary).frame(maxWidth: .infinity)
         }.buttonStyle(.plain)
     }
@@ -61,7 +62,7 @@ struct SetupView: View {
                 }
             }
             card {
-                Text("Enable keyboard").font(.headline)
+                Text("ကီးဘုတ် ဖွင့်ရန် · Enable keyboard").font(.headline)
                 Text("1. Open Settings → General → Keyboard → Keyboards.")
                 Text("2. Tap Add New Keyboard → Thakhin Keyboard.")
                 Text("3. Use the globe key to switch to Thakhin.")
@@ -70,7 +71,7 @@ struct SetupView: View {
                 }.buttonStyle(.borderedProminent)
             }
             card {
-                Text("Try typing").font(.headline)
+                Text("စာရိုက်စမ်းရန် · Try typing").font(.headline)
                 TextEditor(text: $text).frame(minHeight: 130).padding(6)
                     .background(Color(uiColor: .secondarySystemGroupedBackground)).clipShape(RoundedRectangle(cornerRadius: 10))
                 Text("Try K, hel, မေ or နေ. Use the keyboard’s › menu for tools.").font(.footnote).foregroundStyle(.secondary)
@@ -113,22 +114,22 @@ struct SetupView: View {
                     Button {
                         if UIImagePickerController.isSourceTypeAvailable(.camera) { media.stop(); cameraOpen = true }
                         else { media.status = "Camera not available on this device. Choose Photos instead." }
-                    } label: { Label("Camera", systemImage: "camera").frame(maxWidth: .infinity) }
+                    } label: { Label("ကင်မရာ", systemImage: "camera").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).disabled(media.isRecording || media.busy)
                     PhotosPicker(selection: $photoItem, matching: .images) {
-                        Label("Photos", systemImage: "photo").frame(maxWidth: .infinity)
+                        Label("ဓာတ်ပုံ", systemImage: "photo").frame(maxWidth: .infinity)
                     }.buttonStyle(.bordered).disabled(media.isRecording || media.busy)
                     Button {
                         if media.isRecording { media.stopVoice() } else { media.startVoice() }
                     } label: {
-                        Label(media.isRecording ? "Stop" : "Voice", systemImage: media.isRecording ? "stop.circle" : "mic").frame(maxWidth: .infinity)
+                        Label(media.isRecording ? "ရပ်ရန်" : "အသံ", systemImage: media.isRecording ? "stop.circle" : "mic").frame(maxWidth: .infinity)
                     }.buttonStyle(.bordered).disabled(media.busy && !media.isRecording)
                 }
-                Picker("Photo text language", selection: $media.ocrLanguage) {
+                Picker("ပုံထဲက စာဘာသာ", selection: $media.ocrLanguage) {
                     Text("Automatic").tag("")
                     ForEach(media.ocrLanguages, id: \.self) { code in Text(Locale.current.localizedString(forIdentifier: code) ?? code).tag(code) }
                 }
-                Picker("Voice input language", selection: $media.speechLocale) {
+                Picker("အသံ ဘာသာစကား", selection: $media.speechLocale) {
                     ForEach(media.speechLocales, id: \.identifier) { locale in
                         Text(Locale.current.localizedString(forIdentifier: locale.identifier) ?? locale.identifier).tag(locale.identifier)
                     }
@@ -137,9 +138,9 @@ struct SetupView: View {
                 if media.busy { ProgressView() }
                 if !media.status.isEmpty { Text(media.status).font(.footnote).foregroundStyle(.secondary) }
                 if !media.recognizedText.isEmpty {
-                    Text("Recognition preview").font(.subheadline.bold())
+                    Text("ရရှိသောစာသား · Preview").font(.subheadline.bold())
                     Text(media.recognizedText).textSelection(.enabled)
-                    Button("Use this text") {
+                    Button("ဒီစာသားကို သုံးရန်") {
                         media.stop()
                         translateText = media.recognizedText
                     }.buttonStyle(.bordered)
@@ -149,7 +150,7 @@ struct SetupView: View {
                     .background(Color(uiColor: .secondarySystemGroupedBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .accessibilityLabel("Text to translate")
-                Picker("Translate to", selection: $targetLanguage) {
+                Picker("ဘာသာပြန်ရန်", selection: $targetLanguage) {
                     ForEach(TranslationHandoff.languages, id: \.code) { language in
                         Text(language.name).tag(language.code)
                     }
@@ -197,17 +198,18 @@ struct SetupView: View {
     }
     private var settings: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Keyboard settings").font(.title2.bold())
+            Text("ကီးဘုတ် ဆက်တင်များ").font(.title2.bold())
             card {
-                Text("Open the keyboard inside any text field, tap › then the grid menu → Settings.").font(.body)
-                Text("Myanmar and English spelling, emoji suggestions, Roman shortcuts, swipe, haptics and keyboard size are managed inside the extension.")
+                Text("စာရိုက်ကွက်တစ်ခုမှာ Thakhin ကီးဘုတ်ဖွင့်ပြီး › → မီနူး → ဆက်တင်များ ကိုနှိပ်ပါ။").font(.body)
+                Text("မြန်မာ၊ English စာလုံးပေါင်း၊ အီမိုဂျီ၊ အတိုကောက်၊ ပွတ်ဆွဲစာရိုက်ခြင်း၊ တုန်ခါမှုနှင့် ကီးဘုတ်အရွယ်အစားတို့ကို ကီးဘုတ်ထဲမှာ ချိန်ညှိနိုင်ပါတယ်။")
                 Text("Because Full Access is disabled, the companion app does not share preference storage with the keyboard.").font(.footnote).foregroundStyle(.secondary)
             }
-            card { Label("Privacy", systemImage: "lock.shield"); Text("Thakhin does not collect clipboard history and the keyboard cannot use the microphone. Use the Voice menu to switch to Apple’s system keyboard for dictation. External translation opens only by your explicit choice in the app; your text is never transmitted by the keyboard.").foregroundStyle(.secondary) }
+            card { Label("ကိုယ်ရေးလုံခြုံမှု · Privacy", systemImage: "lock.shield"); Text("Thakhin does not collect clipboard history and the keyboard cannot use the microphone. Use the Voice menu to switch to Apple’s system keyboard for dictation. External translation opens only by your explicit choice in the app; your text is never transmitted by the keyboard.").foregroundStyle(.secondary) }
         }
     }
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12, content: content).padding(17).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(uiColor: .systemBackground)).clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(brand.opacity(0.13), lineWidth: 1))
     }
 }

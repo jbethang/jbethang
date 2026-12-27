@@ -36,10 +36,16 @@ final class KeyboardViewController: UIInputViewController {
     private var myFontSize: Double { number(myFontKey, fallback: KeyboardSizing.myanmarDefault(isPad: isPad)) }
     private var enFontSize: Double { number(enFontKey, fallback: KeyboardSizing.englishDefault(isPad: isPad)) }
     private func color(_ hex: Int) -> UIColor { UIColor(red: CGFloat((hex >> 16) & 255)/255, green: CGFloat((hex >> 8) & 255)/255, blue: CGFloat(hex & 255)/255, alpha: 1) }
-    private var ink: UIColor { activeTheme.map { color($0.ink) } ?? .label }
-    private var accent: UIColor { activeTheme.map { color($0.accent) } ?? .systemTeal }
-    private var keyColor: UIColor { activeTheme.map { color($0.key) } ?? .secondarySystemBackground }
-    private var actionColor: UIColor { activeTheme.map { color($0.action) } ?? .tertiarySystemFill }
+    // The logo-inspired settings palette is independent of the selected typing theme.
+    private var darkPanel: Bool { traitCollection.userInterfaceStyle == .dark }
+    private var panelInk: UIColor { color(darkPanel ? 0xE1E8FF : 0x18256B) }
+    private var panelAccent: UIColor { color(darkPanel ? 0xB2C3FF : 0x2625A0) }
+    private var panelCard: UIColor { color(darkPanel ? 0x252C45 : 0xFFFFFF) }
+    private var panelAction: UIColor { color(darkPanel ? 0x344063 : 0xE6EBFF) }
+    private var ink: UIColor { panel != nil ? panelInk : (activeTheme.map { color($0.ink) } ?? .label) }
+    private var accent: UIColor { panel != nil ? panelAccent : (activeTheme.map { color($0.accent) } ?? .systemTeal) }
+    private var keyColor: UIColor { panel != nil ? panelCard : (activeTheme.map { color($0.key) } ?? .secondarySystemBackground) }
+    private var actionColor: UIColor { panel != nil ? panelAction : (activeTheme.map { color($0.action) } ?? .tertiarySystemFill) }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -118,7 +124,7 @@ final class KeyboardViewController: UIInputViewController {
         let dark = traitCollection.userInterfaceStyle == .dark
         let id = themeID == 0 && dark ? 2 : themeID
         activeTheme = engine?.data.themes.first(where: { $0.id == id }) ?? engine?.data.themes.first
-        view.backgroundColor = activeTheme.map { color($0.background) } ?? .systemGray5
+        view.backgroundColor = panel != nil ? color(dark ? 0x171D31 : 0xF1F4FF) : (activeTheme.map { color($0.background) } ?? .systemGray5)
     }
     private func rebuild() {
         guard isViewLoaded else { return }
@@ -366,7 +372,7 @@ extension KeyboardViewController {
     }
     private func closePanel() { panel = nil; rebuild() }
     private func textLabel(_ text: String, size: CGFloat = 15) -> UILabel {
-        let l = UILabel(); l.text = text; l.textColor = ink; l.font = .systemFont(ofSize: size, weight: .medium)
+        let l = UILabel(); l.text = text; l.textColor = ink; l.font = .systemFont(ofSize: size + (panel != nil && isPad ? 3 : 0), weight: .medium)
         l.numberOfLines = 0; l.textAlignment = .center; return l
     }
     private func scrollBody() -> UIStackView {
@@ -382,11 +388,11 @@ extension KeyboardViewController {
         root.addArrangedSubview(scroll); return body
     }
     private func item(_ title: String, size: CGFloat = 15, handler: @escaping () -> Void) -> UIButton {
-        let button = makeButton(title, action: true, size: size, handler: handler)
+        let button = makeButton(title, action: true, size: size + (panel != nil && isPad ? 3 : 0), handler: handler)
         button.heightAnchor.constraint(greaterThanOrEqualToConstant: 42).isActive = true; return button
     }
     private func buildPanel(_ panel: Panel) {
-        let titles: [Panel: String] = [.menu:"Thakhin · ကီးဘုတ်မီနူး",.themes:"Themes · အပြင်အဆင်",.phrases:"Quick phrases · အမြန်စာစု",.calculator:"Calculator · ဂဏန်းတွက်",.translate:"Translation · ဘာသာပြန်",.convert:"Unicode ⇄ Zawgyi",.oneHand:"One-handed keyboard",.height:"Keyboard size",.settings:"Typing settings",.dictation:"Voice · Apple Dictation",.limitations:"iOS keyboard"]
+        let titles: [Panel: String] = [.menu:"Thakhin · ကီးဘုတ်မီနူး",.themes:"အပြင်အဆင် · Themes",.phrases:"အမြန်စာစု · Phrases",.calculator:"ဂဏန်းတွက်စက် · Calculator",.translate:"ဘာသာပြန် · Translate",.convert:"Unicode ⇄ Zawgyi",.oneHand:"လက်တစ်ဖက်သုံး · One hand",.height:"အရွယ်အစား · Size",.settings:"စာရိုက် ဆက်တင်များ",.dictation:"အသံဖြင့်စာရိုက် · Dictation",.limitations:"iOS ကီးဘုတ် အကူအညီ"]
         let head = horizontal(); head.addArrangedSubview(textLabel(titles[panel] ?? "Thakhin"))
         let back = makeButton("×", action: true, size: 29, label: "Close menu") { [weak self] in self?.closePanel() }
         head.addArrangedSubview(back); back.widthAnchor.constraint(equalToConstant: 44).isActive = true
@@ -398,7 +404,7 @@ extension KeyboardViewController {
                 ("face.smiling","အီမိုဂျီ\nEmoji",nil),("waveform","အသံဖြင့်\nDictation",.dictation),("doc.on.clipboard","ကလစ်ဘုတ်\nClipboard",.limitations),
                 ("text.bubble","အမြန်စာစု\nPhrases",.phrases),("calculator","ဂဏန်းတွက်\nCalculator",.calculator),("arrow.left.arrow.right","ဇော်ဂျီ ⇄ Unicode",.convert),
                 ("hand.point.left","လက်တစ်ဖက်သုံး\nOne hand",.oneHand),("character.bubble","ဘာသာပြန်\nTranslate",.translate),("paintpalette","အပြင်အဆင်\nThemes",.themes),
-                ("rectangle.dashed","Floating keyboard",.limitations),("arrow.up.and.down","အမြင့်\nSize",.height),("gearshape","ဆက်တင်များ\nSettings",.settings)
+                ("rectangle.dashed","ကီးဘုတ်အလွတ် · Floating",.limitations),("arrow.up.and.down","အမြင့်\nSize",.height),("gearshape","ဆက်တင်များ\nSettings",.settings)
             ]
             for start in stride(from: 0, to: tools.count, by: 3) {
                 let row = horizontal(); row.distribution = .fillEqually
@@ -406,8 +412,11 @@ extension KeyboardViewController {
                     let tool = tools[i]; var config = UIButton.Configuration.filled()
                     config.title = tool.1; config.image = UIImage(systemName: tool.0); config.imagePlacement = .top; config.imagePadding = 5
                     config.baseBackgroundColor = keyColor; config.baseForegroundColor = ink; config.cornerStyle = .medium; config.titleAlignment = .center
+                    config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { [weak self] incoming in
+                        var result = incoming; result.font = .systemFont(ofSize: self?.isPad == true ? 17 : 14, weight: .medium); return result
+                    }
                     let button = UIButton(configuration: config); button.titleLabel?.font = .systemFont(ofSize: 13); button.titleLabel?.numberOfLines = 2
-                    button.heightAnchor.constraint(equalToConstant: 67).isActive = true
+                    button.heightAnchor.constraint(equalToConstant: isPad ? 80 : 70).isActive = true
                     button.addAction(UIAction { [weak self] _ in
                         guard let self else { return }
                         if i == 0 { self.changeMode(.emoji) }
@@ -459,66 +468,88 @@ extension KeyboardViewController {
                     self?.convertToUnicode.toggle(); self?.previewOutput = ""; self?.rebuild()
                 })
             }
-            body.addArrangedSubview(item(panel == .translate ? "Translate selected phrase" : "Convert selected text") { [weak self] in
+            body.addArrangedSubview(item(panel == .translate ? "ရွေးထားသည့် စာစုကို ဘာသာပြန်ရန်" : "ရွေးထားသည့် စာသားကို ပြောင်းရန်") { [weak self] in
                 guard let self, !self.previewSource.isEmpty, let engine = self.engine else { return }
                 self.previewOutput = panel == .translate ? engine.translate(self.previewSource) ?? "" : KeyboardCore.regexConvert(self.previewSource, rules: self.convertToUnicode ? engine.data.toUnicode : engine.data.toZawgyi)
                 self.info = self.previewOutput.isEmpty ? "No offline phrase match. Only 40 phrase pairs are supported." : ""; self.rebuild()
             })
             if !previewOutput.isEmpty {
                 body.addArrangedSubview(textLabel(previewOutput))
-                body.addArrangedSubview(item("Insert preview") { [weak self] in
+                body.addArrangedSubview(item("စာသား ထည့်ရန်") { [weak self] in
                     guard let self, self.textDocumentProxy.selectedText == self.previewSource else { self?.info = "Selection changed. Please reopen the tool."; self?.rebuild(); return }
                     self.insert(self.previewOutput); self.closePanel()
                 })
             }
             if !info.isEmpty { body.addArrangedSubview(textLabel(info)) }
         case .oneHand:
-            for (id, label) in ["Normal width","Left hand","Right hand"].enumerated() {
+            for (id, label) in ["ပုံမှန်အကျယ်","ဘယ်လက်သုံး","ညာလက်သုံး"].enumerated() {
                 body.addArrangedSubview(item((prefs.integer(forKey: "hand") == id ? "✓ " : "") + label) { [weak self] in self?.prefs.set(id, forKey: "hand"); self?.closePanel() })
             }
         case .height:
-            body.addArrangedSubview(textLabel("Key height · ခလုတ်အမြင့်"))
+            body.addArrangedSubview(textLabel("ခလုတ်အမြင့် · Key height"))
             for value in (isPad ? [46,50,54,56,58,62,66] : [46,50,54,58,62]) {
                 body.addArrangedSubview(item((Int(chosenRowHeight) == value ? "✓ " : "") + "\(value) pt") { [weak self] in
                     guard let self else { return }; self.prefs.set(Double(value), forKey: self.rowHeightKey); self.rebuild()
                 })
             }
-            body.addArrangedSubview(textLabel("Myanmar letter size · မြန်မာစာလုံး"))
+            body.addArrangedSubview(textLabel("မြန်မာစာလုံးအရွယ် · Myanmar"))
             for value in (isPad ? [28,30,32,34,36,38,40] : [20,23,25,28,30,32,34]) {
                 body.addArrangedSubview(item((Int(myFontSize) == value ? "✓ " : "") + "\(value) pt") { [weak self] in
                     guard let self else { return }; self.prefs.set(Double(value), forKey: self.myFontKey); self.rebuild()
                 })
             }
-            body.addArrangedSubview(textLabel("English letter size"))
+            body.addArrangedSubview(textLabel("အင်္ဂလိပ်စာလုံးအရွယ် · English"))
             for value in (isPad ? [22,24,26,28,30,32] : [20,22,24,26,28]) {
                 body.addArrangedSubview(item((Int(enFontSize) == value ? "✓ " : "") + "\(value) pt") { [weak self] in
                     guard let self else { return }; self.prefs.set(Double(value), forKey: self.enFontKey); self.rebuild()
                 })
             }
-            body.addArrangedSubview(item("Reset to balanced size") { [weak self] in
+            body.addArrangedSubview(item("ပုံမှန်အရွယ် ပြန်ထားရန် · Reset") { [weak self] in
                 guard let self else { return }
                 for key in [self.rowHeightKey,self.myFontKey,self.enFontKey] { self.prefs.removeObject(forKey: key) }
                 self.rebuild()
             })
         case .settings:
-            for (key, label, fallback) in [("myAuto","Myanmar auto spelling",true),("enAuto","English auto spelling",true),("myEmoji","Myanmar emoji suggestions",true),("enEmoji","English emoji suggestions",true),("shortcuts","Roman shortcuts / hi, ne, metta",true),("swipe","Experimental swipe typing",true),("haptic","Haptic feedback",false)] {
-                let row = horizontal(); row.addArrangedSubview(textLabel(label))
+            let heading = textLabel("စာရိုက်ခြင်းနှင့် စာလုံးအကြံပြုချက်", size: 17)
+            heading.textAlignment = .left; body.addArrangedSubview(heading)
+            for (key, label, fallback) in [
+                ("myAuto","မြန်မာ စာလုံးပေါင်းအလိုအလျောက်ပြင်ရန်\nMyanmar autocorrect",true),
+                ("enAuto","အင်္ဂလိပ် စာလုံးပေါင်းအလိုအလျောက်ပြင်ရန်\nEnglish autocorrect",true),
+                ("myEmoji","မြန်မာ အီမိုဂျီ အကြံပြုချက်\nMyanmar emoji",true),
+                ("enEmoji","အင်္ဂလိပ် အီမိုဂျီ အကြံပြုချက်\nEnglish emoji",true),
+                ("shortcuts","အတိုကောက်စာရိုက်ခြင်း · hi, ne, metta",true),
+                ("swipe","ပွတ်ဆွဲစာရိုက်ခြင်း (စမ်းသပ်ဆဲ)\nSwipe typing",true),
+                ("haptic","ခလုတ်နှိပ် တုန်ခါမှု\nHaptic feedback",false)
+            ] {
+                let row = horizontal()
+                row.isLayoutMarginsRelativeArrangement = true
+                row.layoutMargins = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+                row.backgroundColor = keyColor; row.layer.cornerRadius = 12; row.layer.borderWidth = 0.5; row.layer.borderColor = panelAction.cgColor; row.alignment = .center
+                let labelView = textLabel(label); labelView.textAlignment = .left
+                row.addArrangedSubview(labelView)
                 let toggle = UISwitch(); toggle.isOn = enabled(key, fallback: fallback); toggle.onTintColor = accent
+                toggle.setContentHuggingPriority(.required, for: .horizontal)
+                toggle.setContentCompressionResistancePriority(.required, for: .horizontal)
+                toggle.accessibilityLabel = label
                 toggle.addAction(UIAction { [weak self, weak toggle] _ in if let toggle { self?.prefs.set(toggle.isOn, forKey: key) } }, for: .valueChanged)
-                row.addArrangedSubview(toggle); row.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true; body.addArrangedSubview(row)
+                row.addArrangedSubview(toggle); row.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true; body.addArrangedSubview(row)
             }
-            body.addArrangedSubview(textLabel("No typed-text recording, networking or Full Access."))
+            let appearance = textLabel("ပုံပန်းသဏ္ဍာန်နှင့် အရွယ်အစား", size: 17)
+            appearance.textAlignment = .left; body.addArrangedSubview(appearance)
+            body.addArrangedSubview(item("အပြင်အဆင်များ · Themes") { [weak self] in self?.open(.themes) })
+            body.addArrangedSubview(item("လက်ကွက်နှင့် စာလုံးအရွယ် · Size") { [weak self] in self?.open(.height) })
+            body.addArrangedSubview(textLabel("စာရိုက်သမျှ မှတ်တမ်းမတင်ပါ။ အင်တာနက်နှင့် Full Access မလိုပါ။"))
         case .dictation:
             body.addArrangedSubview(textLabel("iOS third-party keyboards cannot access the microphone. Use Apple's keyboard microphone for system dictation."))
             body.addArrangedSubview(textLabel("🌐 ကမ္ဘာလုံးကို ဖိထားပြီး Apple English keyboard ရွေးပါ။ ပြီးရင် မိုက်ခလုတ်ကို နှိပ်ပါ။"))
-            let switcher = makeButton("🌐  Choose keyboard", action: true, size: 20, label: "Hold to choose system keyboard") {}
+            let switcher = makeButton("🌐 ကီးဘုတ် ရွေးရန်", action: true, size: 20, label: "Hold to choose system keyboard") {}
             switcher.removeTarget(nil, action: nil, for: .allEvents)
             switcher.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
             switcher.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
             body.addArrangedSubview(switcher)
-            body.addArrangedSubview(item("Next keyboard") { [weak self] in self?.advanceToNextInputMode() })
+            body.addArrangedSubview(item("နောက်ကီးဘုတ် ပြောင်းရန်") { [weak self] in self?.advanceToNextInputMode() })
         case .limitations:
-            body.addArrangedSubview(textLabel(info.isEmpty ? "No Full Access required." : info))
+            body.addArrangedSubview(textLabel(info.isEmpty ? "Full Access ဖွင့်ရန် မလိုပါ။" : info))
         }
     }
     private func calcKey(_ key: String) {
