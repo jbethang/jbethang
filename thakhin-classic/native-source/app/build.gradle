@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.thakhin.keyboard.classic'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.thakhin.keyboard.classic'
+        minSdk 26
+        targetSdk 34
+        versionCode 110
+        versionName '1.1.0'
+    }
+    sourceSets { main.manifest.srcFile 'src/main/AndroidManifest.gradle.xml' }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

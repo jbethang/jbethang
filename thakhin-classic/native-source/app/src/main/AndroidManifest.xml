@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.thakhin.keyboard.classic" android:versionCode="110" android:versionName="1.1.0">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+ <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+ <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+ <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>
+ <application android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icon" android:label="@string/app_name" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <activity android:name="org.thakhin.keyboard.MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+  <service android:name="org.thakhin.keyboard.KeyboardService" android:label="@string/app_name" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true"><intent-filter><action android:name="android.view.InputMethod"/></intent-filter><meta-data android:name="android.view.im" android:resource="@xml/input_method"/></service>
+ </application>
+</manifest>
