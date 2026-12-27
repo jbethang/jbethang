@@ -40,13 +40,13 @@ Myanmar Unicode · English · offline shortcuts · experimental glide typing · 
 
 ---
 
-## 📲 FEATURED RELEASE · DAI Christian Songbook v1.13.5
+## 📲 FEATURED RELEASE · DAI Christian Songbook v1.13.7
 
 <img src="https://raw.githubusercontent.com/jbethang/dai-christian-songbook/main/dist/icon-192.png" alt="DAI Christian Songbook app icon" width="64" />
 
-**[⬇ Download signed Android APK v1.13.5 (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/releases/download/v1.13.5/dai-songbook-v1.13.5-android.apk)**
+**[⬇ Download signed Android APK v1.13.7 (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/raw/refs/heads/gh-pages/downloads/dai-songbook-v1.13.7-android.apk)**
 
-**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 Release notes](https://github.com/jbethang/dai-christian-songbook/releases/tag/v1.13.5) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
+**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 Release notes](https://github.com/jbethang/dai-christian-songbook/blob/main/README.md#v1137--verified-icon-style-correction) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
 
 iPhone/iPad: Open in Safari → Share → Add to Home Screen. The Church APK updates the previous Church edition; older Songbook/Worship editions remain separate.
 
