@@ -14,7 +14,7 @@ public class ExtraInputTest{
   check(GlideMatcher.rank("thaks")[0].equals("thanks"),"thanks");
   check(GlideMatcher.rank("metta")[0].equals("metta"),"metta");
   check(GlideMatcher.rank("a").length==0,"tap not swipe");
-  check(ThemePalette.myKeyHeight(56,false)==40,"Myanmar row height");
+  check(ThemePalette.myKeyHeight(56,false)==50,"Myanmar row height");
   check(ThemePalette.fontSize(26)==26&&ThemePalette.fontSize(99)==30,"font bounds");
   System.out.println(count+" unique emoji across 10 categories and all pages; glide/fallback and font checks passed.");
  }

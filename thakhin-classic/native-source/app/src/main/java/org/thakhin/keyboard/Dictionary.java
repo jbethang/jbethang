@@ -120,6 +120,7 @@ public final class Dictionary {
         if(t.length()>=2)for(Map.Entry<String,String[]> e:WORDS.entrySet())if(e.getKey().startsWith(t))return e.getValue().clone();
         return new String[0];
     }
+    static java.util.Set<String> myanmarWords(){java.util.LinkedHashSet<String> out=new java.util.LinkedHashSet<>();for(String[] values:WORDS.values())for(String value:values)if(value.matches("[\\u1000-\\u109f]+"))out.add(value);return out;}
     static java.util.Set<String> aliases(){return java.util.Collections.unmodifiableSet(WORDS.keySet());}
     public static int count(){return WORDS.size();}
 }
