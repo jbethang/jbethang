@@ -1,14 +1,19 @@
-# Thakhin Keyboard Classic — iOS v1.2.7
+# Thakhin Keyboard Classic — iOS v1.2.8
 
-Native iPhone/iPad custom keyboard extension. iOS v1.2.7 calibrates iPad Myanmar and English sizes separately and removes the phone-only landscape height cap on iPad. Target: iOS/iPadOS 16+. The system keyboard uses the local Myanmar/English layouts, dictionaries and UI rather than a web page. The containing app includes setup, a typing test field and the palette gallery.
+Native iPhone/iPad custom keyboard extension. iOS v1.2.7 calibrated iPad Myanmar and English sizes separately and removes the phone-only landscape height cap on iPad. Target: iOS/iPadOS 16+. The system keyboard uses the local Myanmar/English layouts, dictionaries and UI rather than a web page. The containing app includes setup, a typing test field and the palette gallery.
 
-**Status:** Swift tests, simulator and unsigned iOS/iPadOS device builds passed in [GitHub Actions](https://github.com/jbethang/jbethang/actions/runs/52116787536). Apple signing and physical iOS testing are still required. It is not an installable IPA or an App Store/TestFlight release.
+**Status:** Swift tests, simulator and unsigned iOS/iPadOS device builds passed in [GitHub Actions](https://github.com/jbethang/jbethang/actions/runs/52118576163). Apple signing and physical iOS testing are still required. It is not an installable IPA or an App Store/TestFlight release.
 
-## What is new in v1.2.7
+## What is new in v1.2.8
+
+- The containing Thakhin app now has a Translate tab for user-entered or pasted text, with Myanmar, English, Malay, Chinese, Thai, Arabic, Japanese, Hindi, Indonesian and other target choices. Tap Copy text & open Google Translate, then paste on the opened Google Translate page and copy the result back. Internet is required; the keyboard does not transmit text, and the browser URL never contains source text. No embedded API key or purchase.
+- The keyboard Translate menu retains its limited 40 offline phrase pairs, and gives directions for full sentences. The Apple Dictation handoff remains; the keyboard itself cannot use the microphone.
+
+## What changed in v1.2.7
 
 - Balanced iPad default: 56 pt row height, 34 pt Myanmar glyph font, 26 pt English font. Both languages use the same row height; actual glyph appearance depends on the iOS font. Independently adjustable sizes, and reset to balanced settings.
 - Apple Dictation handoff: Voice → choose an Apple keyboard using the globe button, then its microphone. Thakhin itself cannot access the microphone. No Full Access, secrets, or background capture.
-- v1.2.6 was installed and Myanmar typing/suggestions worked in Messenger on a real iPad. v1.2.7 compiled and passed core checks; new sizes still need real-device confirmation.
+- v1.2.6 was installed and Myanmar typing/suggestions worked in Messenger on a real iPad. v1.2.8 compiled and passed core checks; new sizes and translation handoff still need real-device confirmation.
 
 ## Features
 
@@ -21,7 +26,7 @@ Native iPhone/iPad custom keyboard extension. iOS v1.2.7 calibrates iPad Myanmar
 
 ## Direct download
 
-[Download complete iOS source ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.7.zip) · [Burmese / English download and install guide](DOWNLOAD-GUIDE.md) · [SHA-256](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.7.zip.sha256). This is development source, not a signed IPA.
+[Download complete iOS source ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.8.zip) · [Burmese / English download and install guide](DOWNLOAD-GUIDE.md) · [SHA-256](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.8.zip.sha256). This is development source, not a signed IPA.
 
 ## Build and install the native development app
 

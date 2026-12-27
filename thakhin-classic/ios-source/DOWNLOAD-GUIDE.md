@@ -1,14 +1,19 @@
-# Thakhin Keyboard Classic v1.2.7 — iPhone / iPad
+# Thakhin Keyboard Classic v1.2.8 — iPhone / iPad
 
-**[⬇ Mac/Xcode-ready ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.7.zip)** · [SHA-256 checksum](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.7.zip.sha256) · [Source on GitHub](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic/ios-source)
+**[⬇ Mac/Xcode-ready ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.8.zip)** · [SHA-256 checksum](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-xcode-v1.2.8.zip.sha256) · [Source on GitHub](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic/ios-source)
 
-> **iOS source package / Xcode development build only.** This ZIP includes the native app, custom keyboard extension, complete offline dictionaries, themes, licenses and tests. It is not a signed IPA, so tapping the ZIP on an iPhone does not install the keyboard. A signed iOS build and public TestFlight/App Store link are not available yet. The Swift core tests, simulator compilation and unsigned iPhone/iPad compilation passed in [GitHub Actions](https://github.com/jbethang/jbethang/actions/runs/52116787536). Physical-device and signing verification remain pending.
+> **iOS source package / Xcode development build only.** This ZIP includes the native app, custom keyboard extension, complete offline dictionaries, themes, licenses and tests. It is not a signed IPA, so tapping the ZIP on an iPhone does not install the keyboard. A signed iOS build and public TestFlight/App Store link are not available yet. The Swift core tests, simulator compilation and unsigned iPhone/iPad compilation passed in [GitHub Actions](https://github.com/jbethang/jbethang/actions/runs/52118576163). Physical-device and signing verification remain pending.
+
+## v1.2.8 ဘာသာပြန်စနစ်
+
+- Thakhin app → Translate ကိုဖွင့်ပါ။ စာရိုက်သို့မဟုတ် Paste လုပ်ပြီး ရည်ရွယ်ထားသည့် ဘာသာစကားရွေးပါ။ Copy text & open Google Translate ကိုနှိပ်၍ browser တွင် Paste လုပ်ပါ။ ရလဒ်ကို မူလ app သို့ ပြန်ကူးနိုင်ပါသည်။
+- Internet လိုအပ်ပါသည်။ Keyboard တွင် offline စကားစု ၄၀ ကိုသာ ဘာသာပြန်နိုင်ပြီး Google Translate တွင် ကိုယ်တိုင် Paste လုပ်မှသာ စာသား ပို့မည်ဖြစ်သည်။ API key သို့ Full Access မလိုပါ။
 
 ## v1.2.7 ပြင်ဆင်ချက်များ
 
 - iPad မြန်မာစာလုံးနှင့် English အရွယ်အစား၊ လက်ကွက်အမြင့်ကို ချိန်ညှိထားသည်။ Menu → Size မှ တစ်မျိုးချင်း ပြင်နိုင်သည်။
 - Voice menu မှ Apple keyboard ကို ရွေးပြီး Apple Dictation သုံးနိုင်သည်။ Thakhin Extension ကိုယ်တိုင် microphone အသုံးမပြုနိုင်ပါ။
-- v1.2.6 ကို iPad အစစ်တွင် install ပြီး Messenger စာရိုက်စမ်းသပ်ထားသည်။ v1.2.7 build အောင်မြင်ပြီး အရွယ်အစားအသစ်ကို iPad မှာ ထပ်စမ်းရန် လိုပါသည်။
+- v1.2.6 ကို iPad အစစ်တွင် install ပြီး Messenger စာရိုက်စမ်းသပ်ထားသည်။ v1.2.8 build အောင်မြင်ပြီး အရွယ်အစားအသစ်ကို iPad မှာ ထပ်စမ်းရန် လိုပါသည်။
 
 ## မြန်မာလို Download & Install Guide
 
