@@ -299,3 +299,21 @@ enum KeyboardSizing {
         return landscape && !isPad ? min(46, bounded) : bounded
     }
 }
+
+// External translation is an explicit user handoff. No typed text belongs in the URL.
+enum TranslationHandoff {
+    static let languages: [(code: String, name: String)] = [
+        ("my", "မြန်မာ · Myanmar"), ("en", "English"), ("ms", "Malay"),
+        ("th", "Thai"), ("zh-CN", "Chinese (Simplified)"), ("zh-TW", "Chinese (Traditional)"),
+        ("id", "Indonesian"), ("vi", "Vietnamese"), ("ja", "Japanese"), ("ko", "Korean"),
+        ("hi", "Hindi"), ("ta", "Tamil"), ("fr", "French"), ("de", "German"),
+        ("es", "Spanish"), ("ar", "Arabic")
+    ]
+    static func url(target: String) -> URL? {
+        guard languages.contains(where: { $0.code == target }) else { return nil }
+        var components = URLComponents()
+        components.scheme = "https"; components.host = "translate.google.com"; components.path = "/"
+        components.queryItems = [URLQueryItem(name: "sl", value: "auto"), URLQueryItem(name: "tl", value: target), URLQueryItem(name: "op", value: "translate")]
+        return components.url
+    }
+}

@@ -9,6 +9,9 @@ struct ThakhinApp: App {
 struct SetupView: View {
     @State private var text = ""
     @State private var page = 0
+    @State private var translateText = ""
+    @State private var targetLanguage = "en"
+    @Environment(\.openURL) private var openURL
     private let brand = Color(red: 0.08, green: 0.38, blue: 0.36)
     private let themes = (Bundle.main.resourceURL.flatMap { try? KeyboardData.read($0) })?.themes ?? []
     private func uiColor(_ hex: Int) -> Color { Color(red: Double((hex >> 16) & 255)/255, green: Double((hex >> 8) & 255)/255, blue: Double(hex & 255)/255) }
@@ -18,7 +21,8 @@ struct SetupView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     if page == 0 { home }
                     else if page == 1 { gallery }
-                    else { settings }
+                    else if page == 2 { settings }
+                    else { translatePage }
                 }.padding(20)
             }
             .background(Color(uiColor: .systemGroupedBackground))
@@ -27,6 +31,7 @@ struct SetupView: View {
                 HStack {
                     tab("Home", icon: "house", id: 0)
                     tab("Themes", icon: "paintpalette", id: 1)
+                    tab("Translate", icon: "character.bubble", id: 3)
                     tab("Settings", icon: "gearshape", id: 2)
                 }.padding(.vertical, 9).background(.regularMaterial)
             }
@@ -46,7 +51,7 @@ struct SetupView: View {
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     Text("Thakhin Classic").font(.title.bold())
-                    Text("iPhone & iPad · v1.2.7").foregroundStyle(.secondary)
+                    Text("iPhone & iPad · v1.2.8").foregroundStyle(.secondary)
                     Text("မြန်မာ · English · ပါဠိ").font(.subheadline)
                 }
             }
@@ -94,6 +99,40 @@ struct SetupView: View {
             }
         }
     }
+    private var translatePage: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("ဘာသာပြန် · Translate").font(.title2.bold())
+            card {
+                Text("Type or paste the text you choose to translate.").font(.headline)
+                TextEditor(text: $translateText)
+                    .frame(minHeight: 150).padding(6)
+                    .background(Color(uiColor: .secondarySystemGroupedBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityLabel("Text to translate")
+                Picker("Translate to", selection: $targetLanguage) {
+                    ForEach(TranslationHandoff.languages, id: \.code) { language in
+                        Text(language.name).tag(language.code)
+                    }
+                }
+                Button {
+                    guard let url = TranslationHandoff.url(target: targetLanguage) else { return }
+                    // Copy only this user's explicitly entered text; never read the clipboard automatically.
+                    UIPasteboard.general.setItems([["public.utf8-plain-text": translateText]], options: [
+                        .localOnly: true, .expirationDate: Date().addingTimeInterval(300)
+                    ])
+                    openURL(url)
+                } label: {
+                    Label("Copy text & open Google Translate", systemImage: "arrow.up.right.square")
+                        .frame(maxWidth: .infinity)
+                }.buttonStyle(.borderedProminent)
+                    .disabled(translateText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button("Clear") { translateText = "" }
+                Text("Google Translate opens in your browser. Paste the text there to translate, then copy the result back to your chat. Internet is required. Only when you paste or share will your text be sent to that service.").font(.footnote).foregroundStyle(.secondary)
+                Text("စာကို ကူးပြီး Google Translate ဖွင့်ပါ။ အဲဒီမှာ Paste လုပ်ပြီး ဘာသာပြန်ရလဒ်ကို ပြန်ကူးနိုင်ပါတယ်။").font(.footnote).foregroundStyle(.secondary)
+            }
+            card { Label("Offline quick phrases", systemImage: "text.bubble"); Text("The keyboard's Translate menu still supports 40 built-in Myanmar–English phrases without internet.").foregroundStyle(.secondary) }
+        }
+    }
     private var settings: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Keyboard settings").font(.title2.bold())
@@ -102,7 +141,7 @@ struct SetupView: View {
                 Text("Myanmar and English spelling, emoji suggestions, Roman shortcuts, swipe, haptics and keyboard size are managed inside the extension.")
                 Text("Because Full Access is disabled, the companion app does not share preference storage with the keyboard.").font(.footnote).foregroundStyle(.secondary)
             }
-            card { Label("Privacy", systemImage: "lock.shield"); Text("Thakhin does not collect clipboard history and cannot use the microphone. Use the Voice menu to switch to Apple's system keyboard for dictation; secure fields use the system keyboard.").foregroundStyle(.secondary) }
+            card { Label("Privacy", systemImage: "lock.shield"); Text("Thakhin does not collect clipboard history and the keyboard cannot use the microphone. Use the Voice menu to switch to Apple’s system keyboard for dictation. External translation opens only by your explicit choice in the app; your text is never transmitted by the keyboard.").foregroundStyle(.secondary) }
         }
     }
     private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {

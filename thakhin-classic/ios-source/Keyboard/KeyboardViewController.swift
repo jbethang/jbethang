@@ -449,6 +449,10 @@ extension KeyboardViewController {
             }); body.addArrangedSubview(controls)
         case .convert, .translate:
             body.addArrangedSubview(textLabel("Select text in the host app, then open this tool. Preview before inserting."))
+            if panel == .translate {
+                body.addArrangedSubview(textLabel("Offline: 40 common Myanmar–English phrases. For full sentences or more languages, copy in the host app, open Thakhin → Translate, paste and choose Google Translate."))
+                body.addArrangedSubview(textLabel("စာကြောင်းအပြည့်ဘာသာပြန်ရန် စာကို Copy လုပ်ပြီး Thakhin app → Translate တွင် Paste လုပ်ပါ။"))
+            }
             body.addArrangedSubview(textLabel(previewSource.isEmpty ? "No text selected" : previewSource))
             if panel == .convert {
                 body.addArrangedSubview(item(convertToUnicode ? "Zawgyi → Unicode · switch" : "Unicode → Zawgyi · switch") { [weak self] in
