@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.2.8"
-    CURRENT_PROJECT_VERSION: "12801"
+    MARKETING_VERSION: "1.2.9"
+    CURRENT_PROJECT_VERSION: "12901"
     TARGETED_DEVICE_FAMILY: "1,2"
     CODE_SIGN_STYLE: Automatic
 targets:
@@ -26,6 +26,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: org.thakhin.keyboard.ios
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Thakhin Keyboard
+        INFOPLIST_KEY_NSCameraUsageDescription: Take a photo to recognize text for translation.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Record only when you tap Voice to transcribe text for translation.
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Convert your selected speech into editable text for translation.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

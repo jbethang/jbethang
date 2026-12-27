@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import PhotosUI
 
 @main
 struct ThakhinApp: App {
@@ -11,6 +12,10 @@ struct SetupView: View {
     @State private var page = 0
     @State private var translateText = ""
     @State private var targetLanguage = "en"
+    @StateObject private var media = TranslationMediaModel()
+    @State private var photoItem: PhotosPickerItem?
+    @State private var cameraOpen = false
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     private let brand = Color(red: 0.08, green: 0.38, blue: 0.36)
     private let themes = (Bundle.main.resourceURL.flatMap { try? KeyboardData.read($0) })?.themes ?? []
@@ -51,7 +56,7 @@ struct SetupView: View {
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     Text("Thakhin Classic").font(.title.bold())
-                    Text("iPhone & iPad · v1.2.8").foregroundStyle(.secondary)
+                    Text("iPhone & iPad · v1.2.9").foregroundStyle(.secondary)
                     Text("မြန်မာ · English · ပါဠိ").font(.subheadline)
                 }
             }
@@ -103,7 +108,42 @@ struct SetupView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("ဘာသာပြန် · Translate").font(.title2.bold())
             card {
-                Text("Type or paste the text you choose to translate.").font(.headline)
+                Text("Type, scan or speak the text you choose to translate.").font(.headline)
+                HStack(spacing: 8) {
+                    Button {
+                        if UIImagePickerController.isSourceTypeAvailable(.camera) { media.stop(); cameraOpen = true }
+                        else { media.status = "Camera not available on this device. Choose Photos instead." }
+                    } label: { Label("Camera", systemImage: "camera").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bordered).disabled(media.isRecording || media.busy)
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        Label("Photos", systemImage: "photo").frame(maxWidth: .infinity)
+                    }.buttonStyle(.bordered).disabled(media.isRecording || media.busy)
+                    Button {
+                        if media.isRecording { media.stopVoice() } else { media.startVoice() }
+                    } label: {
+                        Label(media.isRecording ? "Stop" : "Voice", systemImage: media.isRecording ? "stop.circle" : "mic").frame(maxWidth: .infinity)
+                    }.buttonStyle(.bordered).disabled(media.busy && !media.isRecording)
+                }
+                Picker("Photo text language", selection: $media.ocrLanguage) {
+                    Text("Automatic").tag("")
+                    ForEach(media.ocrLanguages, id: \.self) { code in Text(Locale.current.localizedString(forIdentifier: code) ?? code).tag(code) }
+                }
+                Picker("Voice input language", selection: $media.speechLocale) {
+                    ForEach(media.speechLocales, id: \.identifier) { locale in
+                        Text(Locale.current.localizedString(forIdentifier: locale.identifier) ?? locale.identifier).tag(locale.identifier)
+                    }
+                }
+                Text("Camera and photos use on-device Apple text recognition; unsupported scripts may not be recognized. Voice uses Apple Speech (some languages require internet). No image/audio files are saved by Thakhin.").font(.footnote).foregroundStyle(.secondary)
+                if media.busy { ProgressView() }
+                if !media.status.isEmpty { Text(media.status).font(.footnote).foregroundStyle(.secondary) }
+                if !media.recognizedText.isEmpty {
+                    Text("Recognition preview").font(.subheadline.bold())
+                    Text(media.recognizedText).textSelection(.enabled)
+                    Button("Use this text") {
+                        media.stop()
+                        translateText = media.recognizedText
+                    }.buttonStyle(.bordered)
+                }
                 TextEditor(text: $translateText)
                     .frame(minHeight: 150).padding(6)
                     .background(Color(uiColor: .secondarySystemGroupedBackground))
@@ -131,6 +171,28 @@ struct SetupView: View {
                 Text("စာကို ကူးပြီး Google Translate ဖွင့်ပါ။ အဲဒီမှာ Paste လုပ်ပြီး ဘာသာပြန်ရလဒ်ကို ပြန်ကူးနိုင်ပါတယ်။").font(.footnote).foregroundStyle(.secondary)
             }
             card { Label("Offline quick phrases", systemImage: "text.bubble"); Text("The keyboard's Translate menu still supports 40 built-in Myanmar–English phrases without internet.").foregroundStyle(.secondary) }
+        }
+        .onChange(of: photoItem) { item in
+            guard let item else { return }
+            media.stop()
+            Task {
+                do {
+                    if let data = try await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                        guard item == photoItem else { return }
+                        media.recognize(image)
+                    } else { media.status = "Could not open selected photo." }
+                } catch { media.status = "Could not open selected photo." }
+            }
+        }
+        .sheet(isPresented: $cameraOpen) {
+            TranslationCamera { image in
+                cameraOpen = false
+                if let image { media.recognize(image) }
+            }.ignoresSafeArea()
+        }
+        .onDisappear { media.stop(); photoItem = nil }
+        .onChange(of: scenePhase) { phase in
+            if phase == .background || (phase != .active && media.isRecording) { media.stop() }
         }
     }
     private var settings: some View {
