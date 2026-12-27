@@ -6,6 +6,8 @@ public final class EthnicFlags {
     static final String EDITOR_MARKER="org.thakhin.keyboard.local.flags";
     static final String[] NAMES={"Kachin","Kayah","Karen","Chin","Mon","Bamar","Rakhine","Shan"};
     static final String[] MY={"ကချင်","ကယား","ကရင်","ချင်း","မွန်","ဗမာ","ရခိုင်","ရှမ်း"};
+    static final String[] TEXT={"🟥🟩 ကချင်","🟥⬜🟦 ကယား","🟥⬜🟦 ကရင်","🟦🟥🟩 ချင်း","🟥🟨 မွန်","🟨🟩🟥 ဗမာ","⬜🟦🟥 ရခိုင်","🟨🟩🟥⚪ ရှမ်း"};
+    static String text(int n){if(!valid(n))throw new IllegalArgumentException();return TEXT[n];}
     static final String[] FILES={"kachin.jpg","kayah.png","karen.png","chin.png","mon.png","bamar.jpg","rakhine.png","shan.jpg"};
     static boolean valid(int n){return n>=0&&n<COUNT;}
     static int index(char c){int n=c-BASE;return valid(n)?n:-1;}

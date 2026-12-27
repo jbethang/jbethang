@@ -7,7 +7,7 @@ import java.io.*;
 /** Small private local images, selected by Android's document picker. */
 final class LogoStore{
     private static File path(Context c,int id){return new File(c.getFilesDir(),"spacebar-"+ThemePalette.normalize(id)+".png");}
-    static Bitmap read(Context c,int id){File f=path(c,id);if(!f.exists())return null;return BitmapFactory.decodeFile(f.getPath());}
+    static Bitmap read(Context c,int id){File f=path(c,id);if(f.exists()){Bitmap custom=BitmapFactory.decodeFile(f.getPath());if(custom!=null)return custom;}int n=ThemePalette.flagIndex(id);return n<0?null:FlagImages.bitmap(c,n);}
     static boolean has(Context c,int id){return path(c,id).exists();}
     static void clear(Context c,int id){new AtomicFile(path(c,id)).delete();}
     static void save(Context c,int id,Uri uri)throws IOException{

@@ -51,7 +51,7 @@ public final class KeyboardService extends InputMethodService {
     private final java.util.concurrent.ExecutorService translateWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
     private android.graphics.Bitmap customLogo;
     private EmojiCatalog emojis;
-    private int emojiGroup=0,emojiPage=0,flagMode=0;
+    private int emojiGroup=0,emojiPage=0;
     private String[] glideChoices=new String[0];
     private String glideToken="";
     private volatile EnglishSpelling englishSpelling;
@@ -67,7 +67,7 @@ public final class KeyboardService extends InputMethodService {
     private void say(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     private void readTheme(){
         boolean dark=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
-        palette=ThemePalette.get(prefs().getInt("theme",0),dark);
+        palette=ThemePalette.get(ThemePalette.allowedTheme(prefs().getInt("theme",0),prefs().getBoolean("flagThemesUnlocked",false)),dark);
         themeKey=palette.key;themeAction=palette.action;themeInk=palette.ink;themeAccent=palette.accent;
     }
     @Override public void onCreate(){super.onCreate();try{myFont=Typeface.createFromAsset(getAssets(),"NotoSansMyanmar-Regular.ttf");}catch(Exception ignored){}new Thread(()->{try{englishSpelling=new EnglishSpelling(new java.io.InputStreamReader(getAssets().open("english-lexicon.txt"),java.nio.charset.StandardCharsets.UTF_8));handler.post(()->{if(visible)updateCandidates();});}catch(java.io.IOException ignored){}},"thakhin-spelling").start();new Thread(()->{try{myanmarSpelling=new MyanmarSpelling(new java.io.InputStreamReader(getAssets().open("myanmar-lexicon.tsv"),java.nio.charset.StandardCharsets.UTF_8));handler.post(()->{if(visible)updateCandidates();});}catch(java.io.IOException ignored){}},"thakhin-myanmar-spelling").start();}
@@ -116,7 +116,7 @@ public final class KeyboardService extends InputMethodService {
     private int candidateHeight(){return 43;}
     private int fontSize(){return ThemePalette.fontSize(prefs().getInt("myFontSize",26));}
     private View createKeyboard(){
-        readTheme();floatingRoot=null;floatingCard=null;voicePreview=null;translateSource=null;translatePreview=null;translateAccept=null;candidateRow=null; if(panel!=Panel.NONE)return wrap(createToolPanel());customLogo=LogoStore.read(this,ThemePalette.normalize(prefs().getInt("theme",0)));keyboard=liveTranslation==null&&romanAllowed&&!privateField&&((mode==Mode.EN&&prefs().getBoolean("glide",true))||(mode==Mode.MY&&prefs().getBoolean("myGlide",true)))?new GlideLayout(this,themeAccent,this::onSwipe):new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
+        readTheme();floatingRoot=null;floatingCard=null;voicePreview=null;translateSource=null;translatePreview=null;translateAccept=null;candidateRow=null; if(panel!=Panel.NONE)return wrap(createToolPanel());customLogo=LogoStore.read(this,palette.id);keyboard=liveTranslation==null&&romanAllowed&&!privateField&&((mode==Mode.EN&&prefs().getBoolean("glide",true))||(mode==Mode.MY&&prefs().getBoolean("myGlide",true)))?new GlideLayout(this,themeAccent,this::onSwipe):new LinearLayout(this);keyboard.setOrientation(LinearLayout.VERTICAL);keyboard.setPadding(dp(3),dp(2),dp(3),dp(4));keyboard.setBackground(new ThemeArt.Backdrop(palette));micKey=null;
         if(mode==Mode.MY){if(liveTranslation!=null)addLiveTranslationUi();else myanmarToolbar();addVoicePreview();for(String spec:shift?MyanmarLayout.SHIFT:MyanmarLayout.MAIN)row(spec);updateCandidates();updateMic();return wrap(keyboard);}
         if(liveTranslation!=null)addLiveTranslationUi();else if(mode==Mode.EN)myanmarToolbar();
         else{LinearLayout tools=rowContainer();toolIcon(tools,"emoji","Emoji",()->changeMode(mode==Mode.EMOJI?lastLanguage:Mode.EMOJI));toolIcon(tools,"grid","Keyboard menu",()->openPanel(Panel.MENU));addMic(tools);keyboard.addView(tools);candidateRow=rowContainer();keyboard.addView(candidateRow,new LinearLayout.LayoutParams(-1,dp(candidateHeight())));}
@@ -352,41 +352,24 @@ public final class KeyboardService extends InputMethodService {
         return !secureTools()&&info!=null&&EthnicFlags.localEditor(getPackageName(),info.packageName,info.privateImeOptions);
     }
     private void flagPanel(){
-        LinearLayout controls=rowContainer();String[] labels={"Emoji · App only","Sticker · Insert","Sticker · Share"};
-        for(int i=0;i<labels.length;i++){final int selection=i;Button b=make(labels[i],true,12);if(i==flagMode)b.setBackground(shape(palette.enter,palette.radius));b.setOnClickListener(v->{flagMode=selection;refresh();});add(controls,b,1,36);}
-        keyboard.addView(controls);
-        TextView help=new TextView(this);help.setTextSize(11);help.setTextColor(themeInk);help.setGravity(Gravity.CENTER);help.setText(flagMode==0?"Thakhin test only · not Unicode emoji":flagMode==1?"Compatible image editors only · no auto-send":"Choose an app to share the flag image");keyboard.addView(help,new LinearLayout.LayoutParams(-1,dp(23)));
+        final boolean local=localFlagEditor();
+        TextView help=new TextView(this);help.setTextSize(13);help.setTextColor(themeInk);help.setGravity(Gravity.CENTER);help.setText(local?"Thakhin custom emoji · not Unicode":"အလံအရောင် စာသား · Text only, not actual flag emoji");keyboard.addView(help,new LinearLayout.LayoutParams(-1,dp(40)));
         for(int r=0;r<2;r++){
             LinearLayout row=rowContainer();
             for(int j=0;j<4;j++){
                 final int n=r*4+j;LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);card.setPadding(dp(3),dp(2),dp(3),dp(2));card.setBackground(shape(themeKey,palette.radius));
                 ImageView image=new ImageView(this);image.setImageBitmap(FlagImages.bitmap(this,n));image.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 card.addView(image,new LinearLayout.LayoutParams(-1,0,1));TextView label=new TextView(this);label.setText(EthnicFlags.MY[n]);if(myFont!=null)label.setTypeface(myFont);label.setTextColor(themeInk);label.setGravity(Gravity.CENTER);label.setTextSize(12);card.addView(label,new LinearLayout.LayoutParams(-1,dp(23)));
-                card.setContentDescription(EthnicFlags.NAMES[n]+" "+EthnicFlags.MY[n]+" "+labels[flagMode]);card.setClickable(true);card.setOnClickListener(v->chooseFlag(n));
-                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(Math.max(58,letterHeight()+10)),1);lp.setMargins(dp(2),dp(2),dp(2),dp(2));row.addView(card,lp);
+                card.setContentDescription(EthnicFlags.NAMES[n]+" "+EthnicFlags.MY[n]+(local?" custom emoji":" approximate flag color text"));card.setClickable(true);card.setOnClickListener(v->chooseFlag(n));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(Math.max(58,letterHeight()+16)),1);lp.setMargins(dp(2),dp(2),dp(2),dp(2));row.addView(card,lp);
             }keyboard.addView(row);
         }
     }
     private void chooseFlag(int n){
         if(secureTools()||liveTranslation!=null){say("Flag unavailable in this field.");return;}
-        InputConnection c=connection();if(flagMode==0){
-            if(!localFlagEditor()){say("Custom emoji works only in Thakhin typing test. Choose Sticker instead.");return;}
-            if(c!=null&&c.commitText(EthnicFlags.character(n),1)){updateCandidates();return;}say("Could not insert flag.");return;
-        }
-        android.net.Uri uri=FlagStickerProvider.uri(this,n);String mime=EthnicFlags.mime(n);
-        if(flagMode==1){
-            EditorInfo info=getCurrentInputEditorInfo();boolean supports=false;
-            if(info!=null&&info.contentMimeTypes!=null)for(String advertised:info.contentMimeTypes)if(advertised!=null&&android.content.ClipDescription.compareMimeTypes(mime,advertised))supports=true;
-            if(supports&&c!=null)try{
-                InputContentInfo content=new InputContentInfo(uri,new android.content.ClipDescription(EthnicFlags.NAMES[n]+" flag",new String[]{mime}),null);
-                if(c.commitContent(content,InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,null))return;
-            }catch(RuntimeException ignored){}
-            say("This app did not accept image insertion. Choose Sticker · Share.");return;
-        }
-        try{
-            Intent send=new Intent(Intent.ACTION_SEND);send.setType(mime);send.putExtra(Intent.EXTRA_STREAM,uri);send.setClipData(android.content.ClipData.newUri(getContentResolver(),EthnicFlags.NAMES[n]+" flag",uri));send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            Intent chooser=Intent.createChooser(send,"Share flag image");chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(chooser);
-        }catch(RuntimeException ignored){say("No compatible image sharing app available.");}
+        InputConnection c=connection();
+        String value=localFlagEditor()?EthnicFlags.character(n):EthnicFlags.text(n);
+        if(c!=null&&c.commitText(value,1)){updateCandidates();return;}say("Could not insert flag text.");
     }
     private boolean secureTools(){EditorInfo e=getCurrentInputEditorInfo();return privateField||(e!=null&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0);}
     private void openPanel(Panel p){closeLiveTranslation(false);clearUndo();
