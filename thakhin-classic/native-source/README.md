@@ -1,4 +1,4 @@
-# Thakhin Keyboard Classic 1.3.1
+# Thakhin Keyboard Classic 1.3.2
 
 A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No account or paid theme purchase. Native typing and exact phrase translation are offline; v1.2.8 optionally uses Google Cloud Translation with the user’s own key, explicit session consent, and the Internet permission.
 
@@ -81,3 +81,6 @@ A native Android IME with an original redesigned companion app. Android 8+, same
 Eight original flag images, including their watermarks, are shown locally and form eight new templates in the Ethnic flags theme group (30 total). The default spacebar logo is the selected original flag image; a personal logo can be selected separately. In the companion typing test, custom characters U+E100–U+E107 use inline images, not standard Unicode emoji. In external text editors, the flag panel inserts approximate standard colored emoji plus the Burmese name as text; there is no sticker or flag photo insertion/sharing. No automatic send or extra permissions. Translation camera/photo features are unchanged. Physical UI tests pending.
 
 The eight flag themes have a playful local choice prompt; selecting သခင် unlocks the flag themes on that device. Anyone can select the option or retry. No real identity or eligibility checks, personal information, or payment; all regular themes and flag text remain available.
+
+## 1.3.2 — theme prompt visibility fix
+A custom, scrollable dialog now shows the exact question and two large, full-width Burmese buttons. The first dismisses without unlocking; the second persists the local unlock and applies the selected flag theme. No explanatory copy or platform list/message conflict. Device validation pending.
