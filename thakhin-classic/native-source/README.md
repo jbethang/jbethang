@@ -1,4 +1,4 @@
-# Thakhin Keyboard Classic 1.2.1
+# Thakhin Keyboard Classic 1.2.2
 
 A native Android IME with an original redesigned companion app. Android 8+, same application ID and signing identity as 1.1.0. No direct Internet permission and no account or paid theme purchase.
 
@@ -9,3 +9,11 @@ A native Android IME with an original redesigned companion app. Android 8+, same
 - Front vowel ေ then န → နေ; ကဏ္ဍာ: က, ဏ, ္, ဍ, ာ; ခန္ဓာ: ခ, န, ္, ဓ, ာ. ဍ and stacking key on the main layout; 108 local aliases and Pali suggestions.
 - Previous Cyber Matrix ticker and branding/status words removed from the keyboard. New voice icon preserves the 1.1.0 Android speech recognition implementation. Speech depends on phone service, permission and language support.
 - Source includes a standard Gradle project and manual unsigned build script. Never distribute private signing keys. Unit tests cover the real native typing and Roman composition code plus theme contrast/height/migration. Actual Android UI and microphone testing of this version still needs a physical device.
+
+## 1.2.2
+
+- Grouped Home and Settings cards, actual preference controls and original icons.
+- Larger Myanmar glyphs (26 sp default, adjustable 20–30 sp) with visual-bounds fitting and compact rows.
+- Import a local image per theme for the spacebar; PNG/JPEG via the Android document picker, stored privately and never uploaded. Imported images are not bundled in the app.
+- Unicode Emoji 18.0 catalog: 3,972 fully qualified sequences/components, 10 categories and paged emoji panel. Actual glyph availability depends on the Android emoji font. Unicode license included in assets.
+- Offline English glide typing is optional (enabled by default); local word matcher, candidate choices, no network or recording. Myanmar and Pali tap keyboard unchanged. Real device gesture and image-picker test still pending.

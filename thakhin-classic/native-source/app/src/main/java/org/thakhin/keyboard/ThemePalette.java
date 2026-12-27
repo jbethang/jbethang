@@ -37,6 +37,8 @@ public final class ThemePalette {
     public static String group(int id){return ALL[normalize(id)].group;}
     public static int keyHeight(int preferred,boolean landscape){int h=Math.max(48,Math.min(64,preferred));return landscape?Math.max(40,Math.min(48,h-8)):h;}
     public static int keyboardRowHeight(int preferred,boolean landscape,int rows){int standard=keyHeight(preferred,landscape);return rows<=4?standard:Math.max(24,4*(standard+3)/rows-3);}
+    public static int myKeyHeight(int preferred,boolean landscape){return keyboardRowHeight(preferred,landscape,6)+(landscape?2:4);}
+    public static int fontSize(int preferred){return Math.max(20,Math.min(30,preferred));}
     public String fanCode(){switch(id){case 15:return "ARS";case 16:return "MCI";case 17:return "LIV";case 18:return "CHE";case 21:return "MUN";default:return "";}}
     public static int[] groupIds(String group){int n=0;for(ThemePalette t:ALL)if(t.group.equals(group))n++;int[] out=new int[n];int i=0;for(ThemePalette t:ALL)if(t.group.equals(group))out[i++]=t.id;return out;}
 }
