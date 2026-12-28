@@ -6,6 +6,10 @@ ShadowLens is an offline, browser-based assessment workspace. The opening ninja 
 ## Education and Purpose
 For educational purposes and authorized security assessments only. Test only systems you own or have explicit permission to assess. ShadowLens does not execute exploits, scan targets automatically, capture credentials, or contact any target. It organizes results produced during an approved assessment. Findings are review signals, not automatically confirmed vulnerabilities. Imported risk reports include suggested severity, evidence, conditional impact, remediation, and an explicit validation status. No exploitability claim is made without independent authorized validation.
 
+## Visual guide
+
+[Actual screenshots and screen recording](guide/README.md) — သုံးနည်းကို screen recording နဲ့ ပုံတွေမှာ ကြည့်နိုင်ပါတယ်။
+
 ## English · Install and use
 
 ### Kali Linux / Ubuntu / Debian
