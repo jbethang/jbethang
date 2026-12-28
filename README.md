@@ -9,9 +9,9 @@
 
 ### `root@jbethang:~$ whoami`
 
-**Myanmar Cybersecurity • Ethical Hacking • Software Development**
+**Cybersecurity · Ethical Hacking · Software Development**
 
-I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurity learning, ethical hacking practice, and software projects.
+I build and share practical cybersecurity tools, defensive utilities, and software projects. My focus is authorized testing, clear documentation, and secure engineering.
 
 မင်္ဂလာပါဗျာ။ Chin လူမျိုးတစ်ယောက်အနေနဲ့ နည်းပညာ၊ လုံခြုံရေးနဲ့ အသုံးဝင်တဲ့ software တွေကို စိတ်ဝင်စားပြီး လေ့လာတည်ဆောက်နေပါတယ်။
 
@@ -30,80 +30,26 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 | Tool | Purpose | Source & download |
 | :--- | :--- | :--- |
-| **ShadowLens** | Local ethical pentest workspace with scope, evidence, findings, exploration graph and report management | [Source & guide](https://github.com/jbethang/jbethang/tree/gh-pages/shadowlens) · [Open workspace](https://jbethang.github.io/jbethang/shadowlens/) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/shadowlens/shadowlens.zip) · [Video & screenshots](https://github.com/jbethang/jbethang/tree/gh-pages/shadowlens/guide) |
-| **WebGuard Audit** | Verified HTTPS, TLS certificate, response header and cookie-policy review; JSON reports | [Guide & source](https://github.com/jbethang/jbethang/tree/gh-pages/cyber-defense-toolkit/webguard-audit) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/cyber-defense-toolkit/webguard-audit.zip) · [Video & screenshots](https://github.com/jbethang/jbethang/blob/gh-pages/cyber-defense-toolkit/visual-guide/README.md#webguard-audit) |
+| **ShadowLens** | Ethical pentest workspace with scope, evidence, risk findings, retests and offline reports | [Source & guide](https://github.com/jbethang/jbethang/tree/gh-pages/shadowlens) · [Open workspace](https://jbethang.github.io/jbethang/shadowlens/) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/shadowlens/shadowlens.zip) · [Video & screenshots](https://github.com/jbethang/jbethang/tree/gh-pages/shadowlens/guide) |
+| **WebGuard Audit** | Verified HTTPS, TLS certificate, security headers and cookie-policy review; online audit and offline JSON review | [Guide & source](https://github.com/jbethang/jbethang/tree/gh-pages/cyber-defense-toolkit/webguard-audit) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/cyber-defense-toolkit/webguard-audit.zip) · [Video & screenshots](https://github.com/jbethang/jbethang/blob/gh-pages/cyber-defense-toolkit/visual-guide/README.md#webguard-audit) |
 | **SOC Log Analyzer** | Offline Linux SSH and supported Windows authentication-log triage | [Guide & source](https://github.com/jbethang/jbethang/tree/gh-pages/cyber-defense-toolkit/soc-log-analyzer) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/cyber-defense-toolkit/soc-log-analyzer.zip) · [Video & screenshots](https://github.com/jbethang/jbethang/blob/gh-pages/cyber-defense-toolkit/visual-guide/README.md#soc-log-analyzer) |
-| **SHA-256 Guard** | Local file-integrity baseline, hashing and change detection | [Guide & source](https://github.com/jbethang/jbethang/tree/main/security-tools/sha256-guard) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/main/security-tools/sha256-guard/sha256-guard-v1.0.0.zip) |
-| **NetCheck** | Single-host DNS and verified HTTPS/TLS health check | [Guide & source](https://github.com/jbethang/jbethang/tree/main/security-tools/netcheck) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/main/security-tools/netcheck/netcheck-v1.0.0.zip) |
+| **SHA-256 Guard** | Local file-integrity baseline, hashing and change detection | [Guide & source](https://github.com/jbethang/jbethang/tree/main/security-tools/sha256-guard) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/main/security-tools/sha256-guard/sha256-guard.zip) |
+| **NetCheck** | Single-host DNS and verified HTTPS/TLS health check | [Guide & source](https://github.com/jbethang/jbethang/tree/main/security-tools/netcheck) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/main/security-tools/netcheck/netcheck.zip) |
 
 ---
 
-## ⌨️ THAKHIN KEYBOARD · CLASSIC v1.2.6
+## 📦 OTHER SOFTWARE PROJECTS
 
-<img src="https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/myanmar-keyboard/thakhin-logo.png" width="92" alt="Thakhin Keyboard logo" />
-
-**[⬇️ DIRECT DOWNLOAD — Thakhin Keyboard Classic v1.2.6 Android APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-v1.2.6.apk)**
-
-**[🍎 iPhone / iPad — iOS v1.2.6 Source ZIP Download](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-ios-source-v1.2.6.zip)** · [iOS Download & Install Guide](https://jbethang.github.io/jbethang/thakhin-classic/ios-download.html) · [iOS native source](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic/ios-source)
-
-*The iOS ZIP is an Xcode development project, not an installable signed IPA. Public TestFlight/App Store installation is not yet available.*
-
-Native Java IME · Myanmar / English / Pali · 108 offline aliases · 22 free themes · Adjustable keys · Compact Myanmar layout · Myanmar / English glide · 3,972 emojis · Five football fan themes · 12-tool menu · Clipboard · Calculator · Zawgyi/Unicode · One-handed / floating layout · Myanmar and English offline spelling / emoji suggestions.
-
-[Public native source](https://github.com/jbethang/jbethang/tree/gh-pages/thakhin-classic/native-source) · [Contribute](https://github.com/jbethang/jbethang/blob/gh-pages/thakhin-classic/native-source/CONTRIBUTING.md) · [Theme gallery](https://jbethang.github.io/jbethang/thakhin-classic/?v=1.2.6#themes) · [Source ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/thakhin-classic/downloads/thakhin-classic-source-v1.2.6.zip) · [Previous v5 APK](https://github.com/jbethang/jbethang/raw/refs/heads/gh-pages/myanmar-keyboard/downloads/thakhin-keyboard-v5.0.0.apk)
-
-Myanmar Unicode · English · offline shortcuts · theme gallery · optional Android voice typing.
-
-[Legacy web editor / iPhone & iPad](https://jbethang.github.io/jbethang/myanmar-keyboard/) · [License & signing verification](https://github.com/jbethang/jbethang/blob/gh-pages/myanmar-keyboard/downloads/LICENSE-AND-SIGNING.txt)
+- **Thakhin Keyboard** — Myanmar, English and Pali keyboard. [Official download page](https://jbethang.github.io/jbethang/thakhin-classic/) · [iPhone/iPad installation guide](https://jbethang.github.io/jbethang/thakhin-classic/ios-download.html)
+- **DAI Christian Songbook** — [Open the app](https://jbethang.github.io/dai-christian-songbook/) · [Project repository](https://github.com/jbethang/dai-christian-songbook)
 
 ---
 
-## 📲 FEATURED RELEASE · DAI Christian Songbook v1.13.7
+## 🛡️ SECURITY FOCUS
 
-<img src="https://raw.githubusercontent.com/jbethang/dai-christian-songbook/main/dist/icon-192.png" alt="DAI Christian Songbook app icon" width="64" />
-
-**[⬇ Download signed Android APK v1.13.7 (Android 8.0+)](https://github.com/jbethang/dai-christian-songbook/raw/refs/heads/gh-pages/downloads/dai-songbook-v1.13.7-android.apk)**
-
-**[🍎 Install on iPhone / iPad – Safari](https://jbethang.github.io/dai-christian-songbook/)** · [🌐 GitHub Pages Web App](https://jbethang.github.io/dai-christian-songbook/) · [📦 Release notes](https://github.com/jbethang/dai-christian-songbook/blob/main/README.md#v1137--verified-icon-style-correction) · [💻 Source Code](https://github.com/jbethang/dai-christian-songbook)
-
-iPhone/iPad: Open in Safari → Share → Add to Home Screen. The Church APK updates the previous Church edition; older Songbook/Worship editions remain separate.
-
-A Dai-language Christian songbook with 259 hymn lyrics, offline reading, song finder, sermon notes, projector slides, PowerPoint export, ten color themes and gentle interface animation.
-
----
-
-## 🟢 SYSTEM PROFILE
-
-```text
-┌──(salai㉿cyber-lab)-[~]
-└─$ cat about.txt
-
-  HANDLE   : jbethang
-  FOCUS    : Cybersecurity · Ethical Hacking · Software
-  MINDSET  : Learn, Build, Defend, Share
-  MISSION  : Use technology to make systems and communities stronger.
-```
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/terminal-typing.png" />
-  <img src="assets/terminal-typing.gif" width="100%" alt="Animated terminal commands: whoami, focus, and learning mindset" />
-</picture>
-
-## 🛡️ SECURITY LAB
-
-| Domain | Focus |
-| :--- | :--- |
-| Network Security | Network analysis, traffic inspection and system hardening |
-| Web Security | Application security, vulnerability assessment and secure development |
-| Security Automation | Python, Bash, PowerShell and practical scripting |
-| Defensive Security | Monitoring, SIEM, firewalls and security best practices |
-
-> I explore security through authorized labs, CTFs and responsible disclosure.
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/network-flow.png" />
-  <img src="assets/network-flow.gif" width="100%" alt="Animated security lab workflow: learn, analyze, harden, share" />
-</picture>
+- Network and web application security
+- Security automation, log analysis and system hardening
+- Responsible disclosure and authorized security assessments
 
 ## ⚙️ TECH STACK
 
@@ -119,9 +65,7 @@ A Dai-language Christian songbook with 259 hymn lyrics, offline reading, song fi
 
 ## 🤝 CONNECT
 
-- [LinkedIn](https://linkedin.com/in/jbethang)
-- [Medium](https://medium.com/@jbethang)
-- [GitHub repositories](https://github.com/jbethang?tab=repositories)
+[Portfolio](https://jbethang.github.io/jbethang/#security-tools) · [LinkedIn](https://linkedin.com/in/jbethang) · [Medium](https://medium.com/@jbethang) · [Repositories](https://github.com/jbethang?tab=repositories)
 
 ---
 
