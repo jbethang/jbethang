@@ -30,7 +30,8 @@ if [[ "$tool" == webguard ]]; then
     run python3 webguard.py "$url" --authorized --ca-file demo-cert.pem --output webguard-demo.json
     snap webguard-02-audit
     section "WEBGUARD AUDIT | 03 JSON REPORT" "The report is written locally. Review findings and validate in your authorized scope."
-    run python3 -c 'import json; r=json.load(open("webguard-demo.json")); print("Target:", r["target"]); print("TLS:",r["tls"]["protocol"],"verified =",r["tls"]["verified"]); print("HTTP:",r["status"]); print("Findings:",len(r["findings"])); print("Checks requiring review:",[f["check"] for f in r["findings"] if f["level"]=="warning"]); print("Saved: webguard-demo.json")'
+    printf "%s$%s python3 -m json.tool webguard-demo.json | sed -n '1,22p'\n\n" "$green" "$off"
+    python3 -m json.tool webguard-demo.json | sed -n '1,22p'
     snap webguard-03-report
 else
     cp "$root/soc-log-analyzer/soc_analyzer.py" .
@@ -43,7 +44,8 @@ else
     snap soc-02-analysis
     section "SOC LOG ANALYZER | 03 JSON REPORT" "Export locally; the default report pseudonymizes account/source identifiers."
     run python3 soc_analyzer.py examples/ssh-sample.log --format linux-ssh --year 2026 --utc-offset +08:00 --success-after-fail --json --output soc-demo.json
-    run python3 -c 'import json; r=json.load(open("soc-demo.json")); print("Accepted log events:",r["accepted"]); print("Failures:",r["failures"]); print("Advisories:",len(r["alerts"])); print("Identifiers revealed:",r["identifiers_revealed"]); print("Saved: soc-demo.json")'
+    printf "%s$%s python3 -m json.tool soc-demo.json | sed -n '1,22p'\n\n" "$green" "$off"
+    python3 -m json.tool soc-demo.json | sed -n '1,22p'
     snap soc-03-report
 fi
 printf "\n%sEducation and Purpose: authorized learning and assessment only.%s\n" "$cyan" "$off"

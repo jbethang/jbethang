@@ -9,7 +9,7 @@ trap 'kill "$xvpid" 2>/dev/null || true' EXIT
 sleep 2
 for tool in webguard soc; do
     rm -f "$out/$tool.done"
-    xterm -geometry 104x34+0+0 -fa "DejaVu Sans Mono" -fs 15 -bg "#0b111a" -fg "#e5edf9" -T "$tool | CH1N CY63R" -e bash "$root/visual-guide/terminal-demo.sh" "$tool" "$root" "$out" & termpid=$!
+    xterm -geometry 104x35+20+14 -fa "DejaVu Sans Mono" -fs 13 -bg "#0b111a" -fg "#e5edf9" -T "$tool | CH1N CY63R" -e bash "$root/visual-guide/terminal-demo.sh" "$tool" "$root" "$out" & termpid=$!
     ffmpeg -hide_banner -loglevel error -y -f x11grab -video_size 1280x800 -framerate 12 -i "$DISPLAY.0" -vf "scale=1080:-2" -c:v libx264 -preset fast -crf 27 -movflags +faststart -an "$out/$tool-walkthrough.mp4" & vidpid=$!
     for i in {1..90}; do
         [[ -e "$out/$tool.done" ]] && break
