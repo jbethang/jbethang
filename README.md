@@ -24,6 +24,20 @@ I’m Salai Jbe Thang, also known as Jbe Thang (@jbethang). I share cybersecurit
 
 ---
 
+## 🛡️ CYBERSECURITY TOOLS
+
+**Education and Purpose** — Ethical testing, security auditing and defensive monitoring. For systems you own or have explicit permission to assess.
+
+| Tool | Purpose | Source & download |
+| :--- | :--- | :--- |
+| **ShadowLens** | Local ethical pentest workspace with scope, evidence, findings, exploration graph and report management | [Source & guide](https://github.com/jbethang/jbethang/tree/gh-pages/shadowlens) · [Open workspace](https://jbethang.github.io/jbethang/shadowlens/) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/shadowlens/shadowlens.zip) |
+| **WebGuard Audit** | Verified HTTPS, TLS certificate, response header and cookie-policy review; JSON reports | [Guide & source](https://github.com/jbethang/jbethang/tree/gh-pages/cyber-defense-toolkit/webguard-audit) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/cyber-defense-toolkit/webguard-audit.zip) |
+| **SOC Log Analyzer** | Offline Linux SSH and supported Windows authentication-log triage | [Guide & source](https://github.com/jbethang/jbethang/tree/gh-pages/cyber-defense-toolkit/soc-log-analyzer) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/cyber-defense-toolkit/soc-log-analyzer.zip) |
+| **SHA-256 Guard** | Local file-integrity baseline, hashing and change detection | [Guide & source](https://github.com/jbethang/jbethang/tree/main/security-tools/sha256-guard) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/main/security-tools/sha256-guard/sha256-guard-v1.0.0.zip) |
+| **NetCheck** | Single-host DNS and verified HTTPS/TLS health check | [Guide & source](https://github.com/jbethang/jbethang/tree/main/security-tools/netcheck) · [Download ZIP](https://raw.githubusercontent.com/jbethang/jbethang/main/security-tools/netcheck/netcheck-v1.0.0.zip) |
+
+---
+
 ## ⌨️ THAKHIN KEYBOARD · CLASSIC v1.2.6
 
 <img src="https://raw.githubusercontent.com/jbethang/jbethang/gh-pages/myanmar-keyboard/thakhin-logo.png" width="92" alt="Thakhin Keyboard logo" />
@@ -123,10 +137,3 @@ A Dai-language Christian songbook with 259 hymn lyrics, offline reading, song fi
 **“Security is a journey, not a destination.”**
 
 </div>
-
-
-## 🛡️ Security Tools
-
-[**SHA-256 Guard v1.0.0**](https://github.com/jbethang/jbethang/tree/main/security-tools/sha256-guard) — cross-platform local file integrity auditing for Linux, macOS and Windows. [Download ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/main/security-tools/sha256-guard/sha256-guard-v1.0.0.zip)
-
-[**NetCheck v1.0.0**](https://github.com/jbethang/jbethang/tree/main/security-tools/netcheck) — single-host DNS and HTTPS TLS health checks, including Android Termux support. [Download ZIP](https://github.com/jbethang/jbethang/raw/refs/heads/main/security-tools/netcheck/netcheck-v1.0.0.zip)
