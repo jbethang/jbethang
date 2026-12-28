@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Optional
 import xml.etree.ElementTree as ET
 
-VERSION = "1.0.0"
 UTC = timezone.utc
 MAX_BYTES = 64 * 1024 * 1024
 MONTHS = {month: index for index, month in enumerate(
@@ -258,7 +257,7 @@ def analyze(events, window, threshold, show_success=False, reveal=False, key=Non
 
 
 def text_report(report):
-    lines = ["SOC Log Analyzer v" + VERSION,
+    lines = ["SOC Log Analyzer",
              "Offline authentication triage | UTC timestamps",
              "Parsed events: {accepted}; failures: {failures}; successes: {successes}".format(**report),
              "Records: {records}; unsupported: {unsupported}; no source IP: {no_source_ip}; malformed: {malformed}".format(**report["parsing"]),
@@ -296,7 +295,6 @@ Only analyze logs you own or are authorized to review.""")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--output", type=Path, help="create a new report file; will not overwrite")
     parser.add_argument("--fail-on-alert", action="store_true", help="exit 1 if an advisory exists")
-    parser.add_argument("--version", action="version", version=VERSION)
     args = parser.parse_args(argv)
     if not 1 <= args.window <= 1440 or not 1 <= args.threshold <= 100000:
         parser.error("window must be 1–1440 minutes and threshold 1–100000")
@@ -317,7 +315,7 @@ Only analyze logs you own or are authorized to review.""")
         notes.append("Naive timestamps use --utc-offset (UTC by default). Use a fixed-offset export or split at DST changes.")
         if not events:
             notes.append("No supported events with source IPs were parsed; this does not establish a clean system.")
-        report = {"schema_version": 1, "tool_version": VERSION, "input_format": args.format,
+        report = {"schema_version": 1, "input_format": args.format,
                   "window_minutes": args.window, "threshold": args.threshold,
                   "accepted": len(events), "failures": sum(not e.success for e in events),
                   "successes": sum(e.success for e in events),

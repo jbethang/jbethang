@@ -1,6 +1,6 @@
 # SOC Log Analyzer
 
-**v1.0.0 · Offline authentication-log triage**
+**Offline authentication-log triage**
 
 [English guide](#english) | [မြန်မာလမ်းညွှန်](#မြန်မာဘာသာ)
 
@@ -24,7 +24,7 @@ sudo apt install python3 unzip
 Download the source ZIP and open the extracted folder:
 
 ```bash
-unzip soc-log-analyzer-v1.0.0.zip
+unzip soc-log-analyzer.zip
 cd soc-log-analyzer
 python3 --version
 python3 soc_analyzer.py --help
@@ -43,7 +43,7 @@ The sample produces two advisories: repeated failures and a subsequent successfu
 ```bash
 sudo apt update
 sudo apt install python3 unzip
-unzip soc-log-analyzer-v1.0.0.zip
+unzip soc-log-analyzer.zip
 cd soc-log-analyzer
 python3 soc_analyzer.py --help
 ```
@@ -53,7 +53,7 @@ python3 soc_analyzer.py --help
 Install Python 3 from [python.org](https://www.python.org/downloads/macos/) if `python3 --version` reports an old version or is unavailable. If you already have Homebrew, `brew install python` is another option.
 
 ```bash
-unzip soc-log-analyzer-v1.0.0.zip
+unzip soc-log-analyzer.zip
 cd soc-log-analyzer
 python3 --version
 python3 soc_analyzer.py --help
@@ -66,7 +66,7 @@ The analyzer works on a Mac with exported Linux SSH or Windows Security records.
 Install Python from [python.org](https://www.python.org/downloads/windows/) if needed. In PowerShell:
 
 ```powershell
-Expand-Archive -LiteralPath .\soc-log-analyzer-v1.0.0.zip -DestinationPath .
+Expand-Archive -LiteralPath .\soc-log-analyzer.zip -DestinationPath .
 Set-Location .\soc-log-analyzer
 py -3 --version
 py -3 soc_analyzer.py --help
@@ -141,7 +141,7 @@ If your native log export contains a localized Message column rather than struct
 | `--show-identifiers` | Explicitly include IP/account names in reports; default redacts them |
 | `--fail-on-alert` | Exit 1 for advisory findings; otherwise normal reports exit 0 |
 
-Input or output errors exit 2. Use `--version` to check the release.
+Input or output errors exit 2.
 
 ### How to read the report
 
@@ -176,7 +176,7 @@ Python 3 နဲ့ unzip မရှိသေးရင် Terminal မှာ အ�
 ```bash
 sudo apt update
 sudo apt install python3 unzip
-unzip soc-log-analyzer-v1.0.0.zip
+unzip soc-log-analyzer.zip
 cd soc-log-analyzer
 python3 --version
 python3 soc_analyzer.py --help
@@ -193,7 +193,7 @@ python3 soc_analyzer.py examples/ssh-sample.log --format linux-ssh --year 2026 -
 ```bash
 sudo apt update
 sudo apt install python3 unzip
-unzip soc-log-analyzer-v1.0.0.zip
+unzip soc-log-analyzer.zip
 cd soc-log-analyzer
 python3 soc_analyzer.py --help
 ```
@@ -203,7 +203,7 @@ python3 soc_analyzer.py --help
 Mac မှာ Python မရှိသေးရင် [python.org](https://www.python.org/downloads/macos/) ကနေ ထည့်နိုင်ပါတယ်။ Homebrew ထည့်ထားပြီးသားဆိုရင် `brew install python` လည်း သုံးနိုင်ပါတယ်။
 
 ```bash
-unzip soc-log-analyzer-v1.0.0.zip
+unzip soc-log-analyzer.zip
 cd soc-log-analyzer
 python3 --version
 python3 soc_analyzer.py --help
@@ -216,7 +216,7 @@ Mac မှာ Linux SSH log နဲ့ Windows Security export ဖိုင်တ
 [python.org](https://www.python.org/downloads/windows/) ကနေ Python ထည့်ပြီး PowerShell မှာ အောက်ပါ command တွေ သုံးပါ။
 
 ```powershell
-Expand-Archive -LiteralPath .\soc-log-analyzer-v1.0.0.zip -DestinationPath .
+Expand-Archive -LiteralPath .\soc-log-analyzer.zip -DestinationPath .
 Set-Location .\soc-log-analyzer
 py -3 --version
 py -3 soc_analyzer.py --help

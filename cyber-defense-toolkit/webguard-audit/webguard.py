@@ -13,7 +13,6 @@ import sys
 from pathlib import Path
 from urllib.parse import quote, urlsplit, urljoin
 
-VERSION = "1.0.0"
 SCHEMA = 1
 LEVELS = {"pass": 0, "info": 1, "warning": 2, "fail": 3}
 @dataclass(frozen=True)
@@ -135,7 +134,7 @@ def check_headers(headers, https, status, target):
 
 def audit(url, timeout=8.0, allow_http=False, ca_file=None):
     p, port=parse_target(url,allow_http)
-    report={"schema":SCHEMA,"version":VERSION,"target":url,"timestamp_utc":datetime.now(timezone.utc).isoformat(),"status":None,"tls":None,"findings":[]}
+    report={"schema":SCHEMA,"target":url,"timestamp_utc":datetime.now(timezone.utc).isoformat(),"status":None,"tls":None,"findings":[]}
     findings=[]
     scheme=p.scheme
     context=ssl.create_default_context(cafile=ca_file) if scheme=="https" else None
@@ -159,7 +158,7 @@ def audit(url, timeout=8.0, allow_http=False, ca_file=None):
         else:
             findings.append(Finding("transport","warning","Plain HTTP is unencrypted.","Serve sensitive pages over HTTPS."))
         path=quote(p.path or "/",safe="/:@!$&'()*+,;=-._~%")
-        conn.request("GET",path,headers={"User-Agent":"WebGuard-Audit/1.0","Accept":"text/html,*/*;q=0.1","Connection":"close"})
+        conn.request("GET",path,headers={"User-Agent":"WebGuard-Audit","Accept":"text/html,*/*;q=0.1","Connection":"close"})
         response=conn.getresponse()
         report["status"]=response.status
         findings.extend(check_headers(header_map(response.getheaders()),scheme=="https",response.status,url))
@@ -184,7 +183,7 @@ def compare(previous,current):
     return [{"check":k,"before":old.get(k),"after":new.get(k)} for k in sorted(old.keys()|new.keys()) if old.get(k)!=new.get(k)]
 
 def format_text(report):
-    lines=["WebGuard Audit "+VERSION,"Target: "+report["target"],"HTTP status: "+str(report["status"]),"UTC: "+report["timestamp_utc"]]
+    lines=["WebGuard Audit","Target: "+report["target"],"HTTP status: "+str(report["status"]),"UTC: "+report["timestamp_utc"]]
     if report["tls"] and report["tls"].get("verified"):
         lines.append(f"TLS: {report['tls']['protocol']} | Certificate days left: {report['tls']['days_remaining']}")
     lines.append("")
@@ -220,7 +219,6 @@ Only test systems you own or have explicit permission to review.""")
     parser.add_argument("--output",type=Path,help="Write JSON to a new file (never overwrites).")
     parser.add_argument("--baseline",type=Path,help="Compare against a prior JSON report for the exact URL.")
     parser.add_argument("--fail-on",choices=("warning","fail"),default="fail",help="Exit 1 at or above this severity.")
-    parser.add_argument("--version",action="version",version=VERSION)
     args=parser.parse_args(argv)
     if not args.authorized:
         parser.error("Provide --authorized only when you own the target or have permission.")

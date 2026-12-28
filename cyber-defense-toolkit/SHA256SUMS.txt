@@ -1,2 +1,2 @@
-60a2eb949d8b2ad61499fa43ce7998000c03ee888dde1694e537e52a416dfda9  soc-log-analyzer-v1.0.0.zip
-e059db3015d5f38134c62812e02b9a1bd60c8b66ad3fd753a3581af93664545c  webguard-audit-v1.0.0.zip
+b1bd50fef5a4ed6545a86fd44f7e8b3b31d7ba5baa6dc55dde51a95550707992  soc-log-analyzer.zip
+34916053a4dc5cce75f73f3a5deb3cb89e025b028b4bdc545f05f41b6292ba62  webguard-audit.zip

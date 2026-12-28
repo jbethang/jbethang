@@ -1,6 +1,6 @@
 # WebGuard Audit
 
-**v1.0.0 · HTTPS & security header configuration review**
+**HTTPS & security header configuration review**
 
 [English](#english) · [မြန်မာ](#မြန်မာဘာသာ)
 
@@ -24,7 +24,7 @@ sudo apt install python3 unzip
 Then extract the downloaded ZIP and open the folder:
 
 ```bash
-unzip webguard-audit-v1.0.0.zip
+unzip webguard-audit.zip
 cd webguard-audit
 python3 --version
 python3 webguard.py help
@@ -41,7 +41,7 @@ python3 webguard.py https://your-site.example --authorized
 ```bash
 sudo apt update
 sudo apt install python3 unzip
-unzip webguard-audit-v1.0.0.zip
+unzip webguard-audit.zip
 cd webguard-audit
 python3 webguard.py --help
 ```
@@ -51,7 +51,7 @@ python3 webguard.py --help
 Check `python3 --version`. Install Python 3 from [python.org](https://www.python.org/downloads/macos/) if needed; if you already use Homebrew, `brew install python` is another option.
 
 ```bash
-unzip webguard-audit-v1.0.0.zip
+unzip webguard-audit.zip
 cd webguard-audit
 python3 webguard.py help
 ```
@@ -61,7 +61,7 @@ python3 webguard.py help
 Install Python 3 from [python.org](https://www.python.org/downloads/windows/) if needed. Open PowerShell in the download folder:
 
 ```powershell
-Expand-Archive -LiteralPath .\webguard-audit-v1.0.0.zip -DestinationPath .
+Expand-Archive -LiteralPath .\webguard-audit.zip -DestinationPath .
 Set-Location .\webguard-audit
 py -3 --version
 py -3 webguard.py help
@@ -95,7 +95,6 @@ The baseline must describe the exact same URL and both runs must receive an HTTP
 python3 webguard.py --help
 python3 webguard.py -h
 python3 webguard.py help
-python3 webguard.py --version
 python3 webguard.py https://your-site.example --authorized --timeout 10
 python3 webguard.py http://your-site.example --authorized --allow-http
 ```
@@ -128,7 +127,7 @@ sudo apt install python3 unzip
 ZIP ဖိုင် ဒေါင်းပြီးရင် အောက်ကအတိုင်း လုပ်ပါ။
 
 ```bash
-unzip webguard-audit-v1.0.0.zip
+unzip webguard-audit.zip
 cd webguard-audit
 python3 --version
 python3 webguard.py help
@@ -147,7 +146,7 @@ python3 webguard.py https://your-site.example --authorized
 ```bash
 sudo apt update
 sudo apt install python3 unzip
-unzip webguard-audit-v1.0.0.zip
+unzip webguard-audit.zip
 cd webguard-audit
 python3 webguard.py --help
 ```
@@ -157,7 +156,7 @@ python3 webguard.py --help
 Terminal မှာ `python3 --version` လို့ ရိုက်ကြည့်ပါ။ Python မရှိသေးရင် [Python website](https://www.python.org/downloads/macos/) ကနေ install လုပ်နိုင်ပါတယ်။ Homebrew ရှိပြီးသားဆိုရင် `brew install python` လည်း သုံးနိုင်ပါတယ်။
 
 ```bash
-unzip webguard-audit-v1.0.0.zip
+unzip webguard-audit.zip
 cd webguard-audit
 python3 webguard.py help
 ```
@@ -167,7 +166,7 @@ python3 webguard.py help
 Python မရှိသေးရင် [Python website](https://www.python.org/downloads/windows/) မှာ ထည့်ပါ။ ပြီးရင် PowerShell ဖွင့်ပြီး ZIP ရှိတဲ့ folder မှာ အောက်က command တွေကို တစ်ကြောင်းချင်း ရိုက်ပါ။
 
 ```powershell
-Expand-Archive -LiteralPath .\webguard-audit-v1.0.0.zip -DestinationPath .
+Expand-Archive -LiteralPath .\webguard-audit.zip -DestinationPath .
 Set-Location .\webguard-audit
 py -3 --version
 py -3 webguard.py help

@@ -9,8 +9,8 @@ Two read-only Python tools, with bilingual usage guides for Kali Linux, Ubuntu/D
 Both use Python 3.9+ without additional packages. Use `help`, `-h` or `--help` to show options and examples. Synthetic local integration tests and unit tests are included.
 
 ## Downloads
-- [WebGuard Audit ZIP](webguard-audit-v1.0.0.zip)
-- [SOC Log Analyzer ZIP](soc-log-analyzer-v1.0.0.zip)
+- [WebGuard Audit ZIP](webguard-audit.zip)
+- [SOC Log Analyzer ZIP](soc-log-analyzer.zip)
 - [SHA-256 checksums](SHA256SUMS.txt)
 
 ## မြန်မာ
