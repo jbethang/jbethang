@@ -1,0 +1,25 @@
+/* Scoped catalog styling; the original portfolio and Matrix animation are unchanged. */
+.security-tools{scroll-margin-top:88px}
+.security-tools .tools-notice{display:flex;align-items:flex-start;gap:18px;padding:13px 17px;margin:-5px 0 20px;background:#102622;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px}
+.security-tools .tools-notice .mini{white-space:nowrap;margin-top:5px}
+.security-tools .tools-notice p{font-size:13px;color:var(--muted);margin:0}
+.security-tools .tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.security-tools .tool-card{display:flex;flex-direction:column;min-width:0}
+.security-tools .tool-thumb{display:block;border-bottom:1px solid var(--line);background:#081317;aspect-ratio:16/9;overflow:hidden}
+.security-tools .tool-thumb img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;transition:transform .25s ease}
+.security-tools .tool-thumb:hover img{transform:scale(1.035)}
+.security-tools .tool-body{padding:18px;display:flex;flex:1;flex-direction:column;gap:10px;min-width:0}
+.security-tools .tool-meta{display:flex;gap:7px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.security-tools .tool-meta .mini{font-size:10px;letter-spacing:.08em}
+.security-tools .tool-pill{font:700 9px var(--mono);letter-spacing:.06em;color:var(--cyan);border:1px solid #285458;padding:4px 6px;border-radius:5px}
+.security-tools .tool-body h3{font-size:22px;letter-spacing:-.03em;margin:0;line-height:1.2;color:var(--text)}
+.security-tools .tool-body p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.security-tools .tool-links{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:5px}
+.security-tools .tool-links .btn{font-size:13px;padding:9px 12px;gap:5px}
+.security-tools .tool-guide{font-size:12px;text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
+.security-tools .tool-guide:hover{color:white}
+.security-tools .compact-tool .tool-body{min-height:196px}
+.security-tools .tool-library{border-style:dashed}
+@media(max-width:960px){.security-tools .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.security-tools .tools-grid{grid-template-columns:1fr}.security-tools .tools-notice{display:block}.security-tools .tools-notice p{margin-top:6px}.security-tools .tool-body{padding:15px}.security-tools .compact-tool .tool-body{min-height:unset}}
+@media(prefers-reduced-motion:reduce){.security-tools .tool-thumb img{transition:none}.security-tools .tool-thumb:hover img{transform:none}}
