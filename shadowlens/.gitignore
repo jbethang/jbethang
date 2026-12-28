@@ -1,0 +1,6 @@
+__pycache__/
+playwright-cache/
+guide/*.webm
+guide/*.mp4
+guide/*.png
+tests/script.js

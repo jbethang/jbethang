@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "input_format": "linux-ssh",
+  "window_minutes": 5,
+  "threshold": 5,
+  "accepted": 7,
+  "failures": 6,
+  "successes": 1,
+  "parsing": {
+    "records": 8,
+    "unsupported": 1,
+    "no_source_ip": 0,
+    "malformed": 0
+  },
+  "identifiers_revealed": false,
+  "notes": [
+    "Naive timestamps use --utc-offset (UTC by default). Use a fixed-offset export or split at DST changes."
+  ],
+  "alerts": [
+    {
+      "type": "repeated_failures",
+      "severity": "advisory",
+      "platform": "ssh",
+      "source": "source-9446414ecbab",
+      "peak_count": 5,
+      "first_utc": "2026-12-28T02:00:00+00:00",
+      "last_utc": "2026-12-28T02:02:00+00:00"
+    },
+    {
+      "type": "success_after_failures",
+      "severity": "advisory",
+      "platform": "ssh",
+      "source": "source-9446414ecbab",
+      "account": "account-dc335c97da8b",
+      "preceding_failures": 5,
+      "success_at_utc": "2026-12-28T02:02:30+00:00"
+    }
+  ]
+}

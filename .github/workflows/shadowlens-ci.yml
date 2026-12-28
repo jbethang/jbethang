@@ -1,0 +1,42 @@
+name: ShadowLens UI and recording
+on:
+  push:
+    branches: [gh-pages]
+    paths: ['shadowlens/**', '.github/workflows/shadowlens-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: shadowlens
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check model and launcher
+        run: |
+          node tests/test_model.js
+          python shadowlens.py help
+          python shadowlens.py --path
+      - name: Set up browser testing
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Test UI and record walkthrough
+        run: |
+          mkdir -p guide
+          python tests/test_ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shadowlens-visual-guide
+          path: shadowlens/guide/
+          if-no-files-found: warn

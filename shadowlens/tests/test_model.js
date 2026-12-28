@@ -1,0 +1,18 @@
+const fs=require("fs"),vm=require("vm"),assert=require("assert"),{execFileSync}=require("child_process"),path=require("path");
+const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+const script=html.match(/<script>([\s\S]+?)<\/script>/)[1];
+const context=vm.createContext({URL,crypto:require("crypto").webcrypto,console});
+vm.runInContext(script.split("let state=demoCase()")[0]+";globalThis.model={clean,normalTarget,emptyCase,demoCase,ingest};",context);
+const m=context.model;
+assert.equal(m.demoCase().assets.length,3);assert.equal(m.demoCase().findings.length,7);
+assert.throws(()=>m.normalTarget("https://a:b@example.test/"));assert.throws(()=>m.normalTarget("https://example.test/?token=secret"));
+const c=m.emptyCase("test");
+const result=m.ingest(c,{schema:1,target:"https://example.test/",findings:[{check:"hsts",level:"warning",message:"review",guidance:"renew"},{check:"tls",level:"pass",message:"valid"}]});
+assert.equal(result.count,1);assert.equal(c.assets.length,1);assert.equal(c.findings.length,1);assert.equal(c.evidence[0].asset,c.assets[0].id);assert.equal(c.findings[0].evidence,c.evidence[0].id);
+const soc=JSON.parse(fs.readFileSync(path.join(__dirname,"../examples/soc-demo.json"),"utf8"));
+assert.equal(m.ingest(c,soc).count,2);assert.equal(c.findings.length,3);
+assert(!JSON.stringify(c).includes("192.0.2.10"));assert(!JSON.stringify(c).includes("analyst"));
+assert.throws(()=>m.ingest(c,{a:1}));assert.throws(()=>m.ingest(c,{schema:1,target:"https://example.test/?token=secret",findings:[]}));
+const d=m.emptyCase();assert.throws(()=>m.ingest(d,{schema:1,target:"https://example.test/",findings:Array(201).fill({level:"warning"})}));
+assert.equal(d.assets.length,0);assert.equal(m.clean("bad\ninput"),"bad input");assert(html.includes("connect-src 'none'"));
+console.log("Model tests passed: sample, URL validation, scoped import, evidence relationships, actual SOC synthetic export, identifier minimization, limits, sanitization and offline policy.");
