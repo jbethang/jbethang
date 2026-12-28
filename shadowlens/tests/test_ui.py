@@ -19,7 +19,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     page.screenshot(path=str(ROOT/"guide"/"01-startup.png"))
     page.locator("#splash").wait_for(state="hidden")
     assert page.locator("#modeBadge").inner_text()=="SYNTHETIC DEMO"
-    assert page.locator("svg .node").count()==17
+    assert page.locator("svg .node").count()==18
     page.locator("svg .node").filter(has_text="HSTS policy").first.click()
     assert "HSTS policy needs review" in page.locator("#nodeDetail").inner_text()
     page.get_by_role("button",name="＋ Import report").is_visible()
@@ -75,6 +75,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     output=Path(tmp)/"out.json";dl.value.save_as(output)
     report=json.loads(output.read_text())
     assert len(report["findings"])==4
+    assert all("impact" in f and "validation" in f and "remediation" in f for f in report["findings"])
     assert len(report["assets"])==2
     assert "192.0.2.10" not in output.read_text()
     assert "CH1N CY63R" in page.locator(".sidefoot").inner_text()

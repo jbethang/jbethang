@@ -4,7 +4,7 @@
 ShadowLens is an offline, browser-based assessment workspace. The opening ninja animation leads to a dark exploration graph showing scope, assets, evidence, findings and retests. It imports reports from WebGuard Audit and SOC Log Analyzer. It also lets you enter scoped assets, manual test tasks and findings, review them, mark retests, and export a JSON or Markdown assessment report.
 
 ## Education and Purpose
-For educational purposes and authorized security assessments only. Test only systems you own or have explicit permission to assess. ShadowLens does not execute exploits, scan targets automatically, capture credentials, or contact any target. It organizes results produced during an approved assessment. Findings are review signals, not automatically confirmed vulnerabilities.
+For educational purposes and authorized security assessments only. Test only systems you own or have explicit permission to assess. ShadowLens does not execute exploits, scan targets automatically, capture credentials, or contact any target. It organizes results produced during an approved assessment. Findings are review signals, not automatically confirmed vulnerabilities. Imported risk reports include suggested severity, evidence, conditional impact, remediation, and an explicit validation status. No exploitability claim is made without independent authorized validation.
 
 ## English · Install and use
 
