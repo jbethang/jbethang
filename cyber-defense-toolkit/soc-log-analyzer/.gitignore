@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.zip
+*-local.log
+*-local.csv
+*-local.xml
+report*.json

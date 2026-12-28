@@ -1,0 +1,8 @@
+Dec 28 10:00:00 lab sshd[123]: Failed password for invalid user analyst from 192.0.2.10 port 44001 ssh2
+Dec 28 10:00:30 lab sshd[123]: Failed password for invalid user analyst from 192.0.2.10 port 44002 ssh2
+Dec 28 10:01:00 lab sshd[123]: Failed password for invalid user analyst from 192.0.2.10 port 44003 ssh2
+Dec 28 10:01:30 lab sshd[123]: Failed password for invalid user analyst from 192.0.2.10 port 44004 ssh2
+Dec 28 10:02:00 lab sshd[123]: Failed password for invalid user analyst from 192.0.2.10 port 44005 ssh2
+Dec 28 10:02:30 lab sshd[123]: Accepted password for analyst from 192.0.2.10 port 44006 ssh2
+Dec 28 10:03:00 lab sshd[456]: Failed password for support from 198.51.100.10 port 45001 ssh2
+Dec 28 10:04:00 lab service[1]: sample other event
