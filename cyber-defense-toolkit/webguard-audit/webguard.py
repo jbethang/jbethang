@@ -200,12 +200,71 @@ def format_text(report):
     lines.append("\nThis is a point-in-time configuration review, not a vulnerability or compliance verdict.")
     return "\n".join(lines)
 
+def load_offline_report(path: Path):
+    """Read a WebGuard JSON report without connecting to any host."""
+    if path.stat().st_size > 2_000_000:
+        raise ValueError("Report exceeds the 2 MB offline review limit.")
+    with path.open(encoding="utf-8") as f:
+        data=json.load(f)
+    if not isinstance(data,dict) or data.get("schema")!=SCHEMA:
+        raise ValueError("Unsupported WebGuard report schema.")
+    def safe(value,limit=1000):
+        if not isinstance(value,str):
+            raise ValueError("Invalid report text field.")
+        return "".join(c if c.isprintable() else " " for c in value)[:limit]
+    target=safe(data.get("target"),2048)
+    parse_target(target,True)
+    status=data.get("status")
+    if status is not None and (type(status) is not int or not 100<=status<=599):
+        raise ValueError("Invalid HTTP status.")
+    tls=data.get("tls")
+    if tls is not None:
+        if not isinstance(tls,dict) or type(tls.get("verified")) is not bool:
+            raise ValueError("Invalid TLS record.")
+        if tls["verified"]:
+            days=tls.get("days_remaining")
+            if days is not None and type(days) is not int:
+                raise ValueError("Invalid certificate duration.")
+            tls={"verified":True,"protocol":safe(tls.get("protocol") or "Unknown"),"cipher":safe(tls.get("cipher") or "Unknown"),"expires_utc":safe(tls.get("expires_utc") or "Unknown"),"days_remaining":days}
+        else:
+            tls={"verified":False}
+    entries=data.get("findings")
+    if not isinstance(entries,list) or len(entries)>500:
+        raise ValueError("Invalid findings list.")
+    findings=[]
+    for x in entries:
+        if not isinstance(x,dict) or x.get("level") not in LEVELS:
+            raise ValueError("Invalid finding level.")
+        findings.append({"check":safe(x.get("check"),120),"level":x["level"],"message":safe(x.get("message")),"guidance":safe(x.get("guidance",""))})
+    return {"schema":SCHEMA,"target":target,"timestamp_utc":safe(data.get("timestamp_utc","Unknown"),80),"status":status,"tls":tls,"findings":findings}
+
+def offline_review(argv):
+    parser=argparse.ArgumentParser(prog="webguard review",description="Offline mode: read or compare saved local WebGuard JSON reports, without network access.")
+    parser.add_argument("report",type=Path)
+    parser.add_argument("--baseline",type=Path,help="Optional older local report for the same target.")
+    parser.add_argument("--json",action="store_true",help="Return a sanitized JSON report.")
+    args=parser.parse_args(argv)
+    try:
+        report=load_offline_report(args.report)
+        if args.baseline:
+            report["changes"]=compare(load_offline_report(args.baseline),report)
+        print(json.dumps(report,indent=2,ensure_ascii=True) if args.json else "OFFLINE MODE — no network request made.\n"+format_text(report))
+        return 0
+    except (OSError,ValueError,KeyError,TypeError):
+        print("Error: cannot review this local report. Check format, target and path.",file=sys.stderr)
+        return 2
+
 def main(argv=None):
+    argv=list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0]=="review":
+        return offline_review(argv[1:])
     parser=argparse.ArgumentParser(prog="webguard",description="Read-only security headers and verified TLS review for one authorized URL.",formatter_class=argparse.RawDescriptionHelpFormatter,epilog="""Examples:
   python3 webguard.py https://your-site.example --authorized
   python3 webguard.py https://your-site.example --authorized --output report.json
   python3 webguard.py https://your-site.example --authorized --baseline report.json --json
   python3 webguard.py http://your-site.example --authorized --allow-http
+  python3 webguard.py review report.json --baseline baseline.json
+Review mode works offline and makes no network request.
 Only test systems you own or have explicit permission to review.""")
     argv=list(sys.argv[1:] if argv is None else argv)
     if argv == ["help"] or not argv:

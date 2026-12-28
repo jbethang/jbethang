@@ -65,6 +65,23 @@ class Tests(unittest.TestCase):
             self.assertEqual(r.returncode,0,r.stderr)
             self.assertIn("Examples:",r.stdout)
             self.assertIn("--authorized",r.stdout)
+    def test_offline_review_no_connection(self):
+        with server() as port, tempfile.TemporaryDirectory() as tmp:
+            url=f"http://127.0.0.1:{port}/"
+            first=audit(url,allow_http=True)
+            p=Path(tmp)/"saved.json"
+            p.write_text(json.dumps(first))
+            n=Handler.count
+            r=subprocess.run([sys.executable,"webguard.py","review",str(p),"--baseline",str(p),"--json"],capture_output=True,text=True)
+            self.assertEqual(r.returncode,0,r.stderr)
+            self.assertEqual(Handler.count,n)
+            self.assertEqual(json.loads(r.stdout)["changes"],[])
+            first["findings"][0]["message"]="hello\x1b[31m"
+            p.write_text(json.dumps(first))
+            r=subprocess.run([sys.executable,"webguard.py","review",str(p)],capture_output=True,text=True)
+            self.assertEqual(r.returncode,0)
+            self.assertNotIn("\x1b",r.stdout)
+            self.assertIn("OFFLINE MODE",r.stdout)
     def test_authorization(self):
         r=subprocess.run([sys.executable,"webguard.py","https://example.test"],capture_output=True,text=True)
         self.assertEqual(r.returncode,2)

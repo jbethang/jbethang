@@ -1,5 +1,7 @@
 # SOC Log Analyzer
 
+**[Screen recording and screenshot guide / ပုံနဲ့ဗီဒီယို လမ်းညွှန်](https://github.com/jbethang/jbethang/blob/gh-pages/cyber-defense-toolkit/visual-guide/README.md#soc-log-analyzer)**
+
 **Offline authentication-log triage**
 
 [English guide](#english) | [မြန်မာလမ်းညွှန်](#မြန်မာဘာသာ)

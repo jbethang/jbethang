@@ -8,7 +8,7 @@ For educational purposes and authorized security assessments only. Test only sys
 
 ## Visual guide
 
-[Actual screenshots and screen recording](guide/README.md) — သုံးနည်းကို screen recording နဲ့ ပုံတွေမှာ ကြည့်နိုင်ပါတယ်။
+[Actual screenshots and screen recording](https://github.com/jbethang/jbethang/tree/gh-pages/shadowlens/guide) — သုံးနည်းကို screen recording နဲ့ ပုံတွေမှာ ကြည့်နိုင်ပါတယ်။
 
 ## English · Install and use
 
@@ -60,7 +60,7 @@ python3 tools/soc_analyzer.py help
 python3 tools/soc_analyzer.py examples/ssh-sample.log --format linux-ssh --year 2026 --success-after-fail --json --output soc-report.json
 ```
 
-Use your authorized target in place of the placeholder. The SSH sample is fictional; import the exported JSON to ShadowLens.
+For offline review of a saved WebGuard report: `python3 tools/webguard.py review webguard-report.json`. Use your authorized target in place of the placeholder. The SSH sample is fictional; import the exported JSON to ShadowLens.
 
 ## မြန်မာဘာသာ · Install Guide
 ShadowLens ကို ဖွင့်လိုက်တာနဲ့ Ninja Animation လေး ပေါ်ပြီး Pentest Dashboard ဝင်ပါမယ်။ Graph မှာ ခွင့်ပြုထားတဲ့ asset၊ evidence၊ တွေ့ရှိချက်နဲ့ retest တွေကို တစ်ခုနှင့်တစ်ခု ချိတ်ကြည့်နိုင်ပါတယ်။

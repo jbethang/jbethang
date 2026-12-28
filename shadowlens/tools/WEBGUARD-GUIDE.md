@@ -1,5 +1,7 @@
 # WebGuard Audit
 
+**[Screen recording and screenshot guide / ပုံနဲ့ဗီဒီယို လမ်းညွှန်](https://github.com/jbethang/jbethang/blob/gh-pages/cyber-defense-toolkit/visual-guide/README.md#webguard-audit)**
+
 **HTTPS & security header configuration review**
 
 [English](#english) · [မြန်မာ](#မြန်မာဘာသာ)
@@ -100,6 +102,21 @@ python3 webguard.py http://your-site.example --authorized --allow-http
 ```
 
 The HTTP option is for checking whether your own endpoint redirects to HTTPS. Don't include credentials, session tokens, queries or URL fragments. For a private authorized CA use `--ca-file /path/to/ca.pem`; this does not disable hostname or certificate checks.
+
+### Online / offline mode
+
+For a remote authorized website the audit needs a connection to that website. A local HTTPS lab is also supported without Internet access. After a JSON report is saved, read or compare it offline:
+
+```bash
+python3 webguard.py review report.json
+python3 webguard.py review after.json --baseline baseline.json
+python3 webguard.py review --help
+```
+
+Review mode never contacts the target.
+
+### Online / Offline Mode (မြန်မာ)
+Remote website ကို စစ်တဲ့အခါ connection လိုပါတယ်။ ကိုယ့်စက်ထဲက local test server ကိုတော့ Internet မလိုဘဲ စစ်နိုင်ပါတယ်။ သိမ်းထားပြီးသား JSON report ကို `review` command နဲ့ အင်တာနက်မလိုဘဲ ပြန်ဖတ်နိုင်ပါတယ်။
 
 ### Test locally
 
