@@ -1,0 +1,61 @@
+name: BugSentinel validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'security-tools/bug-sentinel/**'
+      - '.github/workflows/bugsentinel.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify CLI and local audit tests
+        working-directory: security-tools/bug-sentinel
+        run: |
+          python bugsentinel.py help
+          python -m unittest discover -s tests -v
+          python bugsentinel.py review --case "Synthetic CI case" --config examples/config.json --dependency-report examples/dependency-audit.json --json findings.json --markdown findings.md
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y xvfb xterm ffmpeg fonts-dejavu-core
+      - name: Capture real terminal screenshots
+        working-directory: security-tools/bug-sentinel
+        shell: bash
+        run: |
+          mkdir -p actual-screens
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1440x1080x24 -nolisten tcp &
+          xvpid=$!
+          trap 'kill "$xvpid" || true' EXIT
+          sleep 2
+          xterm -geometry 112x40+20+20 -fa "DejaVu Sans Mono" -fs 13 -bg '#0a1120' -fg '#e5edf9' -T 'BugSentinel | CH1N CY63R' -e bash -c 'echo "$ python bugsentinel.py help"; python bugsentinel.py help; sleep 8' &
+          tpid=$!
+          sleep 3
+          ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1440x1080 -i :99.0 -frames:v 1 actual-screens/help.png
+          wait "$tpid"
+          xterm -geometry 112x40+20+20 -fa "DejaVu Sans Mono" -fs 13 -bg '#0a1120' -fg '#e5edf9' -T 'BugSentinel | CH1N CY63R' -e bash -c 'echo "$ python bugsentinel.py review --case Demo --config examples/config.json"; python bugsentinel.py review --case Demo --config examples/config.json --dependency-report examples/dependency-audit.json; sleep 8' &
+          tpid=$!
+          sleep 3
+          ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1440x1080 -i :99.0 -frames:v 1 actual-screens/review.png
+          wait "$tpid"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bugsentinel-terminal-screenshots
+          path: security-tools/bug-sentinel/actual-screens/

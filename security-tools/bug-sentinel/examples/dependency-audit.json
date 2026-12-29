@@ -1,0 +1,1 @@
+{"dependencies":[{"name":"fictional-demo-package","version":"0.0.0","vulns":[{"id":"DEMO-NOT-A-REAL-ADVISORY","fix_versions":["0.0.1"]}]}]}
