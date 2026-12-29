@@ -11,7 +11,9 @@
 
 **Cybersecurity · Ethical Hacking · Software Development**
 
-I build and share practical cybersecurity tools, defensive utilities, and software projects. My focus is authorized testing, clear documentation, and secure engineering.
+I'm Salai Jbe Thang (Jbe Thang), also known as CH1N CY63R. I build and share practical cybersecurity tools, defensive utilities, and software projects. My focus is authorized testing, clear documentation, and secure engineering.
+
+[Cybersecurity portfolio of Salai Jbe Thang](https://jbethang.github.io/jbethang/) · [GitHub projects and repositories](https://github.com/jbethang?tab=repositories)
 
 မင်္ဂလာပါဗျာ။ Chin လူမျိုးတစ်ယောက်အနေနဲ့ နည်းပညာ၊ လုံခြုံရေးနဲ့ အသုံးဝင်တဲ့ software တွေကို စိတ်ဝင်စားပြီး လေ့လာတည်ဆောက်နေပါတယ်။
 
