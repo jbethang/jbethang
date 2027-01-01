@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#166534">
+<meta name="description" content="Myanmar Tarzan Now Media news website — bilingual preview of the original Canva design.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Myanmar Tarzan Now Media</title>
+<link rel="icon" href="logo.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="logo.jpg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">အကြောင်းအရာသို့ သွားရန်</a>
+<header id="home">
+<div class="wrap masthead">
+<a href="#home" class="brand"><img src="logo.jpg" width="48" height="48" alt="MTN"><div><h1>Myanmar Tarzan Now Media</h1><p data-i18n="tagline">မြန်မာ သတင်းများ နှင့် အချက်အလက်များ</p></div></a>
+<nav aria-label="Main navigation"><a href="#home" data-i18n="home">ပင်မစာမျက်နှာ</a><a href="#news" data-i18n="news">သတင်းများ</a><a href="#videos" data-i18n="video">ဗီဒီယို</a><a href="#contact" data-i18n="contact">ဆက်သွယ်ရန်</a></nav>
+<label class="lang"><span class="sr" data-i18n="language">ဘာသာစကား</span><select id="language" aria-label="Language"><option value="my">မြန်မာ</option><option value="en">English</option></select></label>
+</div></header>
+<div class="ticker"><div class="wrap ticker-inner"><strong data-i18n="tickerLabel">သတင်း နမူနာ:</strong><span id="ticker" data-i18n="ticker"></span></div></div>
+<main class="wrap" id="main">
+<div class="notice" role="note"><span class="badge" data-i18n="demo">နမူနာ</span><span data-i18n="notice">Canva မူရင်းဒီဇိုင်းမှ နမူနာသတင်းများသာ ဖြစ်သည်။ အတည်ပြုထားသော လက်ရှိသတင်းများ မဟုတ်ပါ။</span></div>
+<section aria-labelledby="featured-title" id="featured"><h2 id="featured-title" data-i18n="featured">အဓိက သတင်းများ</h2><div id="featured-grid" class="grid featured-grid"></div></section>
+<section id="news" aria-labelledby="news-title"><div class="section-head"><h2 id="news-title" data-i18n="latest">နောက်ဆုံးရ သတင်းများ</h2><label class="search"><span class="sr" data-i18n="search">သတင်းရှာရန်</span><input type="search" id="search" placeholder="သတင်းရှာရန်" autocomplete="off"></label></div><div id="latest-grid" class="grid latest-grid"></div><p id="no-results" class="empty" hidden data-i18n="noResults">ကိုက်ညီသော သတင်း မရှိပါ။</p></section>
+<section id="categories" aria-labelledby="category-title"><h2 id="category-title" data-i18n="categories">အကြောင်းအရာ အမျိုးအစားများ</h2><div id="category-buttons" class="category-grid"></div></section>
+<section id="videos" aria-labelledby="video-title"><h2 id="video-title" data-i18n="video">ဗီဒီယို</h2><div class="empty" data-i18n="noVideos">ထုတ်ဝေထားသည့် ဗီဒီယို မရှိသေးပါ။</div></section>
+</main>
+<footer id="contact"><div class="wrap footer-grid"><section id="about"><h3 data-i18n="about">Myanmar Tarzan Now Media အကြောင်း</h3><p data-i18n="aboutText">Myanmar Tarzan Now Media သည် မြန်မာနိုင်ငံ၏ သတင်းများနှင့် အချက်အလက်များကို ဖော်ပြရန် ရည်ရွယ်ထားသည့် သတင်းဝက်ဘ်ဆိုက် ဖြစ်ပါသည်။</p></section><section><h3 data-i18n="quick">အမြန်လင့်ခ်များ</h3><a href="#home" data-i18n="home">ပင်မစာမျက်နှာ</a><a href="#news" data-i18n="news">သတင်းများ</a><a href="#about" data-i18n="aboutShort">ကျွန်ုပ်တို့အကြောင်း</a><a href="#contact" data-i18n="contact">ဆက်သွယ်ရန်</a></section><section><h3 data-i18n="contact">ဆက်သွယ်ရန်</h3><p data-i18n="contactPending">အတည်ပြုထားသော ဆက်သွယ်ရန် အချက်အလက်များ မထည့်ရသေးပါ။</p></section></div><div class="copyright">© <span id="year">2027</span> Myanmar Tarzan Now Media <span data-i18n="rights">မူပိုင်ခွင့်အားလုံး ထိန်းသိမ်းထားသည်။</span></div></footer>
+<dialog id="story" aria-labelledby="story-title"><div class="dialog-top"><span class="badge" data-i18n="demo">နမူနာ</span><button type="button" id="close-story" class="close" aria-label="Close">×</button></div><h2 id="story-title"></h2><p id="story-date" class="date"></p><p id="story-text"></p><p class="story-notice" data-i18n="storyNotice">ဤအကြောင်းအရာမှာ မူရင်း Canva နမူနာသတင်း ဖြစ်ပါသည်။ အတည်ပြုထားသည့် သတင်းအပြည့်အစုံ မရှိသေးပါ။</p></dialog>
+<noscript>JavaScript must be enabled to display the bilingual news preview.</noscript>
+</body>
+</html>
