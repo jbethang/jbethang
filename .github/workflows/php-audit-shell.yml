@@ -9,13 +9,32 @@ permissions:
   contents: read
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Verify PHP CLI and run smoke tests
+        shell: bash
         run: |
           php --version
           bash security-tools/php-audit-shell/test.sh
+          printf 'info\naudit\nexit\n' | php security-tools/php-audit-shell/audit.php
+  kali:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Smoke test in official Kali rolling container
+        run: |
+          docker run --rm \
+            -v "$PWD/security-tools/php-audit-shell:/audit:ro" \
+            kalilinux/kali-rolling bash -c \
+            'apt-get update && apt-get install -y --no-install-recommends php-cli && php --version && bash /audit/test.sh && printf "info\naudit\nexit\n" | php /audit/audit.php'
