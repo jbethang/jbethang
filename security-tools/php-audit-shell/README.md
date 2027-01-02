@@ -89,7 +89,11 @@ php audit.php --audit
 
 ![Actual Windows terminal output](screenshots/windows-terminal.svg)
 
-[စမ်းသပ်ခဲ့တဲ့ မူရင်း CI run](https://github.com/jbethang/jbethang/actions/runs/53290186314) မှာ Kali၊ Windows နဲ့ Ubuntu စစ်ဆေးမှုတွေ PASS ဖြစ်ပါတယ်။ macOS runner မှာ PHP မရှိတဲ့အတွက် runtime က မစသေးဘဲ ရပ်သွားခဲ့တာပါ။ PHP install အဆင့် ထည့်ပြီး ပြန်စစ်နေပါတယ်။
+### macOS (GitHub-hosted runner)
+
+![Actual macOS terminal output](screenshots/macos-terminal.svg)
+
+[နောက်ဆုံး CI run](https://github.com/jbethang/jbethang/actions/runs/53290297609) မှာ Kali Linux (official container)၊ Windows၊ Ubuntu နဲ့ macOS အားလုံး PASS ဖြစ်ပါတယ်။ ပုံတွေက ကိုယ်ပိုင်စက်ရဲ့ security report မဟုတ်ဘဲ CI test environment မှာ run ခဲ့တဲ့ ရလဒ်တွေပါ။
 
 ## ရလဒ်ကို ဘယ်လိုနားလည်ရမလဲ?
 
