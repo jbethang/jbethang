@@ -77,6 +77,20 @@ Shell ကို မဖွင့်ဘဲ တစ်ခါတည်း စစ်�
 php audit.php --audit
 ```
 
+## Terminal screenshots / အလုပ်လုပ်ပုံ
+
+ဒါက အလှပြဖို့ ရေးထားတဲ့ နမူနာရလဒ် မဟုတ်ပါဘူး။ GitHub Actions မှာ တကယ် run ထားတဲ့ terminal output ကို ပုံအဖြစ် ပြန်ဖော်ပြထားတာပါ။ 
+
+### Kali Linux (official Kali rolling container)
+
+![Actual Kali Linux terminal output](screenshots/kali-terminal.svg)
+
+### Windows (GitHub-hosted Windows runner)
+
+![Actual Windows terminal output](screenshots/windows-terminal.svg)
+
+[စမ်းသပ်ခဲ့တဲ့ မူရင်း CI run](https://github.com/jbethang/jbethang/actions/runs/53290186314) မှာ Kali၊ Windows နဲ့ Ubuntu စစ်ဆေးမှုတွေ PASS ဖြစ်ပါတယ်။ macOS runner မှာ PHP မရှိတဲ့အတွက် runtime က မစသေးဘဲ ရပ်သွားခဲ့တာပါ။ PHP install အဆင့် ထည့်ပြီး ပြန်စစ်နေပါတယ်။
+
 ## ရလဒ်ကို ဘယ်လိုနားလည်ရမလဲ?
 
 - **OK** — tool ရဲ့ အကြံပြု setting နဲ့ ကိုက်ညီတယ်။
