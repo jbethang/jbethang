@@ -2,7 +2,8 @@ name: PHP Audit Shell smoke tests
 on:
   push:
     paths:
-      - 'security-tools/php-audit-shell/**'
+      - 'security-tools/php-audit-shell/audit.php'
+      - 'security-tools/php-audit-shell/test.sh'
       - '.github/workflows/php-audit-shell.yml'
   workflow_dispatch:
 permissions:
@@ -14,11 +15,15 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Install PHP on macOS if needed
+        if: runner.os == 'macOS'
+        shell: bash
+        run: command -v php || brew install php
       - name: Verify PHP CLI and run smoke tests
         shell: bash
         run: |
