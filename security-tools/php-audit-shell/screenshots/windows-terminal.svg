@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="831" viewBox="0 0 1180 831" role="img" aria-labelledby="title desc">
+<title id="title">CH1N PHP Audit Shell — Windows (GitHub-hosted runner) actual CI output</title>
+<desc id="desc">Screenshot-style rendering of the actual PHP shell output from GitHub Actions run 53290186314. No test result is fabricated.</desc>
+<rect width="1180" height="831" rx="16" fill="#0b1220"/>
+<rect x="1" y="1" width="1178" height="52" rx="15" fill="#18263a"/>
+<circle cx="23" cy="26" r="6" fill="#ff6b6b"/><circle cx="42" cy="26" r="6" fill="#f7c66d"/><circle cx="61" cy="26" r="6" fill="#64eaaa"/>
+<text x="84" y="32" fill="#f1f5f9" font-family="Arial,sans-serif" font-size="18" font-weight="bold">Windows (GitHub-hosted runner) · CH1N PHP Audit Shell</text>
+<text x="1152" y="32" text-anchor="end" fill="#64eaaa" font-family="Arial,sans-serif" font-size="17">CI PASS</text>
+<text x="34" y="91" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">=====================================</text>
+<text x="34" y="114" fill="#70e9cf" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">  CH1N PHP AUDIT SHELL | Read-only</text>
+<text x="34" y="137" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">  Developer: CH1N CY63R</text>
+<text x="34" y="160" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">=====================================</text>
+<text x="34" y="183" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">Commands: info, audit, help, exit</text>
+<text x="34" y="206" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">Non-interactive: php audit.php --info | --audit | --help</text>
+<text x="34" y="229" fill="#70e9cf" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">CH1N&gt; PHP version: 8.5.13</text>
+<text x="34" y="252" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">OS family:   Windows</text>
+<text x="34" y="275" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">Runtime:     cli</text>
+<text x="34" y="298" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">OpenSSL:     available</text>
+<text x="34" y="321" fill="#70e9cf" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">CH1N&gt; </text>
+<text x="34" y="344" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">PHP CLI configuration review</text>
+<text x="34" y="367" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">------------------------------------------------------------------</text>
+<text x="34" y="390" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">Directive                      Value    Status</text>
+<text x="34" y="413" fill="#64eaaa" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">display_errors                 Off      OK</text>
+<text x="34" y="436" fill="#64eaaa" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">log_errors                     On       OK</text>
+<text x="34" y="459" fill="#64eaaa" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">allow_url_include              Off      OK</text>
+<text x="34" y="482" fill="#f7c66d" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">expose_php                     On       REVIEW</text>
+<text x="34" y="505" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">  Consider hiding the PHP version header.</text>
+<text x="34" y="528" fill="#f7c66d" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">session.cookie_httponly        Off      REVIEW</text>
+<text x="34" y="551" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">  Protect session cookies from client-side scripts.</text>
+<text x="34" y="574" fill="#f7c66d" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">session.cookie_secure          Off      REVIEW</text>
+<text x="34" y="597" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">  For HTTPS applications, send session cookies securely.</text>
+<text x="34" y="620" fill="#f7c66d" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">session.use_strict_mode        Off      REVIEW</text>
+<text x="34" y="643" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">  Reject uninitialized session identifiers.</text>
+<text x="34" y="666" fill="#64eaaa" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">session.use_only_cookies       On       OK</text>
+<text x="34" y="689" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">------------------------------------------------------------------</text>
+<text x="34" y="712" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">Items to review: 4</text>
+<text x="34" y="735" fill="#f7c66d" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">CLI settings may differ from Apache/PHP-FPM. REVIEW is advisory, not proof of a vulnerability.</text>
+<text x="34" y="758" fill="#70e9cf" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">CH1N&gt; </text>
+<text x="34" y="781" fill="#e2e8f0" font-size="17" font-family="Consolas, Menlo, monospace" xml:space="preserve">Session closed.</text>
+<text x="34" y="811" fill="#94a3b8" font-size="14" font-family="Arial,sans-serif">Actual terminal output, rendered from GitHub Actions run 53290186314 · 2027-01-02</text>
+</svg>
